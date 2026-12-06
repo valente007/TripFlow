@@ -1,0 +1,24 @@
+LA NORMANDIE À DEUX — CARNET PRATIQUE
+
+Projet cadeau. Dates d’affichage : 7 au 10 juin 2027, à remplacer après choix du séjour. Les heures sont des repères. Les établissements sont des suggestions.
+
+J1 Fécamp → Étretat : 22 km / 1 h 45 de vélo selon Fécamp Tourisme, avant le crochet facultatif par Yport. La trace EV4 passe dans l’arrière-pays. Évaluer les pentes et la météo pour le détour.
+J2 Étretat → Bolbec → Lillebonne : environ 42 km, 2 h 10 calculées avec BRouter et OpenStreetMap. Prévoir 3 h de marge hors repas. Faire valider le raccordement à la VéloCauchoise et les portions partagées avant de rouler.
+J3 Lillebonne → Port-Jérôme → Quillebeuf → Marais Vernier → Honfleur : environ 44 km, dont 26 km sur la trace officielle. Les raccordements autour du bac sont estimés. Le GPX commence au Marais Vernier. Garder de la marge pour le bac, le vent, les côtes et Foulbec.
+J4 Honfleur → Pont-l’Évêque → Deauville : 48 km / 3 h 06 de roulage indicatives selon France Vélo Tourisme. Prévoir 4 h à 4 h 30 avec les arrêts courts. Trouville est un crochet facultatif à écarter à vélo si la limite de 50 km risque d’être dépassée.
+
+BAC
+Départ de la cale de Port-Jérôme sur la rive nord, arrivée à Quillebeuf sur la rive sud. Demander si les deux VAE peuvent embarquer et vérifier les interruptions, la disponibilité et l’état des rampes le jour même. Suivre les consignes de l’équipage. En cas d’arrêt, attendre, organiser une nuit supplémentaire ou un transfert privé acceptant les vélos. Écarter les ponts de Normandie et de Tancarville à vélo.
+Commune : https://quillebeuf.fr/les-horaires-du-bac/
+Communauté de communes : https://www.roumoiseine.fr/sejourner-et-visiter/infos-pratiques/horaires-des-bacs/
+
+HÉBERGEMENTS ET RETOUR
+Étretat : Hôtel d’Angleterre, 35 avenue George V. Petit-déjeuner en supplément selon l’hôtel.
+Lillebonne : Hôtel de France, 1 bis rue de la République. La Taverne est à la même adresse.
+Honfleur : Le Cheval Blanc, 2 quai des Passagers.
+Objectif : 100 à 150 € par nuit pour deux, petit-déjeuner compris si possible. Demander un devis daté, une chambre facile d’accès, un garage fermé et la possibilité de recharger les deux batteries. Vérifier le retour depuis la gare de Trouville–Deauville et les règles vélos du train précis.
+
+NAVIGATION ET RAPPELS
+Ouvrir ou partager le GPX dans TripFlow. Si Geovelo ne le reçoit pas, télécharger le fichier depuis l’éditeur dans Téléchargements et le choisir dans Geovelo comme itinéraire. Vérifier l’import et le recalcul avant le départ.
+Aide : https://faq.geovelo.app/fr/article/comment-importer-un-gpx-pour-la-creation-dun-itineraire-1rd9q7q/
+Activer les rappels souhaités dans Informations. Les lieux proches peuvent déclencher un rappel seulement sur demande de position. Pour un rappel discret, régler le canal Android sur silencieux. Aucun horaire de réservation n’est fixé dans le pack.

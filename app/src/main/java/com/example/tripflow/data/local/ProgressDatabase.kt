@@ -9,6 +9,8 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.tripflow.data.repository.ProgressRepository
 import com.example.tripflow.domain.model.ActivityProgress
 import com.example.tripflow.domain.model.ActivityStatus
@@ -32,6 +34,9 @@ interface ProgressDao {
     @Query("DELETE FROM activity_progress WHERE tripId = :tripId AND dayId = :dayId")
     suspend fun deleteDay(tripId: String, dayId: String)
 
+    @Query("DELETE FROM activity_progress WHERE tripId = :tripId")
+    suspend fun deleteTrip(tripId: String)
+
     @Insert
     suspend fun insert(rows: List<ProgressRow>)
 
@@ -42,17 +47,28 @@ interface ProgressDao {
     }
 }
 
-@Database(entities = [ProgressRow::class], version = 1, exportSchema = false)
+@Database(entities = [ProgressRow::class, ImportedTripRow::class], version = 2, exportSchema = false)
 abstract class ProgressDatabase : RoomDatabase() {
     abstract fun progressDao(): ProgressDao
+    abstract fun importedTripDao(): ImportedTripDao
 
     companion object {
         private var instance: ProgressDatabase? = null
 
+        internal val migration1To2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS imported_trips (" +
+                        "tripId TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, folder TEXT NOT NULL, " +
+                        "tripJson TEXT NOT NULL, active INTEGER NOT NULL)",
+                )
+            }
+        }
+
         @Synchronized
         fun get(context: Context): ProgressDatabase = instance ?: Room.databaseBuilder(
             context.applicationContext, ProgressDatabase::class.java, "tripflow-progress.db",
-        ).build().also { instance = it }
+        ).addMigrations(migration1To2).build().also { instance = it }
     }
 }
 

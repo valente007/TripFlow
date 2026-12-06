@@ -5,15 +5,15 @@
 -->
 <data-extraction-rules>
     <cloud-backup>
+        <exclude domain="sharedpref" path="trip_reminders.xml" />
+        <exclude domain="sharedpref" path="delivered_trip_reminders.xml" />
         <!-- TODO: Use <include> and <exclude> to control what is backed up.
         <include .../>
         <exclude .../>
         -->
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <exclude domain="sharedpref" path="trip_reminders.xml" />
+        <exclude domain="sharedpref" path="delivered_trip_reminders.xml" />
     </device-transfer>
-    -->
 </data-extraction-rules>

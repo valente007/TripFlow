@@ -2,6 +2,7 @@ package com.example.tripflow.data.local
 
 import com.example.tripflow.data.repository.TripRepository
 import com.example.tripflow.domain.model.ActionType
+import com.example.tripflow.domain.model.NearbyPoint
 import com.example.tripflow.domain.model.NavigationMode
 import com.example.tripflow.domain.model.Trip
 import com.example.tripflow.domain.model.TripAction
@@ -20,6 +21,10 @@ object DemoTripRepository : TripRepository {
         demo = true,
         transportModes = listOf("walking"),
         nearbyServices = listOf("Boulangeries", "Restaurants", "Toilettes"),
+        nearbyPoints = listOf(
+            NearbyPoint("Boulangeries", TripLocation("Boulangerie de démonstration", latitude = 49.701, longitude = 0.201)),
+            NearbyPoint("Restaurants", TripLocation("Restaurant de démonstration", latitude = 49.705, longitude = 0.205)),
+        ),
         days = listOf(
             TripDay(
                 id = "demo-day",
@@ -39,7 +44,7 @@ object DemoTripRepository : TripRepository {
                         description = "Suivre la promenade jusqu’au jardin.",
                         startTime = "10:00",
                         endTime = "11:30",
-                        location = TripLocation(name = "Départ de la promenade"),
+                        location = TripLocation(name = "Départ de la promenade", latitude = 49.7, longitude = 0.2),
                         actions = listOf(
                             TripAction(
                                 type = ActionType.NAVIGATION,

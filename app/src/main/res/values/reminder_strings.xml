@@ -1,0 +1,20 @@
+<resources>
+    <string name="reminder_settings">Rappels du voyage</string>
+    <string name="reminder_enable">Activer les rappels</string>
+    <string name="reminder_bookings">Activités à horaire fixe · 30 min avant</string>
+    <string name="reminder_departures">Première activité de la journée · 15 min avant</string>
+    <string name="reminder_nearby">Lieux proches lors d’une demande de position</string>
+    <string name="reminder_radius">Rayon de proximité</string>
+    <string name="reminder_distance">%1$d m</string>
+    <string name="reminder_blocked">Les notifications de TripFlow sont bloquées dans Android.</string>
+    <string name="reminder_android_settings">Ouvrir les réglages Android</string>
+    <string name="reminder_inexact">Android peut retarder un rappel, notamment en mode économie d’énergie.</string>
+    <string name="reminder_booking_title">Activité à horaire fixe</string>
+    <string name="reminder_departure_title">Début de la journée</string>
+    <string name="reminder_nearby_title">Lieu proche dans ton voyage</string>
+    <string name="reminder_message">%1$s à %2$s (heure du voyage)</string>
+    <string name="reminder_test">Envoyer une notification de test</string>
+    <string name="reminder_test_title">Test des rappels TripFlow</string>
+    <string name="reminder_test_body">Le son et les vibrations suivent tes réglages Android.</string>
+    <string name="reminder_test_sent">Notification de test envoyée.</string>
+</resources>

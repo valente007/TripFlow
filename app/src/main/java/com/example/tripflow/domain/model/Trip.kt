@@ -12,7 +12,11 @@ data class Trip(
     val language: String? = null,
     val demo: Boolean = false,
     val information: List<TripInformation> = emptyList(),
+    val nearbyPoints: List<NearbyPoint> = emptyList(),
+    val coverImage: String? = null,
 )
+
+data class NearbyPoint(val category: String, val location: TripLocation)
 
 data class TripManifest(val schemaVersion: Int, val tripId: String)
 
@@ -33,6 +37,7 @@ data class TripActivity(
     val fixed: Boolean = false,
     val optional: Boolean = false,
     val location: TripLocation? = null,
+    val image: String? = null,
 )
 
 data class TripLocation(

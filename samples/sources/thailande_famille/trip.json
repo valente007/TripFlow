@@ -1,0 +1,2159 @@
+{
+  "id": "thailande-famille-2027",
+  "name": "La Thaïlande en famille",
+  "country": "TH",
+  "timezone": "Asia/Bangkok",
+  "currency": "THB",
+  "language": "fr",
+  "transportModes": [
+    "walking",
+    "driving",
+    "flight",
+    "ferry"
+  ],
+  "coverImage": "images/bangkok.jpg",
+  "nearbyServices": [
+    "Restaurants",
+    "Cafés",
+    "Supérettes et 7-Eleven",
+    "Distributeurs automatiques",
+    "Pharmacies",
+    "Hôpitaux",
+    "Toilettes",
+    "Temples",
+    "Marchés",
+    "Plages",
+    "Points de vue",
+    "Embarcadères"
+  ],
+  "nearbyPoints": [
+    {
+      "category": "Temples",
+      "location": {
+        "name": "Wat Pho",
+        "address": "ถนนสนามไชย แขวงพระบรมมหาราชวัง เขตพระนคร กรุงเทพมหานคร",
+        "latitude": 13.746389,
+        "longitude": 100.493611,
+        "localName": "วัดโพธิ์"
+      }
+    },
+    {
+      "category": "Temples",
+      "location": {
+        "name": "Wat Arun",
+        "address": "ถนนวังเดิม แขวงวัดอรุณ เขตบางกอกใหญ่ กรุงเทพมหานคร",
+        "latitude": 13.743611,
+        "longitude": 100.488889,
+        "localName": "วัดอรุณราชวราราม"
+      }
+    },
+    {
+      "category": "Temples",
+      "location": {
+        "name": "Wat Phra Singh",
+        "address": "ถนนสามล้าน ตำบลพระสิงห์ อำเภอเมืองเชียงใหม่",
+        "latitude": 18.78875,
+        "longitude": 98.9812139,
+        "localName": "วัดพระสิงห์วรมหาวิหาร"
+      }
+    },
+    {
+      "category": "Temples",
+      "location": {
+        "name": "Wat Chedi Luang",
+        "address": "ถนนพระปกเกล้า ตำบลพระสิงห์ อำเภอเมืองเชียงใหม่",
+        "latitude": 18.786944,
+        "longitude": 98.986389,
+        "localName": "วัดเจดีย์หลวง"
+      }
+    },
+    {
+      "category": "Temples",
+      "location": {
+        "name": "Doi Suthep · temple, pas le point de dépose",
+        "address": "ตำบลสุเทพ อำเภอเมืองเชียงใหม่ เชียงใหม่",
+        "latitude": 18.80498,
+        "longitude": 98.92156,
+        "localName": "วัดพระธาตุดอยสุเทพ"
+      }
+    },
+    {
+      "category": "Temples",
+      "location": {
+        "name": "Wat Kaew Korawaram",
+        "address": "ตำบลปากน้ำ อำเภอเมืองกระบี่ กระบี่",
+        "latitude": 8.062204,
+        "longitude": 98.913459,
+        "localName": "วัดแก้วโกรวาราม"
+      }
+    },
+    {
+      "category": "Marchés",
+      "location": {
+        "name": "Marché Warorot · Kad Luang",
+        "address": "ถนนวิชยานนท์ ตำบลช้างม่อย อำเภอเมืองเชียงใหม่",
+        "latitude": 18.79025,
+        "longitude": 99.00052,
+        "localName": "ตลาดวโรรส"
+      }
+    },
+    {
+      "category": "Marchés",
+      "location": {
+        "name": "Marché de Chatuchak",
+        "address": "เขตจตุจักร กรุงเทพมหานคร",
+        "latitude": 13.800833,
+        "longitude": 100.551389,
+        "localName": "ตลาดนัดจตุจักร"
+      }
+    },
+    {
+      "category": "Plages",
+      "location": {
+        "name": "Front de mer d’Ao Nang",
+        "address": "ตำบลอ่าวนาง อำเภอเมืองกระบี่ กระบี่",
+        "latitude": 8.0307138,
+        "longitude": 98.8221883,
+        "localName": "หาดอ่าวนาง"
+      }
+    },
+    {
+      "category": "Points de vue",
+      "location": {
+        "name": "Parc Lumphini",
+        "address": "เขตปทุมวัน กรุงเทพมหานคร",
+        "latitude": 13.730556,
+        "longitude": 100.541667,
+        "localName": "สวนลุมพินี"
+      }
+    },
+    {
+      "category": "Embarcadères",
+      "location": {
+        "name": "Embarcadère Nopparat Thara",
+        "address": "ตำบลอ่าวนาง อำเภอเมืองกระบี่ กระบี่",
+        "latitude": 8.0475797,
+        "longitude": 98.7984936,
+        "localName": "ท่าเรือนพรัตน์ธารา"
+      }
+    },
+    {
+      "category": "Embarcadères",
+      "location": {
+        "name": "Embarcadère Manoh · Koh Yao Noi",
+        "address": "ตำบลเกาะยาวน้อย อำเภอเกาะยาว พังงา",
+        "latitude": 8.09351,
+        "longitude": 98.58715,
+        "localName": "ท่าเรือมะเนาะ"
+      }
+    },
+    {
+      "category": "Embarcadères",
+      "location": {
+        "name": "Embarcadère Bang Rong · Phuket",
+        "address": "ตำบลป่าคลอก อำเภอถลาง ภูเก็ต",
+        "latitude": 8.04967,
+        "longitude": 98.416,
+        "localName": "ท่าเรือบางโรง"
+      }
+    },
+    {
+      "category": "Embarcadères",
+      "location": {
+        "name": "Embarcadère Tha Khao · Koh Yao Noi",
+        "address": "ตำบลเกาะยาวน้อย อำเภอเกาะยาว พังงา",
+        "localName": "ท่าเรือท่าเขา",
+        "latitude": 8.13425,
+        "longitude": 98.62736
+      }
+    }
+  ],
+  "information": [
+    {
+      "title": "14 nuits · projet de voyage en famille",
+      "text": "Bangkok 1 nuit, Chiang Mai 5, Ao Nang 3, Koh Yao Noi 3, Phuket 1, Bangkok 1. Les parents restent dans le même hôtel à Chiang Mai pendant l’excursion Karen du reste de la famille. Rendez-vous et horaires à convenir.",
+      "actions": [
+        {
+          "type": "document",
+          "label": "Carnet pratique hors ligne",
+          "file": "documents/preparer-le-voyage.txt"
+        },
+        {
+          "type": "document",
+          "label": "Crédits des photographies",
+          "file": "documents/credits-photos.txt"
+        }
+      ]
+    },
+    {
+      "title": "Faire les transferts confortablement",
+      "text": "Préférer un vol direct quand il existe, un chauffeur privé en cas de quai ou bagages difficiles, et un bateau uniquement si l’accès et les conditions conviennent. Grab demande de saisir ou coller la destination locale après ouverture.",
+      "actions": [
+        {
+          "type": "website",
+          "label": "Grab Thaïlande",
+          "url": "https://www.grab.com/th/en/transport/"
+        },
+        {
+          "type": "website",
+          "label": "Cape Kudu · accès depuis Krabi et Phuket",
+          "url": "https://www.capekuduhotel.com/location/index.php"
+        },
+        {
+          "type": "website",
+          "label": "Variantes entre les îles",
+          "url": "https://www.koh-yao-noi.com/en/plan/getting-there/"
+        },
+        {
+          "type": "website",
+          "label": "Vérifier les vols",
+          "url": "https://www.airasia.com/"
+        }
+      ]
+    },
+    {
+      "title": "Aéroports de Bangkok",
+      "text": "Comparer le code du billet : BKK et DMK sont distincts. Les liens ciblent les terminaux voyageurs par leur nom local. Aucune correspondance entre les deux aéroports n’est prévue par défaut.",
+      "actions": [
+        {
+          "type": "navigation",
+          "label": "Carte de Suvarnabhumi BKK",
+          "provider": "google_maps",
+          "mode": "driving",
+          "value": "อาคารผู้โดยสาร ท่าอากาศยานสุวรรณภูมิ สมุทรปราการ"
+        },
+        {
+          "type": "navigation",
+          "label": "Carte de Don Mueang DMK",
+          "provider": "google_maps",
+          "mode": "driving",
+          "value": "อาคารผู้โดยสาร ท่าอากาศยานดอนเมือง กรุงเทพมหานคร"
+        }
+      ]
+    },
+    {
+      "title": "Adresses suggérées · hôtels et repas",
+      "text": "Riva Surya et Babble & Rum à Bangkok, Tamarind Village et Ruen Tamarind à Chiang Mai, Princeville et White Orchid à Ao Nang, Cape Kudu et Hornbill sur Koh Yao Noi, Courtyard Phuket Town et Krua Talad Yai à Phuket. Les disponibilités, accès et conditions restent à confirmer.",
+      "actions": [
+        {
+          "type": "website",
+          "label": "Bangkok",
+          "url": "https://www.rivasuryabangkok.com/en/"
+        },
+        {
+          "type": "website",
+          "label": "Chiang Mai",
+          "url": "https://www.tamarindvillage.com/en/"
+        },
+        {
+          "type": "website",
+          "label": "Ao Nang",
+          "url": "https://www.aonangprinceville.com/dining/"
+        },
+        {
+          "type": "website",
+          "label": "Koh Yao Noi",
+          "url": "https://www.capekuduhotel.com/location/index.php"
+        },
+        {
+          "type": "website",
+          "label": "Phuket",
+          "url": "https://www.marriott.com/en-us/hotels/hktct-courtyard-phuket-town/dining/"
+        }
+      ]
+    },
+    {
+      "title": "Choisir des visites courtes",
+      "text": "Au Grand Palais la dépose est à confirmer selon l’entrée utilisée. À Doi Suthep, demander une dépose au tram électrique et vérifier les marches restantes. Un programme de repli figure dans chaque journée chargée.",
+      "actions": [
+        {
+          "type": "document",
+          "label": "Billetterie du Grand Palais",
+          "url": "https://www.royalgrandpalace.th/en/buy-ticket"
+        },
+        {
+          "type": "website",
+          "label": "Doi Suthep et son tram",
+          "url": "https://www.tourismthailand.org/Attraction/wat-phra-that-doi-suthep"
+        }
+      ]
+    }
+  ],
+  "days": [
+    {
+      "date": "2027-02-15",
+      "title": "Bangkok · arrivée et premier regard sur le fleuve",
+      "activities": [
+        {
+          "location": {
+            "name": "Aéroport Suvarnabhumi · terminal passagers BKK",
+            "address": "อาคารผู้โดยสาร ท่าอากาศยานสุวรรณภูมิ สมุทรปราการ",
+            "localName": "ท่าอากาศยานสุวรรณภูมิ"
+          },
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Arrivée internationale à Bangkok",
+          "description": "L’heure et l’aéroport sont à confirmer sur le billet final. À BKK, relever le point de prise en charge Grab affiché ou demander un chauffeur privé avec accueil dans le hall.",
+          "id": "j1-a1"
+        },
+        {
+          "location": {
+            "name": "Riva Surya Bangkok",
+            "address": "23 ถนนพระอาทิตย์ แขวงชนะสงคราม เขตพระนคร กรุงเทพมหานคร 10200",
+            "localName": "โรงแรม ริว่า เซอร์ยา กรุงเทพ"
+          },
+          "image": "images/bangkok.jpg",
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            },
+            {
+              "type": "website",
+              "label": "Site de l’hôtel",
+              "url": "https://www.rivasuryabangkok.com/en/"
+            }
+          ],
+          "title": "Installation · Riva Surya Bangkok",
+          "description": "Adresse proposée pour ce séjour. Confirmer chambre facile d’accès, ascenseur ou rez-de-chaussée, distance aux repas et transfert avant de réserver.",
+          "startTime": "15:30",
+          "id": "j1-a2"
+        },
+        {
+          "optional": true,
+          "location": {
+            "name": "Embarcadère Phra Arthit",
+            "address": "ถนนพระอาทิตย์ แขวงชนะสงคราม เขตพระนคร กรุงเทพมหานคร",
+            "localName": "ท่าพระอาทิตย์"
+          },
+          "image": "images/bangkok.jpg",
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            },
+            {
+              "type": "website",
+              "label": "Site de l’opérateur fluvial",
+              "url": "https://www.thailand.go.th/useful-information-detail/hop-on-hop-off-boats-to-sightsee-in-bangkok-along-chao-phraya-riverv?hl=en"
+            }
+          ],
+          "title": "Premier aperçu du Chao Phraya",
+          "description": "Mini-sortie facultative si l’arrivée le permet. Voir le fleuve depuis le quartier de Phra Arthit. Vérifier rampes, marches et retour avant d’embarquer.",
+          "startTime": "17:00",
+          "id": "j1-a3"
+        },
+        {
+          "optional": true,
+          "location": {
+            "name": "Babble & Rum · Riva Surya",
+            "address": "23 ถนนพระอาทิตย์ แขวงชนะสงคราม เขตพระนคร กรุงเทพมหานคร 10200"
+          },
+          "actions": [
+            {
+              "type": "website",
+              "label": "Site de l’établissement",
+              "url": "https://www.snhcollection.com/rivasurya/dining/"
+            },
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Dîner · Babble & Rum",
+          "description": "Suggestion de repas assis. Vérifier le service le jour choisi et privilégier une table proche de l’entrée.",
+          "startTime": "18:30",
+          "id": "j1-a4"
+        }
+      ],
+      "id": "j1"
+    },
+    {
+      "date": "2027-02-16",
+      "title": "Bangkok → Chiang Mai · palais le matin, avion ensuite",
+      "activities": [
+        {
+          "optional": true,
+          "location": {
+            "name": "Grand Palais · repère du site",
+            "address": "ถนนหน้าพระลาน แขวงพระบรมมหาราชวัง เขตพระนคร กรุงเทพมหานคร",
+            "latitude": 13.7501,
+            "longitude": 100.492,
+            "localName": "พระบรมมหาราชวัง"
+          },
+          "image": "images/palais.jpg",
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            },
+            {
+              "type": "document",
+              "label": "Billetterie officielle du Grand Palais",
+              "url": "https://www.royalgrandpalace.th/en/buy-ticket"
+            },
+            {
+              "type": "website",
+              "label": "Accès et conseils",
+              "url": "https://www.royalgrandpalace.th/en/visit/practical-information"
+            }
+          ],
+          "title": "Grand Palais · visite avec Marion si elle est disponible",
+          "description": "Confirmer avec Marion le rendez-vous et l’accès Mani Noppharat. Prévoir une courte boucle et une tenue couvrant épaules et genoux. Laisser cette visite de côté si le vol impose de partir tôt.",
+          "startTime": "09:00",
+          "id": "j2-a1"
+        },
+        {
+          "optional": true,
+          "location": {
+            "name": "Wat Pho",
+            "address": "ถนนสนามไชย แขวงพระบรมมหาราชวัง เขตพระนคร กรุงเทพมหานคร",
+            "latitude": 13.746389,
+            "longitude": 100.493611,
+            "localName": "วัดโพธิ์"
+          },
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            },
+            {
+              "type": "website",
+              "label": "Repères de visite à Bangkok",
+              "url": "https://www.tourismthailand.org/Destinations/Provinces/bangkok/219"
+            }
+          ],
+          "title": "Wat Pho · version courte",
+          "description": "Alternative au Grand Palais si le temps ou les genoux le demandent. Mieux vaut une visite tranquille que deux enchaînées ; garder la marge de transfert.",
+          "startTime": "10:45",
+          "id": "j2-a2"
+        },
+        {
+          "location": {
+            "name": "Riva Surya Bangkok",
+            "address": "23 ถนนพระอาทิตย์ แขวงชนะสงคราม เขตพระนคร กรุงเทพมหานคร 10200",
+            "localName": "โรงแรม ริว่า เซอร์ยา กรุงเทพ"
+          },
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Repas et récupération des bagages",
+          "description": "Manger près de l’hôtel ou à l’aéroport selon le billet. Vérifier BKK ou DMK avant de commander le véhicule.",
+          "startTime": "12:00",
+          "id": "j2-a3"
+        },
+        {
+          "location": {
+            "name": "Aéroport Suvarnabhumi · terminal passagers BKK",
+            "address": "อาคารผู้โดยสาร ท่าอากาศยานสุวรรณภูมิ สมุทรปราการ",
+            "localName": "ท่าอากาศยานสุวรรณภูมิ"
+          },
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            },
+            {
+              "type": "website",
+              "label": "Réseau AirAsia à consulter",
+              "url": "https://newsroom.airasia.com/news/airasia-ramps-up-domestic-flights-to-full-capacity-ahead-of-year-end-high-season"
+            }
+          ],
+          "title": "Vol intérieur Bangkok → Chiang Mai",
+          "description": "Chercher un vol l’après-midi compatible avec la visite. BKK par défaut pour l’organisation, DMK seulement si le billet le prévoit. Garder une marge pour le trafic et l’assistance en aéroport. Si votre billet indique DMK, le raccourci terminal se trouve dans Informations.",
+          "id": "j2-a4"
+        },
+        {
+          "location": {
+            "name": "Tamarind Village",
+            "address": "Tamarind Village, 50/1 ถนนราชดำเนิน ตำบลศรีภูมิ อำเภอเมืองเชียงใหม่ 50200",
+            "localName": "แทมมารีน วิลเลจ เชียงใหม่"
+          },
+          "image": "images/chiangmai.jpg",
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            },
+            {
+              "type": "website",
+              "label": "Site de l’hôtel",
+              "url": "https://www.tamarindvillage.com/en/"
+            }
+          ],
+          "title": "Base de cinq nuits · Tamarind Village",
+          "description": "Adresse proposée pour ce séjour. Confirmer chambre facile d’accès, ascenseur ou rez-de-chaussée, distance aux repas et transfert avant de réserver.",
+          "startTime": "18:00",
+          "id": "j2-a5"
+        },
+        {
+          "optional": true,
+          "location": {
+            "name": "Ruen Tamarind · Tamarind Village",
+            "address": "Ruen Tamarind, 50/1 ถนนราชดำเนิน ตำบลศรีภูมิ อำเภอเมืองเชียงใหม่ 50200",
+            "localName": "เรือนแทมมารีน"
+          },
+          "actions": [
+            {
+              "type": "website",
+              "label": "Site de l’établissement",
+              "url": "https://www.tamarindvillage.com/en/"
+            },
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Dîner simple · Ruen Tamarind",
+          "description": "Suggestion de repas assis. Vérifier le service le jour choisi et privilégier une table proche de l’entrée.",
+          "startTime": "19:30",
+          "id": "j2-a6"
+        }
+      ],
+      "id": "j2"
+    },
+    {
+      "date": "2027-02-17",
+      "title": "Chiang Mai · une première matinée dans la vieille ville",
+      "activities": [
+        {
+          "optional": true,
+          "location": {
+            "name": "Wat Phra Singh",
+            "address": "ถนนสามล้าน ตำบลพระสิงห์ อำเภอเมืองเชียงใหม่",
+            "latitude": 18.78875,
+            "longitude": 98.9812139,
+            "localName": "วัดพระสิงห์วรมหาวิหาร"
+          },
+          "image": "images/chiangmai.jpg",
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Wat Phra Singh",
+          "description": "Visite courte par la cour principale. Observer les toitures et l’architecture sans chercher à tout parcourir.",
+          "startTime": "09:30",
+          "id": "j3-a1"
+        },
+        {
+          "optional": true,
+          "location": {
+            "name": "Wat Chedi Luang",
+            "address": "ถนนพระปกเกล้า ตำบลพระสิงห์ อำเภอเมืองเชียงใหม่",
+            "latitude": 18.786944,
+            "longitude": 98.986389,
+            "localName": "วัดเจดีย์หลวง"
+          },
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Wat Chedi Luang",
+          "description": "Option si la matinée reste confortable ; taxi court si besoin et rester près du niveau principal.",
+          "startTime": "10:45",
+          "id": "j3-a2"
+        },
+        {
+          "optional": true,
+          "location": {
+            "name": "Ruen Tamarind · Tamarind Village",
+            "address": "Ruen Tamarind, 50/1 ถนนราชดำเนิน ตำบลศรีภูมิ อำเภอเมืองเชียงใหม่ 50200",
+            "localName": "เรือนแทมมารีน"
+          },
+          "actions": [
+            {
+              "type": "website",
+              "label": "Site de l’établissement",
+              "url": "https://www.tamarindvillage.com/en/"
+            },
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Déjeuner · Ruen Tamarind",
+          "description": "Suggestion de repas assis. Vérifier le service le jour choisi et privilégier une table proche de l’entrée.",
+          "startTime": "12:15",
+          "id": "j3-a3"
+        },
+        {
+          "location": {
+            "name": "Tamarind Village",
+            "address": "Tamarind Village, 50/1 ถนนราชดำเนิน ตำบลศรีภูมิ อำเภอเมืองเชียงใหม่ 50200",
+            "localName": "แทมมารีน วิลเลจ เชียงใหม่"
+          },
+          "title": "Après-midi libre à l’hôtel",
+          "description": "Créneau libre. Prévoir un retour simple à l’hôtel et une pause assise avant de décider de la suite.",
+          "startTime": "14:00",
+          "actions": [],
+          "id": "j3-a4"
+        },
+        {
+          "location": {
+            "name": "Tamarind Village",
+            "address": "Tamarind Village, 50/1 ถนนราชดำเนิน ตำบลศรีภูมิ อำเภอเมืองเชียงใหม่ 50200",
+            "localName": "แทมมารีน วิลเลจ เชียงใหม่"
+          },
+          "actions": [
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Retrouvailles après l’arrivée de la famille",
+          "description": "Lieu et heure à convenir avec la famille. Garder comme point de repli le hall de l’hôtel, avec l’adresse disponible hors ligne.",
+          "startTime": "17:00",
+          "id": "j3-a5"
+        }
+      ],
+      "id": "j3"
+    },
+    {
+      "date": "2027-02-18",
+      "title": "Chiang Mai · Doi Suthep sans la grande volée de marches",
+      "activities": [
+        {
+          "optional": true,
+          "location": {
+            "name": "Doi Suthep · temple, pas le point de dépose",
+            "address": "ตำบลสุเทพ อำเภอเมืองเชียงใหม่ เชียงใหม่",
+            "latitude": 18.80498,
+            "longitude": 98.92156,
+            "localName": "วัดพระธาตุดอยสุเทพ"
+          },
+          "image": "images/doisuthep.jpg",
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            },
+            {
+              "type": "website",
+              "label": "Accès et tram · office du tourisme",
+              "url": "https://www.tourismthailand.org/Attraction/wat-phra-that-doi-suthep"
+            }
+          ],
+          "title": "Doi Suthep avec chauffeur et tram électrique",
+          "description": "Demander au chauffeur de déposer au pied du tram électrique ; le repère Maps indique le temple, pas la dépose. Vérifier que le tram fonctionne et que l’accès convient. S’il est indisponible, remplacer la visite par le café et la journée libre.",
+          "startTime": "09:30",
+          "id": "j4-a1"
+        },
+        {
+          "optional": true,
+          "location": {
+            "name": "Ruen Tamarind · Tamarind Village",
+            "address": "Ruen Tamarind, 50/1 ถนนราชดำเนิน ตำบลศรีภูมิ อำเภอเมืองเชียงใหม่ 50200",
+            "localName": "เรือนแทมมารีน"
+          },
+          "actions": [
+            {
+              "type": "website",
+              "label": "Site de l’établissement",
+              "url": "https://www.tamarindvillage.com/en/"
+            },
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Retour en ville · déjeuner au calme",
+          "description": "Suggestion de repas assis. Vérifier le service le jour choisi et privilégier une table proche de l’entrée.",
+          "startTime": "12:30",
+          "id": "j4-a2"
+        },
+        {
+          "location": {
+            "name": "Tamarind Village",
+            "address": "Tamarind Village, 50/1 ถนนราชดำเนิน ตำบลศรีภูมิ อำเภอเมืองเชียงใหม่ 50200",
+            "localName": "แทมมารีน วิลเลจ เชียงใหม่"
+          },
+          "title": "Repos pendant l’excursion de la famille",
+          "description": "Créneau libre. Prévoir un retour simple à l’hôtel et une pause assise avant de décider de la suite.",
+          "startTime": "14:00",
+          "actions": [],
+          "id": "j4-a3"
+        },
+        {
+          "title": "Prendre des nouvelles de la famille",
+          "description": "La sortie Karen est réservée à ceux qui la souhaitent. Pour les parents, soirée libre à Chiang Mai. Convenir d’un point de contact et d’une heure de nouvelles.",
+          "startTime": "17:00",
+          "actions": [],
+          "id": "j4-a4"
+        }
+      ],
+      "id": "j4"
+    },
+    {
+      "date": "2027-02-19",
+      "title": "Chiang Mai · marché du Ping et après-midi tranquille",
+      "activities": [
+        {
+          "optional": true,
+          "location": {
+            "name": "Marché Warorot · Kad Luang",
+            "address": "ถนนวิชยานนท์ ตำบลช้างม่อย อำเภอเมืองเชียงใหม่",
+            "latitude": 18.79025,
+            "longitude": 99.00052,
+            "localName": "ตลาดวโรรส"
+          },
+          "image": "images/chiangmai.jpg",
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            },
+            {
+              "type": "website",
+              "label": "Marché et emplacement",
+              "url": "https://www.tourismthailand.org/Attraction/warorot-market"
+            }
+          ],
+          "title": "Marché Warorot · visite courte",
+          "description": "Déposer près de Wichayanon Road. Choisir quelques stands du niveau de la rue et repartir avant la fatigue.",
+          "startTime": "09:45",
+          "id": "j5-a1"
+        },
+        {
+          "optional": true,
+          "location": {
+            "name": "Ruen Tamarind · Tamarind Village",
+            "address": "Ruen Tamarind, 50/1 ถนนราชดำเนิน ตำบลศรีภูมิ อำเภอเมืองเชียงใหม่ 50200",
+            "localName": "เรือนแทมมารีน"
+          },
+          "actions": [
+            {
+              "type": "website",
+              "label": "Site de l’établissement",
+              "url": "https://www.tamarindvillage.com/en/"
+            },
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Déjeuner assis · Ruen Tamarind",
+          "description": "Suggestion de repas assis. Vérifier le service le jour choisi et privilégier une table proche de l’entrée.",
+          "startTime": "12:00",
+          "id": "j5-a2"
+        },
+        {
+          "location": {
+            "name": "Tamarind Village",
+            "address": "Tamarind Village, 50/1 ถนนราชดำเนิน ตำบลศรีภูมิ อำเภอเมืองเชียงใหม่ 50200",
+            "localName": "แทมมารีน วิลเลจ เชียงใหม่"
+          },
+          "title": "Sieste ou lecture à l’hôtel",
+          "description": "Créneau libre. Prévoir un retour simple à l’hôtel et une pause assise avant de décider de la suite.",
+          "startTime": "14:00",
+          "actions": [],
+          "id": "j5-a3"
+        },
+        {
+          "optional": true,
+          "location": {
+            "name": "Tamarind Village",
+            "address": "Tamarind Village, 50/1 ถนนราชดำเนิน ตำบลศรีภูมิ อำเภอเมืองเชียงใหม่ 50200",
+            "localName": "แทมมารีน วิลเลจ เชียงใหม่"
+          },
+          "actions": [
+            {
+              "type": "nearby_search",
+              "label": "Chercher : Cafés",
+              "category": "Cafés"
+            }
+          ],
+          "title": "Café ou jardin à proximité",
+          "description": "Option sans réservation. Choisir sur place une adresse accessible et proche du retour.",
+          "startTime": "16:30",
+          "id": "j5-a4"
+        }
+      ],
+      "id": "j5"
+    },
+    {
+      "date": "2027-02-20",
+      "title": "Chiang Mai · repos et retrouvailles",
+      "activities": [
+        {
+          "location": {
+            "name": "Tamarind Village",
+            "address": "Tamarind Village, 50/1 ถนนราชดำเนิน ตำบลศรีภูมิ อำเภอเมืองเชียงใหม่ 50200",
+            "localName": "แทมมารีน วิลเลจ เชียงใหม่"
+          },
+          "title": "Matinée souple · petit-déjeuner tardif",
+          "description": "Créneau libre. Prévoir un retour simple à l’hôtel et une pause assise avant de décider de la suite.",
+          "startTime": "09:30",
+          "actions": [],
+          "id": "j6-a1"
+        },
+        {
+          "optional": true,
+          "location": {
+            "name": "Wat Phra Singh",
+            "address": "ถนนสามล้าน ตำบลพระสิงห์ อำเภอเมืองเชียงใหม่",
+            "latitude": 18.78875,
+            "longitude": 98.9812139,
+            "localName": "วัดพระสิงห์วรมหาวิหาร"
+          },
+          "image": "images/chiangmai.jpg",
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Dernier aperçu de la vieille ville",
+          "description": "Si envie, se faire déposer près de Wat Phra Singh pour un court passage. Garder ce créneau libre si l’étape fatigue.",
+          "startTime": "10:45",
+          "id": "j6-a2"
+        },
+        {
+          "optional": true,
+          "location": {
+            "name": "Ruen Tamarind · Tamarind Village",
+            "address": "Ruen Tamarind, 50/1 ถนนราชดำเนิน ตำบลศรีภูมิ อำเภอเมืองเชียงใหม่ 50200",
+            "localName": "เรือนแทมมารีน"
+          },
+          "actions": [
+            {
+              "type": "website",
+              "label": "Site de l’établissement",
+              "url": "https://www.tamarindvillage.com/en/"
+            },
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Déjeuner libre au même hôtel",
+          "description": "Suggestion de repas assis. Vérifier le service le jour choisi et privilégier une table proche de l’entrée.",
+          "startTime": "12:30",
+          "id": "j6-a3"
+        },
+        {
+          "location": {
+            "name": "Tamarind Village",
+            "address": "Tamarind Village, 50/1 ถนนราชดำเนิน ตำบลศรีภูมิ อำเภอเมืองเชียงใหม่ 50200",
+            "localName": "แทมมารีน วิลเลจ เชียงใหม่"
+          },
+          "actions": [
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Retrouvailles après le retour de la jungle",
+          "description": "Convenir d’un rendez-vous simple et attendre dans le hall ou au restaurant. Vérifier ensemble les transferts pour Krabi et la prochaine rencontre.",
+          "startTime": "16:00",
+          "id": "j6-a4"
+        }
+      ],
+      "id": "j6"
+    },
+    {
+      "date": "2027-02-21",
+      "title": "Chiang Mai → Krabi · une journée de transfert",
+      "activities": [
+        {
+          "location": {
+            "name": "Aéroport de Chiang Mai · terminal CNX",
+            "address": "อาคารผู้โดยสาร ท่าอากาศยานเชียงใหม่ เชียงใหม่",
+            "localName": "ท่าอากาศยานเชียงใหม่"
+          },
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Bagages et départ pour CNX",
+          "description": "Créneau indicatif à recalculer selon le billet. Privilégier un transfert privé si les bagages ou la marche le justifient.",
+          "startTime": "08:30",
+          "id": "j7-a1"
+        },
+        {
+          "location": {
+            "name": "Aéroport de Krabi · terminal KBV",
+            "address": "อาคารผู้โดยสาร ท่าอากาศยานกระบี่ กระบี่",
+            "localName": "ท่าอากาศยานกระบี่"
+          },
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            },
+            {
+              "type": "website",
+              "label": "Chercher les options chez AirAsia",
+              "url": "https://www.airasia.com/"
+            }
+          ],
+          "title": "Vol Chiang Mai → Krabi",
+          "description": "Chercher d’abord un direct à la date retenue. Si absent, privilégier une correspondance protégée avec marge et éviter un changement d’aéroport. Confirmer assistance, bagages et point de rendez-vous à KBV.",
+          "id": "j7-a2"
+        },
+        {
+          "location": {
+            "name": "Ao Nang Princeville Villa Resort & Spa",
+            "address": "164 หมู่ 2 ตำบลอ่าวนาง อำเภอเมืองกระบี่ กระบี่ 81180",
+            "localName": "อ่าวนาง ปริ้นซ์วิลล์"
+          },
+          "image": "images/krabi.jpg",
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            },
+            {
+              "type": "website",
+              "label": "Site de l’hôtel",
+              "url": "https://www.aonangprinceville.com/dining/"
+            }
+          ],
+          "title": "Installation à Ao Nang · Princeville",
+          "description": "Adresse proposée pour ce séjour. Confirmer chambre facile d’accès, ascenseur ou rez-de-chaussée, distance aux repas et transfert avant de réserver.",
+          "startTime": "16:00",
+          "id": "j7-a3"
+        },
+        {
+          "optional": true,
+          "location": {
+            "name": "White Orchid · Ao Nang Princeville",
+            "address": "164 หมู่ 2 ตำบลอ่าวนาง อำเภอเมืองกระบี่ กระบี่ 81180"
+          },
+          "actions": [
+            {
+              "type": "website",
+              "label": "Site de l’établissement",
+              "url": "https://www.aonangprinceville.com/dining/"
+            },
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Dîner · White Orchid",
+          "description": "Suggestion de repas assis. Vérifier le service le jour choisi et privilégier une table proche de l’entrée.",
+          "startTime": "19:00",
+          "id": "j7-a4"
+        }
+      ],
+      "id": "j7"
+    },
+    {
+      "date": "2027-02-22",
+      "title": "Ao Nang · plage, karsts et temps libre",
+      "activities": [
+        {
+          "optional": true,
+          "location": {
+            "name": "Front de mer d’Ao Nang",
+            "address": "ตำบลอ่าวนาง อำเภอเมืองกระบี่ กระบี่",
+            "latitude": 8.0307138,
+            "longitude": 98.8221883,
+            "localName": "หาดอ่าวนาง"
+          },
+          "image": "images/krabi.jpg",
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Promenade au bord de l’eau à Ao Nang",
+          "description": "Profiter du paysage depuis la promenade. Faire demi-tour avant les portions de sable profond ou les changements de niveau.",
+          "startTime": "09:30",
+          "id": "j8-a1"
+        },
+        {
+          "optional": true,
+          "location": {
+            "name": "White Orchid · Ao Nang Princeville",
+            "address": "164 หมู่ 2 ตำบลอ่าวนาง อำเภอเมืองกระบี่ กระบี่ 81180"
+          },
+          "actions": [
+            {
+              "type": "website",
+              "label": "Site de l’établissement",
+              "url": "https://www.aonangprinceville.com/dining/"
+            },
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Déjeuner · White Orchid",
+          "description": "Suggestion de repas assis. Vérifier le service le jour choisi et privilégier une table proche de l’entrée.",
+          "startTime": "12:15",
+          "id": "j8-a2"
+        },
+        {
+          "location": {
+            "name": "Ao Nang Princeville Villa Resort & Spa",
+            "address": "164 หมู่ 2 ตำบลอ่าวนาง อำเภอเมืองกระบี่ กระบี่ 81180",
+            "localName": "อ่าวนาง ปริ้นซ์วิลล์"
+          },
+          "title": "Repos à l’hôtel",
+          "description": "Créneau libre. Prévoir un retour simple à l’hôtel et une pause assise avant de décider de la suite.",
+          "startTime": "14:00",
+          "actions": [],
+          "id": "j8-a3"
+        },
+        {
+          "optional": true,
+          "location": {
+            "name": "Embarcadère Nopparat Thara",
+            "address": "ตำบลอ่าวนาง อำเภอเมืองกระบี่ กระบี่",
+            "latitude": 8.0475797,
+            "longitude": 98.7984936,
+            "localName": "ท่าเรือนพรัตน์ธารา"
+          },
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            },
+            {
+              "type": "website",
+              "label": "Repères de l’embarcadère",
+              "url": "https://thailandnavigator.com/places/nopparat-thara-pier"
+            }
+          ],
+          "title": "Option bateau panoramique en baie",
+          "description": "Demander un embarquement sur ponton, des sièges, un gilet et un retour simple. Laisser de côté le débarquement dans l’eau et le kayak si l’accès ne convient pas. Confirmer le quai exact et l’état de la mer.",
+          "startTime": "16:30",
+          "id": "j8-a4"
+        }
+      ],
+      "id": "j8"
+    },
+    {
+      "date": "2027-02-23",
+      "title": "Krabi · un temple si l’accès convient",
+      "activities": [
+        {
+          "optional": true,
+          "location": {
+            "name": "Wat Kaew Korawaram",
+            "address": "ตำบลปากน้ำ อำเภอเมืองกระบี่ กระบี่",
+            "latitude": 8.062204,
+            "longitude": 98.913459,
+            "localName": "วัดแก้วโกรวาราม"
+          },
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Wat Kaew Korawaram en voiture",
+          "description": "Demander une dépose limitant les marches et repérer le chemin avant de s’engager. Si l’accès reste pénible, rester sur le front de mer.",
+          "startTime": "09:45",
+          "id": "j9-a1"
+        },
+        {
+          "optional": true,
+          "location": {
+            "name": "White Orchid · Ao Nang Princeville",
+            "address": "164 หมู่ 2 ตำบลอ่าวนาง อำเภอเมืองกระบี่ กระบี่ 81180"
+          },
+          "actions": [
+            {
+              "type": "website",
+              "label": "Site de l’établissement",
+              "url": "https://www.aonangprinceville.com/dining/"
+            },
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Retour à Ao Nang · déjeuner",
+          "description": "Suggestion de repas assis. Vérifier le service le jour choisi et privilégier une table proche de l’entrée.",
+          "startTime": "12:15",
+          "id": "j9-a2"
+        },
+        {
+          "optional": true,
+          "location": {
+            "name": "Front de mer d’Ao Nang",
+            "address": "ตำบลอ่าวนาง อำเภอเมืองกระบี่ กระบี่",
+            "latitude": 8.0307138,
+            "longitude": 98.8221883,
+            "localName": "หาดอ่าวนาง"
+          },
+          "image": "images/krabi.jpg",
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Dernier regard sur la baie d’Ao Nang",
+          "description": "Sortie courte pour les paysages, puis retour tôt pour préparer les bagages et le transfert maritime.",
+          "startTime": "15:30",
+          "id": "j9-a3"
+        },
+        {
+          "actions": [
+            {
+              "type": "website",
+              "label": "Options locales",
+              "url": "https://www.koh-yao-noi.com/en/plan/getting-there/"
+            },
+            {
+              "type": "website",
+              "label": "Transferts Cape Kudu",
+              "url": "https://www.capekuduhotel.com/location/index.php"
+            }
+          ],
+          "title": "Confirmer le bateau du lendemain",
+          "description": "Vérifier itinéraire, quai de départ, quai d’arrivée et aide à l’embarquement. Demander à l’hôtel de coordonner chauffeur et bateau.",
+          "startTime": "17:30",
+          "id": "j9-a4"
+        }
+      ],
+      "id": "j9"
+    },
+    {
+      "date": "2027-02-24",
+      "title": "Ao Nang → Koh Yao Noi · traversée et installation",
+      "activities": [
+        {
+          "location": {
+            "name": "Embarcadère Nopparat Thara",
+            "address": "ตำบลอ่าวนาง อำเภอเมืองกระบี่ กระบี่",
+            "latitude": 8.0475797,
+            "longitude": 98.7984936,
+            "localName": "ท่าเรือนพรัตน์ธารา"
+          },
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            },
+            {
+              "type": "website",
+              "label": "Comparatif des traversées",
+              "url": "https://www.koh-yao-noi.com/en/plan/getting-there/"
+            }
+          ],
+          "title": "Quitter l’hôtel et rejoindre le quai convenu",
+          "description": "Heure de préparation seulement. Option Ao Nang : Nopparat Thara → Manoh si opérateur et accès confirmés. Autre possibilité : chauffeur vers Tha Lane puis bateau vers Tha Khao. Ne pas intervertir Tha Lane et Tha Khao.",
+          "startTime": "09:00",
+          "id": "j10-a1"
+        },
+        {
+          "location": {
+            "name": "Embarcadère Manoh · Koh Yao Noi",
+            "address": "ตำบลเกาะยาวน้อย อำเภอเกาะยาว พังงา",
+            "latitude": 8.09351,
+            "longitude": 98.58715,
+            "localName": "ท่าเรือมะเนาะ"
+          },
+          "actions": [
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            },
+            {
+              "type": "website",
+              "label": "Coordonner avec l’hôtel",
+              "url": "https://www.capekuduhotel.com/location/index.php"
+            }
+          ],
+          "title": "Traverser vers Koh Yao Noi",
+          "description": "Garder la journée libre : bateau, météo, ponton, aide à l’embarquement et bagages à confirmer. Si le départ est annulé, rester à Ao Nang et réorganiser la nuit avec les hébergeurs.",
+          "id": "j10-a2"
+        },
+        {
+          "location": {
+            "name": "Cape Kudu Hotel",
+            "address": "Cape Kudu Hotel, 25/54–25/55 หมู่ 5 ตำบลเกาะยาวน้อย อำเภอเกาะยาว พังงา 82160",
+            "localName": "เคป กูดู โฮเทล"
+          },
+          "image": "images/koyaonoi.jpg",
+          "actions": [
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            },
+            {
+              "type": "website",
+              "label": "Site de l’hôtel et transferts",
+              "url": "https://www.capekuduhotel.com/location/index.php"
+            }
+          ],
+          "title": "Installation · Cape Kudu Hotel",
+          "description": "Adresse proposée pour ce séjour. Confirmer chambre facile d’accès, ascenseur ou rez-de-chaussée, distance aux repas et transfert avant de réserver.",
+          "startTime": "15:30",
+          "id": "j10-a3"
+        },
+        {
+          "optional": true,
+          "location": {
+            "name": "Hornbill Restaurant · Cape Kudu",
+            "address": "Hornbill Restaurant, Cape Kudu Hotel, 25/54 หมู่ 5 ตำบลเกาะยาวน้อย พังงา 82160"
+          },
+          "actions": [
+            {
+              "type": "website",
+              "label": "Site de l’établissement",
+              "url": "https://www.capekuduhotel.com/hornbill-restaurant/"
+            },
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Dîner · Hornbill Restaurant",
+          "description": "Suggestion de repas assis. Vérifier le service le jour choisi et privilégier une table proche de l’entrée.",
+          "startTime": "19:00",
+          "id": "j10-a4"
+        }
+      ],
+      "id": "j10"
+    },
+    {
+      "date": "2027-02-25",
+      "title": "Koh Yao Noi · littoral et village de pêcheurs",
+      "activities": [
+        {
+          "location": {
+            "name": "Embarcadère Tha Khao · Koh Yao Noi",
+            "address": "ตำบลเกาะยาวน้อย อำเภอเกาะยาว พังงา",
+            "localName": "ท่าเรือท่าเขา",
+            "latitude": 8.13425,
+            "longitude": 98.62736
+          },
+          "image": "images/koyaonoi.jpg",
+          "optional": true,
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Découvrir le littoral de Tha Khao",
+          "description": "Demander un chauffeur local pour les arrêts courts. Le quai de Tha Khao sert de repère sur la côte est. Traverser ni plage rocheuse ni pente difficile si les genoux tirent.",
+          "startTime": "09:45",
+          "id": "j11-a1"
+        },
+        {
+          "location": {
+            "name": "Embarcadère Manoh · Koh Yao Noi",
+            "address": "ตำบลเกาะยาวน้อย อำเภอเกาะยาว พังงา",
+            "latitude": 8.09351,
+            "longitude": 98.58715,
+            "localName": "ท่าเรือมะเนาะ"
+          },
+          "optional": true,
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Passage dans le secteur de Manoh",
+          "description": "Option avec un chauffeur qui connaît le village et le port. Rester dans les espaces publics et demander avant de prendre des photos de personnes.",
+          "startTime": "11:00",
+          "id": "j11-a2"
+        },
+        {
+          "optional": true,
+          "location": {
+            "name": "Hornbill Restaurant · Cape Kudu",
+            "address": "Hornbill Restaurant, Cape Kudu Hotel, 25/54 หมู่ 5 ตำบลเกาะยาวน้อย พังงา 82160"
+          },
+          "actions": [
+            {
+              "type": "website",
+              "label": "Site de l’établissement",
+              "url": "https://www.capekuduhotel.com/hornbill-restaurant/"
+            },
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Déjeuner · Hornbill Restaurant",
+          "description": "Suggestion de repas assis. Vérifier le service le jour choisi et privilégier une table proche de l’entrée.",
+          "startTime": "12:30",
+          "id": "j11-a3"
+        },
+        {
+          "location": {
+            "name": "Cape Kudu Hotel",
+            "address": "Cape Kudu Hotel, 25/54–25/55 หมู่ 5 ตำบลเกาะยาวน้อย อำเภอเกาะยาว พังงา 82160",
+            "localName": "เคป กูดู โฮเทล"
+          },
+          "title": "Après-midi à l’hôtel",
+          "description": "Créneau libre. Prévoir un retour simple à l’hôtel et une pause assise avant de décider de la suite.",
+          "startTime": "14:30",
+          "actions": [],
+          "id": "j11-a4"
+        }
+      ],
+      "id": "j11"
+    },
+    {
+      "date": "2027-02-26",
+      "title": "Koh Yao Noi · baie de Phang Nga à votre rythme",
+      "activities": [
+        {
+          "location": {
+            "name": "Embarcadère Tha Khao · Koh Yao Noi",
+            "address": "ตำบลเกาะยาวน้อย อำเภอเกาะยาว พังงา",
+            "localName": "ท่าเรือท่าเขา",
+            "latitude": 8.13425,
+            "longitude": 98.62736
+          },
+          "image": "images/baie.jpg",
+          "optional": true,
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            },
+            {
+              "type": "website",
+              "label": "Se renseigner auprès de l’hôtel",
+              "url": "https://www.capekuduhotel.com/location/index.php"
+            }
+          ],
+          "title": "Panorama de la baie avec ou sans bateau",
+          "description": "Option bateau privé uniquement si l’embarquement, le confort des sièges et la météo conviennent. Repli depuis la terre : côte est près de Tha Khao, avec point de vue choisi par le chauffeur.",
+          "startTime": "09:30",
+          "id": "j12-a1"
+        },
+        {
+          "optional": true,
+          "location": {
+            "name": "Hornbill Restaurant · Cape Kudu",
+            "address": "Hornbill Restaurant, Cape Kudu Hotel, 25/54 หมู่ 5 ตำบลเกาะยาวน้อย พังงา 82160"
+          },
+          "actions": [
+            {
+              "type": "website",
+              "label": "Site de l’établissement",
+              "url": "https://www.capekuduhotel.com/hornbill-restaurant/"
+            },
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Déjeuner sur l’île",
+          "description": "Suggestion de repas assis. Vérifier le service le jour choisi et privilégier une table proche de l’entrée.",
+          "startTime": "12:30",
+          "id": "j12-a2"
+        },
+        {
+          "location": {
+            "name": "Cape Kudu Hotel",
+            "address": "Cape Kudu Hotel, 25/54–25/55 หมู่ 5 ตำบลเกาะยาวน้อย อำเภอเกาะยาว พังงา 82160",
+            "localName": "เคป กูดู โฮเทล"
+          },
+          "title": "Temps libre et préparation des bagages",
+          "description": "Créneau libre. Prévoir un retour simple à l’hôtel et une pause assise avant de décider de la suite.",
+          "startTime": "14:00",
+          "actions": [],
+          "id": "j12-a3"
+        },
+        {
+          "location": {
+            "name": "Embarcadère Manoh · Koh Yao Noi",
+            "address": "ตำบลเกาะยาวน้อย อำเภอเกาะยาว พังงา",
+            "latitude": 8.09351,
+            "longitude": 98.58715,
+            "localName": "ท่าเรือมะเนาะ"
+          },
+          "actions": [
+            {
+              "type": "website",
+              "label": "Traversées et quais",
+              "url": "https://www.koh-yao-noi.com/en/plan/getting-there/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Vérifier Manoh → Bang Rong",
+          "description": "Confirmer le trajet, le quai, l’aide pour monter et le chauffeur à l’arrivée sur Phuket. Ne pas compter sur un départ précis sans confirmation.",
+          "startTime": "17:00",
+          "id": "j12-a4"
+        }
+      ],
+      "id": "j12"
+    },
+    {
+      "date": "2027-02-27",
+      "title": "Koh Yao Noi → Phuket · du bateau aux façades de Thalang Road",
+      "activities": [
+        {
+          "location": {
+            "name": "Embarcadère Manoh · Koh Yao Noi",
+            "address": "ตำบลเกาะยาวน้อย อำเภอเกาะยาว พังงา",
+            "latitude": 8.09351,
+            "longitude": 98.58715,
+            "localName": "ท่าเรือมะเนาะ"
+          },
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            },
+            {
+              "type": "website",
+              "label": "Options de traversée",
+              "url": "https://www.koh-yao-noi.com/en/plan/getting-there/"
+            },
+            {
+              "type": "website",
+              "label": "Informations de Bang Rong Pier",
+              "url": "https://www.bangrongpier.com/information.html"
+            }
+          ],
+          "title": "Vers Manoh et traversée pour Bang Rong",
+          "description": "Planifier un départ en journée, sans horaire de bateau présumé. Confirmer auprès de l’opérateur et organiser une voiture à l’arrivée. En cas d’annulation, prévenir les deux hôtels et le transporteur de la journée suivante.",
+          "startTime": "09:00",
+          "id": "j13-a1"
+        },
+        {
+          "location": {
+            "name": "Embarcadère Bang Rong · Phuket",
+            "address": "ตำบลป่าคลอก อำเภอถลาง ภูเก็ต",
+            "latitude": 8.04967,
+            "longitude": 98.416,
+            "localName": "ท่าเรือบางโรง"
+          },
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Débarquer à Bang Rong",
+          "description": "Chauffeur privé en priorité à la sortie du quai. Grab seulement si la prise en charge est proposée à cet endroit.",
+          "id": "j13-a2"
+        },
+        {
+          "location": {
+            "name": "Courtyard by Marriott Phuket Town",
+            "address": "Courtyard by Marriott Phuket Town, 1 ซอยสุรินทร์ ตำบลตลาดใหญ่ อำเภอเมืองภูเก็ต",
+            "localName": "คอร์ทยาร์ด บาย แมริออท ภูเก็ต ทาวน์"
+          },
+          "image": "images/phuket.jpg",
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            },
+            {
+              "type": "website",
+              "label": "Site de l’hôtel",
+              "url": "https://www.marriott.com/en-us/hotels/hktct-courtyard-phuket-town/dining/"
+            }
+          ],
+          "title": "Installation · Courtyard Phuket Town",
+          "description": "Adresse proposée pour ce séjour. Confirmer chambre facile d’accès, ascenseur ou rez-de-chaussée, distance aux repas et transfert avant de réserver. L’hôtel annonce la mise à disposition des chambres à partir de 15 h.",
+          "startTime": "15:15",
+          "id": "j13-a3"
+        },
+        {
+          "optional": true,
+          "location": {
+            "name": "Thalang Road · vieille ville de Phuket",
+            "address": "ถนนถลาง ตำบลตลาดใหญ่ อำเภอเมืองภูเก็ต",
+            "latitude": 7.884706,
+            "longitude": 98.389922,
+            "localName": "ถนนถลาง"
+          },
+          "image": "images/phuket.jpg",
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            },
+            {
+              "type": "website",
+              "label": "Guide officiel de la vieille ville",
+              "url": "https://www.tourismthailand.org/Attraction/phuket-old-town"
+            }
+          ],
+          "title": "Thalang Road dans la vieille ville",
+          "description": "Une ou deux rues, avec une pause café si envie. Marcher prudemment sur les trottoirs irréguliers. En cas de fatigue, garder un court trajet en voiture.",
+          "startTime": "16:30",
+          "id": "j13-a4"
+        },
+        {
+          "optional": true,
+          "location": {
+            "name": "Krua Talad Yai · Courtyard Phuket Town",
+            "address": "Krua Talad Yai, Courtyard Phuket Town, 1 ซอยสุรินทร์ ตำบลตลาดใหญ่ อำเภอเมืองภูเก็ต",
+            "localName": "ครัวตลาดใหญ่"
+          },
+          "actions": [
+            {
+              "type": "website",
+              "label": "Site de l’établissement",
+              "url": "https://www.marriott.com/en-us/hotels/hktct-courtyard-phuket-town/dining/"
+            },
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Dîner · Krua Talad Yai",
+          "description": "Suggestion de repas assis. Vérifier le service le jour choisi et privilégier une table proche de l’entrée.",
+          "startTime": "19:00",
+          "id": "j13-a5"
+        }
+      ],
+      "id": "j13"
+    },
+    {
+      "date": "2027-02-28",
+      "title": "Phuket → Bangkok · retour avec une nuit tampon",
+      "activities": [
+        {
+          "location": {
+            "name": "Aéroport de Phuket · terminal HKT",
+            "address": "อาคารผู้โดยสาร ท่าอากาศยานภูเก็ต ตำบลไม้ขาว ภูเก็ต",
+            "localName": "ท่าอากาศยานภูเก็ต"
+          },
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Petit-déjeuner et trajet vers HKT",
+          "description": "Créneau à ajuster aux billets. Vérifier que le vol intérieur arrive à l’aéroport souhaité à Bangkok. Aucun transfert serré vers un vol international le même jour.",
+          "startTime": "08:30",
+          "id": "j14-a1"
+        },
+        {
+          "location": {
+            "name": "Aéroport Suvarnabhumi · terminal passagers BKK",
+            "address": "อาคารผู้โดยสาร ท่าอากาศยานสุวรรณภูมิ สมุทรปราการ",
+            "localName": "ท่าอากาศยานสุวรรณภูมิ"
+          },
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            },
+            {
+              "type": "website",
+              "label": "Réseau aérien indicatif",
+              "url": "https://newsroom.airasia.com/news/airasia-ramps-up-domestic-flights-to-full-capacity-ahead-of-year-end-high-season"
+            }
+          ],
+          "title": "Vol Phuket → Bangkok",
+          "description": "Choisir un vol de jour et vérifier BKK ou DMK avant d’organiser le transfert. L’objectif est de dormir à Bangkok, sans pression sur le programme de visites.",
+          "id": "j14-a2"
+        },
+        {
+          "location": {
+            "name": "Riva Surya Bangkok",
+            "address": "23 ถนนพระอาทิตย์ แขวงชนะสงคราม เขตพระนคร กรุงเทพมหานคร 10200",
+            "localName": "โรงแรม ริว่า เซอร์ยา กรุงเทพ"
+          },
+          "image": "images/bangkok.jpg",
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            },
+            {
+              "type": "website",
+              "label": "Site de l’hôtel",
+              "url": "https://www.rivasuryabangkok.com/en/"
+            }
+          ],
+          "title": "Dernière nuit à Bangkok · Riva Surya",
+          "description": "Adresse proposée pour ce séjour. Confirmer chambre facile d’accès, ascenseur ou rez-de-chaussée, distance aux repas et transfert avant de réserver.",
+          "startTime": "15:30",
+          "id": "j14-a3"
+        },
+        {
+          "optional": true,
+          "location": {
+            "name": "Wat Arun",
+            "address": "ถนนวังเดิม แขวงวัดอรุณ เขตบางกอกใหญ่ กรุงเทพมหานคร",
+            "latitude": 13.743611,
+            "longitude": 100.488889,
+            "localName": "วัดอรุณราชวราราม"
+          },
+          "image": "images/bangkok.jpg",
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            },
+            {
+              "type": "website",
+              "label": "Bateau sur le Chao Phraya",
+              "url": "https://www.thailand.go.th/useful-information-detail/hop-on-hop-off-boats-to-sightsee-in-bangkok-along-chao-phraya-riverv?hl=en"
+            }
+          ],
+          "title": "Une dernière vue sur Wat Arun",
+          "description": "Si arrivée tôt, choisir un aller-retour en bateau ou un point de vue depuis l’autre rive. Le marché de Chatuchak est une alternative si ouvert et si le transfert le permet. Ne prévoir qu’une option.",
+          "startTime": "16:15",
+          "id": "j14-a4"
+        },
+        {
+          "optional": true,
+          "location": {
+            "name": "Babble & Rum · Riva Surya",
+            "address": "23 ถนนพระอาทิตย์ แขวงชนะสงคราม เขตพระนคร กรุงเทพมหานคร 10200"
+          },
+          "actions": [
+            {
+              "type": "website",
+              "label": "Site de l’établissement",
+              "url": "https://www.snhcollection.com/rivasurya/dining/"
+            },
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Dernier repas · Babble & Rum",
+          "description": "Suggestion de repas assis. Vérifier le service le jour choisi et privilégier une table proche de l’entrée.",
+          "startTime": "19:00",
+          "id": "j14-a5"
+        }
+      ],
+      "id": "j14"
+    },
+    {
+      "date": "2027-03-01",
+      "title": "Bangkok → France · départ sans précipitation",
+      "activities": [
+        {
+          "location": {
+            "name": "Riva Surya Bangkok",
+            "address": "23 ถนนพระอาทิตย์ แขวงชนะสงคราม เขตพระนคร กรุงเทพมหานคร 10200",
+            "localName": "โรงแรม ริว่า เซอร์ยา กรุงเทพ"
+          },
+          "image": "images/bangkok.jpg",
+          "actions": [
+            {
+              "type": "document",
+              "label": "Fiche transports et adresses",
+              "file": "documents/preparer-le-voyage.txt"
+            }
+          ],
+          "title": "Petit-déjeuner et vérification des documents",
+          "description": "Adapter à l’heure réelle du vol. Vérifier passeports, terminal, bagages, assistance et trajet routier. Reporter les achats à l’aéroport si l’horaire est serré.",
+          "startTime": "08:00",
+          "id": "j15-a1"
+        },
+        {
+          "location": {
+            "name": "Aéroport Suvarnabhumi · terminal passagers BKK",
+            "address": "อาคารผู้โดยสาร ท่าอากาศยานสุวรรณภูมิ สมุทรปราการ",
+            "localName": "ท่าอากาศยานสุวรรณภูมิ"
+          },
+          "actions": [
+            {
+              "type": "navigation",
+              "label": "Google Maps",
+              "provider": "google_maps",
+              "mode": "driving",
+              "primary": true
+            },
+            {
+              "type": "ride_hailing",
+              "label": "Ouvrir Grab",
+              "provider": "grab",
+              "url": "https://www.grab.com/th/en/transport/"
+            },
+            {
+              "type": "copy_address",
+              "label": "Copier l’adresse"
+            }
+          ],
+          "title": "Transfert vers l’aéroport indiqué sur le billet",
+          "description": "BKK est le repère proposé. Si le billet indique DMK, utiliser le raccourci de l’onglet Informations. Demander un véhicule adapté et une marge confirmée par la compagnie.",
+          "id": "j15-a2"
+        },
+        {
+          "title": "Vol international vers la France",
+          "description": "Horaire et arrivée en France selon les billets retenus ; le 1er mars est la date de départ de Bangkok. Garder le reste de la journée libre.",
+          "actions": [],
+          "id": "j15-a3"
+        }
+      ],
+      "id": "j15"
+    }
+  ]
+}

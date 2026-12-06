@@ -1,0 +1,22 @@
+<resources>
+    <string name="trip_library">Mes voyages</string>
+    <string name="trip_information">Informations du voyage actif</string>
+    <string name="import_trip">Importer un fichier .trip</string>
+    <string name="trip_library_busy">Mise à jour des voyages…</string>
+    <string name="demo_trip">Voyage de démonstration</string>
+    <string name="active_trip">Voyage actif</string>
+    <string name="select_trip">Choisir ce voyage</string>
+    <string name="delete_trip">Supprimer</string>
+    <string name="delete_trip_title">Supprimer ce voyage ?</string>
+    <string name="delete_trip_confirmation">« %1$s », ses fichiers et sa progression seront effacés de cet appareil.</string>
+    <string name="cancel_trip_dialog">Annuler</string>
+    <string name="delete_trip_success">Voyage supprimé.</string>
+    <string name="import_success">Voyage importé et activé.</string>
+    <string name="import_error_archive">Archive .trip invalide ou contenant un fichier interdit.</string>
+    <string name="import_error_limit">Archive trop volumineuse ou contenant trop de fichiers.</string>
+    <string name="import_error_version">Cette version de fichier .trip est incompatible.</string>
+    <string name="import_error_content">Le programme du voyage contient des données invalides.</string>
+    <string name="import_error_reference">Un fichier référencé dans le voyage est absent ou invalide.</string>
+    <string name="import_error_duplicate">Un voyage avec cet identifiant existe déjà. Sa progression est conservée.</string>
+    <string name="import_error_read">Impossible de lire ou d’enregistrer ce voyage.</string>
+</resources>

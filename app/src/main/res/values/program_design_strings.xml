@@ -1,0 +1,4 @@
+<resources>
+    <string name="program_date_range">%1$s – %2$s</string>
+    <string name="program_progress_percent">%1$d %%</string>
+</resources>

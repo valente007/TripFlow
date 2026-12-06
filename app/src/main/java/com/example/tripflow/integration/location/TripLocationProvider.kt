@@ -1,0 +1,92 @@
+package com.example.tripflow.integration.location
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.LocationManager
+import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
+import androidx.core.os.CancellationSignal
+import com.example.tripflow.domain.model.TripLocation
+import kotlin.coroutines.resume
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
+
+internal sealed interface PositionResult {
+    data class Found(val location: TripLocation) : PositionResult
+    data object PermissionDenied : PositionResult
+    data object Disabled : PositionResult
+    data object Unavailable : PositionResult
+}
+
+internal interface TripLocationProvider {
+    suspend fun currentPosition(): PositionResult
+}
+
+internal class AndroidTripLocationProvider(private val context: Context) : TripLocationProvider {
+    private val manager = context.getSystemService(LocationManager::class.java)
+
+    @SuppressLint("MissingPermission")
+    override suspend fun currentPosition(): PositionResult {
+        val precise = hasPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+        if (!precise && !hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION)) {
+            return PositionResult.PermissionDenied
+        }
+        val service = manager ?: return PositionResult.Unavailable
+        if (!LocationManagerCompat.isLocationEnabled(service)) return PositionResult.Disabled
+
+        val providers = buildList {
+            add("fused")
+            add(LocationManager.NETWORK_PROVIDER)
+            if (precise) add(LocationManager.GPS_PROVIDER)
+        }.filter { it in service.allProviders && service.isProviderEnabled(it) }
+        if (providers.isEmpty()) return PositionResult.Unavailable
+
+        return try {
+            withTimeoutOrNull(12_000) {
+                coroutineScope {
+                    val results = Channel<TripLocation?>(providers.size)
+                    val requests = providers.map { provider ->
+                        launch { results.send(request(service, provider)) }
+                    }
+                    try {
+                        repeat(providers.size) {
+                            results.receive()?.let { return@coroutineScope PositionResult.Found(it) }
+                        }
+                        PositionResult.Unavailable
+                    } finally {
+                        requests.forEach { it.cancel() }
+                    }
+                }
+            } ?: PositionResult.Unavailable
+        } catch (_: SecurityException) {
+            PositionResult.PermissionDenied
+        }
+    }
+
+    private fun hasPermission(permission: String) =
+        ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+
+    @SuppressLint("MissingPermission")
+    @Suppress("DEPRECATION")
+    private suspend fun request(service: LocationManager, provider: String): TripLocation? =
+        suspendCancellableCoroutine { continuation ->
+            val cancellation = CancellationSignal()
+            continuation.invokeOnCancellation { cancellation.cancel() }
+            try {
+                LocationManagerCompat.getCurrentLocation(
+                    service, provider, cancellation, ContextCompat.getMainExecutor(context),
+                ) { location ->
+                    continuation.resume(location?.let {
+                        TripLocation(name = "", latitude = it.latitude, longitude = it.longitude)
+                    })
+                }
+            } catch (_: IllegalArgumentException) {
+                continuation.resume(null)
+            }
+        }
+}

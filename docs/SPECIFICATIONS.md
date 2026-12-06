@@ -10,6 +10,6 @@ Catégories configurables par voyage: boulangeries, restaurants, réparation vé
 ## Informations
 Hôtels, contacts, réservations, documents, billets, adresses locales, consignes et liens, accessibles hors ligne si inclus. Import .trip via sélecteur Android, choix voyage actif, suppression confirmée. Pas de réseau nécessaire pour consulter programme et progression.
 ## Notifications
-Silencieuses, opt-in, par catégorie (POI, réservation, départ, météo). Rayon configurable 200/500/1000 m. Anti-doublon, délai de répétition, pas de notification audio. GPS arrière-plan seulement si activé explicitement et techniquement autorisé; mode dégradé sans permission. Pas de promesse de fonctionnement écran éteint avant essais.
+Notifications Android sur consentement, par catégorie (POI, réservation, départ, météo). Son et vibrations selon les réglages Android, sans annonces vocales. Rayon configurable de 200, 500 ou 1 000 m. Délai de répétition et protection contre les doublons. Mode dégradé sans permission. GPS en arrière-plan uniquement sur activation explicite et sous réserve des limites Android. Le fonctionnement écran éteint reste à vérifier.
 ## Critères V1
 Importer les deux exemples, consulter hors ligne, terminer/ignorer/reprendre après redémarrage, changer de jour, lancer actions ou fallback, gérer refus GPS et absence réseau sans crash. Tester lisibilité et autonomie sur les téléphones des parents.

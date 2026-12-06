@@ -1,0 +1,9 @@
+<resources>
+    <string name="nearby_current_position">Ma position actuelle</string>
+    <string name="nearby_refresh_position">Actualiser ma position</string>
+    <string name="nearby_all_categories">Toutes</string>
+    <plurals name="nearby_result_count">
+        <item quantity="one">%d lieu à proximité</item>
+        <item quantity="other">%d lieux à proximité</item>
+    </plurals>
+</resources>

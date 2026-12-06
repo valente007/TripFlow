@@ -1,5 +1,7 @@
 <resources>
     <string name="app_name">TripFlow</string>
+    <string name="show_activity_details">Afficher les détails de %1$s</string>
+    <string name="hide_activity_details">Masquer les détails de %1$s</string>
     <string name="tab_program">Programme</string>
     <string name="tab_nearby">Autour de moi</string>
     <string name="tab_information">Informations</string>
@@ -9,9 +11,6 @@
     <string name="no_time">Sans horaire</string>
     <string name="time_range">%1$s à %2$s</string>
     <string name="end_time">Fin à %1$s</string>
-    <string name="action_unavailable">%1$s · Action indisponible dans cette version</string>
-    <string name="nearby_unavailable">La recherche à proximité est indisponible dans cette version.</string>
-    <string name="demo_categories">Catégories du voyage de démonstration</string>
     <string name="no_information">Aucune information disponible pour ce voyage.</string>
-    <string name="import_unavailable">L’import de voyages est indisponible dans cette version.</string>
+    <string name="trip_categories">Catégories du voyage</string>
 </resources>

@@ -25,6 +25,10 @@
       "type": "string",
       "minLength": 1
     },
+    "coverImage": {
+      "type": "string",
+      "pattern": "^images/.+"
+    },
     "demo": {
       "type": "boolean"
     },
@@ -40,6 +44,29 @@
       "items": {
         "type": "string",
         "minLength": 1
+      }
+    },
+    "nearbyPoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "category": { "type": "string", "minLength": 1 },
+          "location": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "localName": { "type": "string", "minLength": 1 },
+              "address": { "type": "string", "minLength": 1 },
+              "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+              "longitude": { "type": "number", "minimum": -180, "maximum": 180 }
+            },
+            "required": ["name", "latitude", "longitude"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["category", "location"],
+        "additionalProperties": false
       }
     },
     "days": {
@@ -71,6 +98,10 @@
                 "title": {
                   "type": "string",
                   "minLength": 1
+                },
+                "image": {
+                  "type": "string",
+                  "pattern": "^images/.+"
                 },
                 "description": {
                   "type": "string",

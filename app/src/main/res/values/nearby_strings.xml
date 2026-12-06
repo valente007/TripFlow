@@ -1,0 +1,19 @@
+<resources>
+    <string name="nearby_reference">Point de départ</string>
+    <string name="nearby_use_location">Utiliser ma position</string>
+    <string name="nearby_locating">Recherche de la position…</string>
+    <string name="nearby_located">Position déterminée.</string>
+    <string name="nearby_denied">Accès à la position refusé. Tu peux choisir un lieu ou autoriser la localisation dans les réglages Android.</string>
+    <string name="nearby_disabled">La localisation est désactivée sur le téléphone. Tu peux choisir un lieu.</string>
+    <string name="nearby_no_fix">Position indisponible. Réessaie ou choisis un lieu.</string>
+    <string name="nearby_choose_place">Choisir un lieu du programme</string>
+    <string name="nearby_enter_place">Saisir une ville ou une adresse</string>
+    <string name="nearby_external_search">Rechercher dans une autre application</string>
+    <string name="nearby_location_shared">La recherche externe transmettra ta position à l’application ouverte.</string>
+    <string name="nearby_trip_places">Lieux inclus dans le voyage</string>
+    <string name="nearby_no_trip_places">Aucun lieu enregistré pour cette sélection.</string>
+    <string name="nearby_meters">À environ %1$d m à vol d’oiseau</string>
+    <string name="nearby_kilometers">À environ %1$.1f km à vol d’oiseau</string>
+    <string name="nearby_open_map">Voir sur la carte</string>
+    <string name="nearby_open_place_map">Voir %1$s sur la carte</string>
+</resources>

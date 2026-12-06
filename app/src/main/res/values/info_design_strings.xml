@@ -1,0 +1,11 @@
+<resources>
+    <string name="info_bookings">Réservations et horaires fixes</string>
+    <string name="info_no_bookings">Ce programme ne contient aucune activité à horaire fixe.</string>
+    <string name="info_documents">Documents et billets</string>
+    <string name="info_no_documents">Ce voyage ne fournit aucun document ni billet.</string>
+    <string name="info_offline">Données hors ligne</string>
+    <string name="info_offline_base">Le programme, la progression et les informations du voyage restent disponibles hors ligne.</string>
+    <string name="info_offline_assets">Les photos et les documents inclus dans le pack se consultent aussi sans connexion.</string>
+    <string name="info_external_connection">Les liens et services externes peuvent nécessiter une connexion.</string>
+    <string name="info_fixed_time">%1$s à %2$s</string>
+</resources>

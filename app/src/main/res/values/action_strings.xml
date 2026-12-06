@@ -1,0 +1,14 @@
+<resources>
+    <string name="trip_action_open_gpx">Ouvrir le GPX avec…</string>
+    <string name="trip_action_title">Action du voyage</string>
+    <string name="trip_action_missing_details">Les informations nécessaires à cette action sont absentes ou invalides.</string>
+    <string name="trip_action_missing_file">Le fichier de ce voyage est introuvable.</string>
+    <string name="trip_action_unavailable">Impossible d’ouvrir cette action sur cet appareil.</string>
+    <string name="trip_action_copied">Texte copié.</string>
+    <string name="trip_action_copy">Copier</string>
+    <string name="trip_action_website">Ouvrir le site</string>
+    <string name="trip_action_close">Fermer</string>
+    <string name="trip_action_ride_prepare">Tu peux copier la destination avant d’ouvrir le service de transport.</string>
+    <string name="trip_action_ride_continue">Ouvrir le service</string>
+    <string name="trip_action_ride_copy_continue">Copier et ouvrir</string>
+</resources>
