@@ -1,4 +1,8 @@
 <resources>
+    <string name="program_steps_summary">Étapes %1$d/%2$d</string>
+    <string name="program_routes_summary">Trajets %1$d/%2$d</string>
+    <string name="show_route_notes">Détails du trajet</string>
+    <string name="hide_route_notes">Masquer les détails du trajet</string>
     <string name="pause_nearby">À proximité</string>
     <string name="pause_restaurant">Restaurant</string>
     <string name="pause_bakery">Boulangerie</string>

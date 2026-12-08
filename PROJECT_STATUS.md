@@ -1,6 +1,6 @@
 # État du projet TripFlow
 
-Dernière mise à jour le 8 décembre 2026.
+Dernière mise à jour le 9 décembre 2026.
 
 ## Version actuelle
 
@@ -267,3 +267,22 @@ Le 6 décembre 2026, l’APK du socle graphique a été signé avec la clé de d
 - `assembleDebug` et `testDebugUnitTest` réussis. 42 tests unitaires sont passés.
 - Essai sur PC autorisé. Le profil Android existant échouait au démarrage sur le fournisseur de réglages Android. Un profil de test API 37 isolé dans le projet a démarré. L’APK y a été installé et le pack Normandie importé via le sélecteur. Le passage du jour 1 au jour 2 a été vérifié. La zone échantillonnée de la couverture est identique sur les deux captures. Le menu de la pause en pays de Caux affiche les trois choix. Le contenu des résultats cartographiques externes reste à vérifier.
 - Le même APK a ensuite été installé en mise à jour sur le Vivo V2413 après le choix dans le chat. TripFlow a été vérifié au premier plan sur le téléphone déverrouillé.
+
+### Glissement court entre les journées
+
+- L’utilisateur a choisi la première proposition. Les tuiles glissent de 20 dp pendant 210 ms dans le sens du changement de journée. La photo, le sélecteur et le résumé restent fixes. La première ouverture affiche les tuiles directement.
+- `assembleDebug` et `testDebugUnitTest` réussis. L’APK a été installé dans l’émulateur API 37 déjà ouvert. Le passage du jour 1 au jour 2 et le retour ont été vérifiés avec le pack Normandie, avec une capture vidéo de l’aller-retour. L’essai sur le Vivo reste à faire.
+- Le même APK a été installé en mise à jour sur le Vivo V2413. TripFlow a été vérifié au premier plan sur le téléphone déverrouillé.
+
+### Carnet éditorial pour Programme
+
+- La direction A a été intégrée. La photo du pack se fond dans le fond de l’écran, le titre est en italique à empattements, le bilan tient en deux compteurs et les cartes sont allégées. « Lancer la journée » se trouve après le bilan. Les trajets continuent d’englober leurs étapes avec des repères sur le rail principal. Leurs notes se déplient depuis « Détails du trajet ».
+- `assembleDebug` et `testDebugUnitTest` réussis, avec 42 tests. L’APK a été installé sur l’émulateur API 37 déjà ouvert. Le rendu avec le pack Normandie, l’affichage des étapes et l’ouverture des détails du trajet ont été vérifiés. Deux captures réelles de Programme ont été conservées. Le rendu sur le Vivo reste à vérifier.
+- Le même APK a été installé en mise à jour sur le Vivo V2413. TripFlow a été vérifié au premier plan sur le téléphone déverrouillé.
+
+### Tuiles et bilan du Carnet éditorial
+
+- Les trajets ont un cadre teinté qui englobe leurs étapes. Les étapes sont en retrait dans leurs propres tuiles bordées et leurs repères restent sur la ligne principale. Les tuiles s’ouvrent repliées par défaut, sauf le trajet en cours.
+- Le bilan encadré rassemble la distance, les commandes de suivi et des barres séparées pour les étapes et les trajets. Si la première tuile est un trajet, « Lancer la journée » démarre ce trajet et affiche les mêmes choix d’itinéraire que son bouton « Lancer ».
+- Version 1.0 (build 1) debug compilée avec `assembleDebug`. Les 42 tests de `testDebugUnitTest` passent. Sur l’émulateur API 37 avec le pack Normandie, le bilan, le dialogue d’itinéraire à destination, l’état en cours et le dépliage au retour sur la journée ont été vérifiés. La variante GPX du dialogue et l’essai sur le Vivo restent à vérifier.
+- Après confirmation, cette version a été installée sur le Vivo V2413 et TripFlow a été vérifié au premier plan.

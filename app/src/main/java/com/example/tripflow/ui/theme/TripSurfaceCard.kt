@@ -8,6 +8,7 @@ import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -17,11 +18,12 @@ internal fun TripSurfaceCard(
     containerColor: Color = MaterialTheme.colorScheme.surface,
     contentColor: Color = contentColorFor(containerColor),
     elevation: Dp = 2.dp,
+    shape: Shape = MaterialTheme.shapes.large,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     ElevatedCard(
         modifier = modifier,
-        shape = MaterialTheme.shapes.large,
+        shape = shape,
         colors = CardDefaults.elevatedCardColors(containerColor = containerColor, contentColor = contentColor),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = elevation),
         content = content,

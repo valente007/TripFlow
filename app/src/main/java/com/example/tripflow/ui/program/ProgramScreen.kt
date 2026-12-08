@@ -4,6 +4,9 @@ import android.Manifest
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -20,20 +23,25 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -45,17 +53,20 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
 import com.example.tripflow.R
 import com.example.tripflow.domain.model.ActionType
 import com.example.tripflow.domain.model.ActivityStatus
@@ -67,6 +78,7 @@ import com.example.tripflow.domain.model.NavigationMode
 import com.example.tripflow.domain.model.ProgramAction
 import com.example.tripflow.domain.model.ProgramEntry
 import com.example.tripflow.domain.model.TripAction
+import com.example.tripflow.domain.model.TripActivity
 import com.example.tripflow.domain.model.TripLocation
 import com.example.tripflow.domain.model.mapLabel
 import com.example.tripflow.domain.model.overlaps
@@ -124,6 +136,19 @@ fun ProgramScreen(
     ).takeIf { activeDay == null || activeDay.id == day?.id }
 
     val cover = rememberTripPhoto(state.trip.id, state.trip.coverImage, viewModel::findTripFile)
+    val dayIndex = days.indexOf(day)
+    var previousDayIndex by remember(state.trip.id) { mutableIntStateOf(dayIndex) }
+    val direction = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
+    val slide = remember(state.trip.id, day?.id) {
+        val offset = if (dayIndex < 0 || previousDayIndex < 0) 0 else dayIndex.compareTo(previousDayIndex)
+        Animatable((offset * direction).toFloat())
+    }
+    SideEffect { previousDayIndex = dayIndex }
+    LaunchedEffect(slide) {
+        if (slide.value != 0f) {
+            slide.animateTo(0f, tween(durationMillis = 210, easing = CubicBezierEasing(.2f, .7f, .25f, 1f)))
+        }
+    }
     key(state.trip.id, day?.id) {
         val preferences = remember(context) { context.getSharedPreferences("cycling", Context.MODE_PRIVATE) }
         var speed by remember { mutableStateOf(preferences.getInt("average_kmh", 18)) }
@@ -139,10 +164,14 @@ fun ProgramScreen(
             if (promptPermission && !locationAllowed) requestLocation()
         }
         var newSlot by rememberSaveable { mutableStateOf<String?>(null) }
+        var showDayNavigation by rememberSaveable { mutableStateOf(false) }
+        val firstTileRoute = firstRoute?.takeIf { it == roots.firstOrNull() }
+        val dayRouteActions = firstTileRoute?.let { routeNavigationActions(it.activity, state.trip.roadMode?.navigation) }.orEmpty()
         val launchDay: (() -> Unit)? = if (state.roadTrip && firstRoute != null && !dayStarted) {
             {
                 viewModel.act(firstRoute.activity.id, ProgramAction.START)
-                startTracking(firstRoute.activity.id, true)
+                startTracking(firstRoute.activity.id, firstTileRoute == null)
+                showDayNavigation = dayRouteActions.isNotEmpty()
             }
         } else null
         LazyColumn(
@@ -153,38 +182,40 @@ fun ProgramScreen(
         ) {
             item {
                 ProgramBanner(
-                    state.trip, days, day, enabled, viewModel::selectDay, launchDay, cover,
+                    state.trip, days, day, viewModel::selectDay, cover,
                 )
             }
-            if (day != null) {
-                val showDistance = state.roadTrip && firstRoute != null
-                val thisDayActive = activeDay?.id == day.id
-                if (thisDayActive || showDistance) item {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(TripSpacing.medium),
-                        itemVerticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (thisDayActive) {
-                            Text(stringResource(R.string.day_in_progress), style = MaterialTheme.typography.labelLarge)
-                        }
-                        if (showDistance) {
-                            val done = tracking?.done
-                            val total = tracking?.total
-                            val distanceLabel = if (done != null && total != null) {
-                                stringResource(R.string.day_distance, km(done), km(total))
-                            } else stringResource(R.string.distance_unavailable)
-                            Text(distanceLabel, style = MaterialTheme.typography.bodyMedium)
-                            if (cycle) {
-                                TextButton(onClick = { speedInput = speed.toString() }) {
-                                    Text(stringResource(R.string.cycling_speed_value, speed))
+            val recapDetails: @Composable () -> Unit = {
+                if (day != null) {
+                    val showDistance = state.roadTrip && firstRoute != null
+                    val thisDayActive = activeDay?.id == day.id
+                    if (thisDayActive || showDistance) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(TripSpacing.medium),
+                            itemVerticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (thisDayActive) {
+                                Text(stringResource(R.string.day_in_progress), style = MaterialTheme.typography.labelLarge)
+                            }
+                            if (showDistance) {
+                                val done = tracking?.done
+                                val total = tracking?.total
+                                val distanceLabel = if (done != null && total != null) {
+                                    stringResource(R.string.day_distance, km(done), km(total))
+                                } else stringResource(R.string.distance_unavailable)
+                                Text(distanceLabel, style = MaterialTheme.typography.bodyMedium)
+                                if (cycle) {
+                                    TextButton(onClick = { speedInput = speed.toString() }) {
+                                        Text(stringResource(R.string.cycling_speed_value, speed))
+                                    }
                                 }
                             }
                         }
                     }
-                }
-                if (activeDay?.id == day.id && !locationAllowed) item {
-                    TextButton(onClick = requestLocation, enabled = enabled) {
-                        Text(stringResource(R.string.enable_route_location))
+                    if (thisDayActive && !locationAllowed) {
+                        TextButton(onClick = requestLocation, enabled = enabled) {
+                            Text(stringResource(R.string.enable_route_location))
+                        }
                     }
                 }
             }
@@ -211,15 +242,17 @@ fun ProgramScreen(
                         }
                         val skipped = entries.count { it.progress.status == ActivityStatus.SKIPPED }
                         ProgramProgress(day?.title, completedSteps, entries.size - routes.size,
-                            completedRoutes, routes.size, skipped)
+                            completedRoutes, routes.size, skipped, recapDetails)
                     }
                 }
             }
+            if (launchDay != null) item { ProgramLaunchDay(enabled, launchDay) }
             if (!state.loading && state.error != ProgressError.LOAD) {
                 if (entries.isEmpty()) item { Text(stringResource(R.string.no_activities)) }
                 itemsIndexed(roots, key = { _, entry -> entry.activity.id }) { position, root ->
                     val stops = children[root.activity.id].orEmpty()
-                    var groupExpanded by rememberSaveable { mutableStateOf(true) }
+                    var groupChoice by rememberSaveable(root.progress.status) { mutableStateOf<Boolean?>(null) }
+                    val groupExpanded = groupChoice ?: (root.progress.status == ActivityStatus.IN_PROGRESS)
                     val showStops = stops.isNotEmpty() && groupExpanded
                     val tile: @Composable (ProgramEntry, Boolean) -> Unit = { entry, nested ->
                         val id = entry.activity.id
@@ -235,7 +268,7 @@ fun ProgramScreen(
                         nested = nested,
                         lastStop = nested && entry == stops.lastOrNull(),
                         groupExpanded = groupExpanded.takeIf { !nested && stops.isNotEmpty() },
-                        onToggleGroup = { groupExpanded = !groupExpanded },
+                        onToggleGroup = { groupChoice = !groupExpanded },
                         enabled = enabled,
                         saving = state.saving,
                         saveError = state.error == ProgressError.SAVE,
@@ -266,12 +299,16 @@ fun ProgramScreen(
                         onTripAction = { onTripAction(state.trip.id, it, entry.activity.location) },
                         )
                     }
-                    Box(Modifier.fillMaxWidth()) {
+                    Box(Modifier.fillMaxWidth().graphicsLayer {
+                        translationX = 20.dp.toPx() * slide.value
+                    }) {
                         if (showStops) TripSurfaceCard(
                             Modifier.matchParentSize()
                                 .padding(start = TripSpacing.screen)
-                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large),
+                                .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.65f), RoundedCornerShape(12.dp)),
                             containerColor = routeContainerColor(root.progress.status),
+                            elevation = 0.dp,
+                            shape = RoundedCornerShape(12.dp),
                         ) {}
                         Column(verticalArrangement = Arrangement.spacedBy(TripSpacing.medium)) {
                             tile(root, false)
@@ -294,6 +331,11 @@ fun ProgramScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(stringResource(R.string.reset_day)) }
                 }
+            }
+        }
+        if (showDayNavigation && firstTileRoute != null) {
+            RouteNavigationDialog(dayRouteActions, { showDayNavigation = false }) {
+                onTripAction(state.trip.id, it, firstTileRoute.activity.location)
             }
         }
         if (confirmReset) AlertDialog(
@@ -387,7 +429,8 @@ private fun TimelineActivity(
     }
     val visited = !route && status == ActivityStatus.COMPLETED
     val muted = visited || status == ActivityStatus.SKIPPED
-    var expanded by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    var expanded by rememberSaveable(status) { mutableStateOf<Boolean?>(null) }
+    var routeNotesExpanded by rememberSaveable { mutableStateOf(false) }
     var dialog by rememberSaveable { mutableStateOf<String?>(null) }
     val showDetails = groupExpanded ?: expanded ?: (status == ActivityStatus.IN_PROGRESS)
     val toggleDetails = { if (groupExpanded != null) onToggleGroup() else expanded = !showDetails }
@@ -395,15 +438,7 @@ private fun TimelineActivity(
         stringResource(R.string.added_pause)
     } else activity.title
     val optionsLabel = stringResource(R.string.entry_options)
-    val navigation = if (route) {
-        activity.actions.firstOrNull { it.type == ActionType.NAVIGATION }?.copy(
-            label = stringResource(R.string.entry_map),
-        ) ?: activity.location?.let {
-            TripAction(ActionType.NAVIGATION, stringResource(R.string.entry_map), mode = mode)
-        }
-    } else null
-    val gpx = if (route) activity.actions.firstOrNull { it.type == ActionType.GPX_NAVIGATION } else null
-    val routeActions = listOfNotNull(gpx, navigation)
+    val routeActions = if (route) routeNavigationActions(activity, mode) else emptyList()
     val canLaunch = route && (status == ActivityStatus.UPCOMING || status == ActivityStatus.PAUSED)
     val links = activity.actions.filter { action ->
         action.type == ActionType.DOCUMENT || action.type == ActionType.WEBSITE ||
@@ -432,25 +467,7 @@ private fun TimelineActivity(
                 TextButton(onClick = { dialog = null }) { Text(stringResource(R.string.trip_action_close)) }
             },
         )
-        "route_navigation" -> AlertDialog(
-            onDismissRequest = { dialog = null },
-            title = { Text(stringResource(R.string.entry_map)) },
-            text = {
-                Column {
-                    routeActions.forEach { action ->
-                        val label = if (action.type == ActionType.GPX_NAVIGATION) R.string.open_route_gpx
-                        else R.string.route_to_destination
-                        TextButton(onClick = {
-                            dialog = null
-                            onTripAction(action)
-                        }) { Text(stringResource(label)) }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { dialog = null }) { Text(stringResource(R.string.trip_action_close)) }
-            },
-        )
+        "route_navigation" -> RouteNavigationDialog(routeActions, { dialog = null }, onTripAction)
         "links" -> AlertDialog(
             onDismissRequest = { dialog = null },
             title = { Text(stringResource(R.string.useful_links)) },
@@ -534,14 +551,9 @@ private fun TimelineActivity(
     val lineColor = colors.outlineVariant
     val background = colors.background
     val tickColor = colors.onPrimary
-    val coastalHeader = route && !muted
     val inlinePhoto = nested && activity.image != null &&
         LocalConfiguration.current.screenWidthDp >= 360 && LocalDensity.current.fontScale <= 1.25f
-    val tileTextColor = when {
-        muted -> colors.onSurfaceVariant
-        coastalHeader -> Color(0xFFFFF4DC)
-        else -> colors.onSurface
-    }
+    val tileTextColor = if (muted) colors.onSurfaceVariant else colors.onSurface
     TripSurfaceCard(
         modifier = Modifier.fillMaxWidth().drawBehind {
             val marker = Offset(8.dp.toPx(), 26.dp.toPx())
@@ -573,9 +585,15 @@ private fun TimelineActivity(
                 drawLine(tickColor, joint, marker + Offset(3.dp.toPx(), -2.dp.toPx()), 1.4.dp.toPx())
             }
         }.padding(
-            start = TripSpacing.screen + if (nested) TripSpacing.medium else 0.dp,
+            start = TripSpacing.screen + if (nested) 20.dp else 0.dp,
             end = if (nested) TripSpacing.small else 0.dp,
             bottom = if (lastStop) TripSpacing.small else 0.dp,
+        ).then(
+            if (groupExpanded == true) Modifier else Modifier.border(
+                1.dp,
+                if (route) colors.primary.copy(alpha = 0.65f) else colors.outlineVariant,
+                RoundedCornerShape(12.dp),
+            )
         ),
         containerColor = when {
             groupExpanded == true -> Color.Transparent
@@ -585,7 +603,8 @@ private fun TimelineActivity(
             else -> colors.surface
         },
         contentColor = tileTextColor,
-        elevation = if (groupExpanded == true) 0.dp else 2.dp,
+        elevation = 0.dp,
+        shape = RoundedCornerShape(12.dp),
     ) {
         val tileContent: @Composable () -> Unit = {
             Column(
@@ -593,7 +612,7 @@ private fun TimelineActivity(
                     onClick = toggleDetails,
                     onLongClick = if (enabled) ({ dialog = "options" }) else null,
                     onLongClickLabel = optionsLabel,
-                ).padding(if (nested) TripSpacing.small else TripSpacing.card),
+            ).padding(if (nested) TripSpacing.small else TripSpacing.medium),
                 verticalArrangement = Arrangement.spacedBy(TripSpacing.small),
             ) {
                 val start = entry.startTime
@@ -675,7 +694,7 @@ private fun TimelineActivity(
                 }
                 if (activity.fixed) Text(stringResource(R.string.fixed_activity), style = MaterialTheme.typography.bodyMedium)
                 if (overlaps) {
-                    Text(stringResource(R.string.entry_overlap), color = if (coastalHeader) Color(0xFFFFD8C9) else colors.error)
+                    Text(stringResource(R.string.entry_overlap), color = colors.error)
                 }
                 if (activity.image != null && !inlinePhoto) {
                     TripPhoto(
@@ -694,9 +713,9 @@ private fun TimelineActivity(
                     }
                 }
                 if (canLaunch || routeActions.isNotEmpty()) {
-                    Column {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
                         if (canLaunch) {
-                            Button(enabled = enabled, onClick = {
+                            Button(shape = RoundedCornerShape(6.dp), enabled = enabled, onClick = {
                                 onAction(ProgramAction.START)
                                 if (routeActions.isNotEmpty()) dialog = "route_navigation"
                             }) {
@@ -711,11 +730,19 @@ private fun TimelineActivity(
                     }
                 }
                 if (showDetails) {
-                    activity.description?.let { Text(it) }
-                    entry.progress.edit?.comment?.takeIf(String::isNotBlank)?.let { Text(it) }
-                    activity.location?.let { Text(it.name) }
-                    activity.practicalInfo?.let { Text(it) }
-                    activity.alertMeters?.let { Text(stringResource(R.string.waypoint_alert_distance, it)) }
+                    val notes = listOfNotNull(
+                        activity.description,
+                        entry.progress.edit?.comment?.takeIf(String::isNotBlank),
+                        activity.location?.name,
+                        activity.practicalInfo,
+                        activity.alertMeters?.let { stringResource(R.string.waypoint_alert_distance, it) },
+                    )
+                    if (route && notes.isNotEmpty()) {
+                        TextButton(onClick = { routeNotesExpanded = !routeNotesExpanded }) {
+                            Text(stringResource(if (routeNotesExpanded) R.string.hide_route_notes else R.string.show_route_notes))
+                        }
+                    }
+                    if (!route || routeNotesExpanded) notes.forEach { Text(it) }
                     if (links.isNotEmpty() || shortcuts.isNotEmpty()) {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
                             if (links.isNotEmpty()) {
@@ -742,23 +769,56 @@ private fun TimelineActivity(
                         }
                     }
                 }
+                if (!route && !lastStop) HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.6f))
             }
         }
-        if (coastalHeader) {
-            MaterialTheme(colorScheme = colors.copy(primary = tileTextColor, onPrimary = Color(0xFF16362E))) {
-                tileContent()
-            }
-        } else tileContent()
+        tileContent()
     }
+}
+
+@Composable
+private fun routeNavigationActions(activity: TripActivity, mode: NavigationMode?): List<TripAction> {
+    val label = stringResource(R.string.entry_map)
+    val navigation = activity.actions.firstOrNull { it.type == ActionType.NAVIGATION }?.copy(label = label)
+        ?: activity.location?.let { TripAction(ActionType.NAVIGATION, label, mode = mode) }
+    val gpx = activity.actions.firstOrNull { it.type == ActionType.GPX_NAVIGATION }
+    return listOfNotNull(gpx, navigation)
+}
+
+@Composable
+private fun RouteNavigationDialog(
+    actions: List<TripAction>,
+    onDismiss: () -> Unit,
+    onOpen: (TripAction) -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.entry_map)) },
+        text = {
+            Column {
+                actions.forEach { action ->
+                    val label = if (action.type == ActionType.GPX_NAVIGATION) R.string.open_route_gpx
+                    else R.string.route_to_destination
+                    TextButton(onClick = {
+                        onDismiss()
+                        onOpen(action)
+                    }) { Text(stringResource(label)) }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.trip_action_close)) }
+        },
+    )
 }
 
 @Composable
 private fun routeContainerColor(status: ActivityStatus): Color {
     val colors = MaterialTheme.colorScheme
     return when (status) {
-        ActivityStatus.IN_PROGRESS -> Color(0xFF2C624D)
+        ActivityStatus.IN_PROGRESS -> colors.primaryContainer
         ActivityStatus.SKIPPED -> colors.surfaceContainerHighest
-        else -> Color(0xFF214D43)
+        else -> colors.secondaryContainer
     }
 }
 

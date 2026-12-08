@@ -2,27 +2,28 @@ package com.example.tripflow.ui.program
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,15 +36,15 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import com.example.tripflow.R
 import com.example.tripflow.domain.model.Trip
 import com.example.tripflow.domain.model.TripDay
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.example.tripflow.ui.theme.TripPhoto
 import com.example.tripflow.ui.theme.TripSpacing
 import com.example.tripflow.ui.theme.TripSurfaceCard
@@ -53,56 +54,54 @@ internal fun ProgramBanner(
     trip: Trip,
     days: List<TripDay>,
     day: TripDay?,
-    enabled: Boolean,
     onSelect: (TripDay) -> Unit,
-    onLaunch: (() -> Unit)?,
     cover: ImageBitmap?,
 ) {
-    val ink = Color(0xFF102E2B)
-    val ivory = Color(0xFFFFF4DC)
-    val paper = MaterialTheme.colorScheme.background
+    val colors = MaterialTheme.colorScheme
+    val photoHeight = if (trip.coverImage == null) 150.dp else 202.dp
     Box(
         Modifier.fillMaxWidth().layout { measurable, constraints ->
             val inset = TripSpacing.screen.roundToPx()
             val fullWidth = constraints.maxWidth + 2 * inset
             val content = measurable.measure(constraints.copy(minWidth = fullWidth, maxWidth = fullWidth))
             layout(constraints.maxWidth, content.height) { content.placeRelative(-inset, 0) }
-        }.heightIn(min = if (trip.coverImage == null) 208.dp else 278.dp),
+        },
     ) {
-        TripPhoto(cover, Modifier.matchParentSize())
-        Box(
-            Modifier.matchParentSize().background(
-                Brush.verticalGradient(
-                    0f to ink.copy(alpha = 0.18f),
-                    0.42f to ink.copy(alpha = 0.78f),
-                    0.84f to ink.copy(alpha = 0.91f),
-                    1f to paper,
-                ),
+        Box(Modifier.fillMaxWidth().height(photoHeight)) {
+            TripPhoto(cover, Modifier.matchParentSize())
+            Box(Modifier.matchParentSize().background(Brush.verticalGradient(
+                0f to Color(0x8C102E2B), 0.28f to Color.Transparent,
+                0.51f to colors.background.copy(alpha = 0.18f),
+                0.75f to colors.background.copy(alpha = 0.91f), 1f to colors.background,
+            )))
+            Text(
+                stringResource(R.string.app_name),
+                Modifier.padding(start = TripSpacing.screen, top = TripSpacing.medium),
+                color = Color(0xFFFFF4DC),
+                style = MaterialTheme.typography.headlineLarge.copy(fontSize = MaterialTheme.typography.titleLarge.fontSize),
+            )
+        }
+        Column(
+            Modifier.fillMaxWidth().padding(
+                start = TripSpacing.screen, end = TripSpacing.screen, top = photoHeight - 50.dp,
             ),
-        )
-        CompositionLocalProvider(LocalContentColor provides ivory) {
-            Column(
-                Modifier.align(Alignment.BottomStart).fillMaxWidth()
-                    .padding(start = TripSpacing.screen, end = TripSpacing.screen, top = 60.dp, bottom = TripSpacing.card),
-                verticalArrangement = Arrangement.spacedBy(TripSpacing.small),
-            ) {
-                Text(trip.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineLarge)
-                if (trip.demo) Text(stringResource(R.string.demo_program))
-                if (days.isNotEmpty()) {
-                    val first = days.first().date.displayDate()
-                    val last = days.last().date.displayDate()
-                    Text(if (first == last) first else stringResource(R.string.program_date_range, first, last))
-                }
-                if (day != null) ProgramDaySelector(days, day, onSelect)
-                onLaunch?.let { launch ->
-                    Button(
-                        onClick = launch,
-                        enabled = enabled,
-                        shape = CircleShape,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF245744), contentColor = ivory),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(stringResource(R.string.launch_day)) }
-                }
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                trip.name, Modifier.fillMaxWidth().semantics { heading() },
+                color = colors.onBackground,
+                style = MaterialTheme.typography.headlineLarge.copy(fontStyle = FontStyle.Italic),
+            )
+            HorizontalDivider(color = colors.outlineVariant)
+            if (trip.demo) Text(stringResource(R.string.demo_program), style = MaterialTheme.typography.bodySmall)
+            if (day != null) ProgramDaySelector(days, day, onSelect)
+            if (days.isNotEmpty()) {
+                val first = days.first().date.displayDate()
+                val last = days.last().date.displayDate()
+                Text(
+                    if (first == last) first else stringResource(R.string.program_date_range, first, last),
+                    color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
+                )
             }
         }
     }
@@ -119,8 +118,7 @@ private fun ProgramDaySelector(days: List<TripDay>, day: TripDay, onSelect: (Tri
                 TextButton(
                     onClick = { choosing = true },
                     colors = ButtonDefaults.textButtonColors(
-                        containerColor = Color(0xFFFFF4DC),
-                        contentColor = Color(0xFF16362E),
+                        contentColor = MaterialTheme.colorScheme.onBackground,
                     ),
                 ) { DayLabel(index, days.size, day) }
                 DropdownMenu(expanded = choosing, onDismissRequest = { choosing = false }) {
@@ -144,7 +142,7 @@ private fun ProgramDaySelector(days: List<TripDay>, day: TripDay, onSelect: (Tri
 
 @Composable
 private fun DayArrow(@DrawableRes icon: Int, label: String, day: TripDay?, onSelect: (TripDay) -> Unit) {
-    FilledTonalIconButton(
+    IconButton(
         onClick = { day?.let(onSelect) },
         modifier = Modifier.size(TripSpacing.touchTarget),
         enabled = day != null,
@@ -155,10 +153,13 @@ private fun DayArrow(@DrawableRes icon: Int, label: String, day: TripDay?, onSel
 
 @Composable
 private fun DayLabel(index: Int, total: Int, day: TripDay) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(TripSpacing.small, Alignment.CenterHorizontally),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
         Text(
             stringResource(R.string.program_day, index + 1, total),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.labelLarge,
             textAlign = TextAlign.Center,
         )
         Text(day.date.displayDate(), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
@@ -173,40 +174,51 @@ internal fun ProgramProgress(
     completedRoutes: Int,
     totalRoutes: Int,
     skipped: Int,
+    details: @Composable () -> Unit,
 ) {
-    TripSurfaceCard(Modifier.fillMaxWidth(), elevation = 0.dp) {
-        Row(
-            Modifier.padding(horizontal = TripSpacing.medium, vertical = TripSpacing.small),
-            horizontalArrangement = Arrangement.spacedBy(TripSpacing.medium),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.clearAndSetSemantics {}) {
-                val count = if (totalSteps > 0) completedSteps else completedRoutes
-                val total = if (totalSteps > 0) totalSteps else totalRoutes
-                CircularProgressIndicator(progress = { count.toFloat() / total }, modifier = Modifier.size(44.dp), strokeWidth = 3.dp)
-                Text(
-                    stringResource(R.string.program_progress_percent, count.toLong() * 100 / total),
-                    style = MaterialTheme.typography.labelMedium,
-                    maxLines = 1,
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(12.dp)
+    TripSurfaceCard(
+        Modifier.fillMaxWidth().border(1.dp, colors.outlineVariant, shape),
+        shape = shape,
+        containerColor = colors.surface,
+        elevation = 0.dp,
+    ) {
+        Column(Modifier.padding(TripSpacing.medium), verticalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
+            if (title != null) {
+                Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(TripSpacing.medium)) {
+                if (totalSteps > 0) ProgressBar(
+                    stringResource(R.string.program_steps_summary, completedSteps, totalSteps),
+                    completedSteps.toFloat() / totalSteps, Modifier.weight(1f),
+                )
+                if (totalRoutes > 0) ProgressBar(
+                    stringResource(R.string.program_routes_summary, completedRoutes, totalRoutes),
+                    completedRoutes.toFloat() / totalRoutes, Modifier.weight(1f),
                 )
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (title != null) {
-                    Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
-                }
-                if (totalSteps > 0) Text(
-                    stringResource(R.string.progress_steps, completedSteps, totalSteps),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                if (totalRoutes > 0) Text(
-                    stringResource(R.string.progress_routes, completedRoutes, totalRoutes),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Text(stringResource(R.string.skipped_count, skipped), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall)
-            }
+            Text(stringResource(R.string.skipped_count, skipped), color = colors.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall)
+            details()
         }
     }
+}
+
+@Composable
+private fun ProgressBar(label: String, fraction: Float, modifier: Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
+        Text(label, style = MaterialTheme.typography.labelLarge)
+        LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+internal fun ProgramLaunchDay(enabled: Boolean, onLaunch: () -> Unit) {
+    Button(
+        onClick = onLaunch, enabled = enabled, shape = RoundedCornerShape(6.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) { Text(stringResource(R.string.launch_day)) }
 }
 
 private fun String.displayDate(): String = split('-').reversed().joinToString("/")
