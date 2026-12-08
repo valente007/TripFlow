@@ -1,12 +1,12 @@
 # État du projet TripFlow
 
-Dernière mise à jour le 6 décembre 2026.
+Dernière mise à jour le 8 décembre 2026.
 
 ## Version actuelle
 
 **V1.0 — Validation en cours.** L’APK de validation est installé et lancé sur le Vivo V2413. Les 31 tests unitaires et les 7 tests Android ont réussi. Les essais d’usage et la signature de diffusion restent à terminer. L’utilisateur a approuvé le comportement prévu des notifications avec son et vibrations Android, sans annonces vocales.
 
-La version de développement suit la [feuille de route](docs/ROADMAP.md). Les métadonnées Android indiquent `versionName = "1.0"` et `versionCode = 1` dans [app/build.gradle.kts](app/build.gradle.kts).
+La version de développement suit la [feuille de route](docs/ROADMAP.md). Les métadonnées Android indiquent `versionName = "1.0"` et `versionCode = 1` dans [app/build.gradle.kts](app/build.gradle.kts). Le Programme avec le format `.trip` v2 et le nouveau pack Normandie attend leur validation sur téléphone.
 
 ## Fonctionnalités implémentées
 
@@ -150,3 +150,94 @@ Le 6 décembre 2026, l’APK du socle graphique a été signé avec la clé de d
 - Les archives, les sources éditables, la commande de régénération et le rapport de provenance et de vérification figurent dans [samples](samples/SOURCES_VOYAGES.md).
 - `assembleDebug` et `testDebugUnitTest --rerun` réussis. 34 tests passés, dont deux tests sur les archives finales avec le véritable importeur TripFlow. Les JPEG, les GPX et la correspondance avec les fichiers sources ont été vérifiés.
 - Prochaine vérification sur téléphone. Importer les deux packs, parcourir Programme et Informations hors ligne, essayer les actions externes, puis valider les liaisons cyclables et le bac normands ainsi que les vols, quais, déposes et hébergements du voyage thaïlandais.
+
+## POC des modes du Programme — étape 1
+
+- Dans Programme, le choix est enregistré pour chaque journée. Planning est le mode par défaut des voyages existants. Route / moto et Vélo sont les deux variantes du mode itinérant.
+- Le planning affiche les créneaux saisis pour les pauses et les trajets et signale les plages qui se chevauchent. Un nouveau créneau horaire est inséré avant le premier créneau commençant plus tard dans le programme, si présent.
+- L’appui long sur une tuile permet de changer le nom, les heures, le commentaire et le lieu, ou de supprimer la tuile après confirmation. Les changements d’horaire fixe demandent une confirmation explicite. Une adresse peut ouvrir l’itinéraire via les actions cartographiques existantes. Les commandes de décalage par pas de 15 minutes ont quitté l’écran.
+- Les données du pack et ses horaires d’origine restent dans le JSON importé. Room conserve les modes et les ajustements locaux via une migration de 2 vers 3. Le format `.trip` v1 et les versions Gradle et SDK restent identiques.
+
+### Vérifications exécutées
+
+- `assembleDebug` et `assembleDebugAndroidTest` réussis. `testDebugUnitTest` réussi avec 36 tests, aucun échec ni test ignoré. Les nouveaux tests couvrent les ajustements et suppressions visibles et la détection des chevauchements.
+- Le premier lancement a rencontré un refus d’accès au SDK Android local. La compilation et les tests hors ligne ont réussi avec le JDK d’Android Studio dans un nouveau processus Gradle autorisé à lire le SDK.
+- Le POC a été signé avec la clé de débogage d’origine et installé en mise à jour sur le Vivo V2413 par ADB Wi-Fi. Android a confirmé que TripFlow était au premier plan après le lancement.
+
+### Validation et suite
+
+- Vérifier sur le Vivo l’appui long, la saisie avec texte agrandi, l’ouverture d’une adresse et la migration d’une installation existante. Les tests instrumentés ont été compilés.
+- Les modes itinérants affichent « Distance indisponible » dans ce POC. Après validation, définir le rattachement des points de passage aux trajets et ajouter la progression GPS sur trace, les kilomètres restants et l’estimation vélo avec vitesse réglable à partir de 18 km/h par défaut.
+
+## Programme avec trajets et points de passage — étape 2
+
+- Le format `.trip` v2 déclare le type de voyage et, pour un itinérant, la locomotion (vélo, moto, voiture ou randonnée). Les packs v1 s’affichent en mode Planning. Le réglage de mode par journée du POC a été retiré de l’interface. Le schéma Room reste en version 3 pour préserver la compatibilité avec le POC installé.
+- Le Programme distingue les trajets, les activités et les points de passage. Un trajet englobe les activités qui lui sont rattachées ou dont le créneau est contenu dans son intervalle. Les points de passage utilisent un identifiant de trajet explicite. L’appui simple propose la navigation et l’appui long conserve l’édition. Les trajets avec GPX proposent la trace, les autres ouvrent la destination dans une application cartographique. Un bouton de carte ouvre le repère d’une activité ou d’un point de passage.
+- « Lancer la journée » démarre le premier trajet. Avec une trace et une position précise, le suivi local affiche la distance restante vers les points de passage du trajet actif. Le total de journée est calculable quand tous les trajets ont une trace. L’estimation à vélo utilise une vitesse réglable, avec 18 km/h par défaut. Les alertes suivent les réglages Android et nécessitent l’activation des rappels.
+- Le pack Normandie contient quatre journées, huit trajets et huit points de passage avec un seuil d’alerte de 300 m. Quatre trajets disposent d’une trace. La dernière journée permet d’essayer le total journalier avec deux traces. Deux nouvelles photos sous licence CC BY-SA 4.0 illustrent Étretat et Honfleur. Le nouvel identifiant du pack permet de l’importer à côté du précédent.
+- L’utilisateur a validé le logo B, une carte pliée en T sur fond bleu pétrole avec un repère jaune. Il est intégré aux icônes Android classiques, rondes, adaptatives et thématiques.
+
+### Vérifications exécutées
+
+- `assembleDebug`, `testDebugUnitTest` et `assembleDebugAndroidTest` réussis. 37 tests unitaires exécutés, aucun échec ni test ignoré. Le véritable importeur a contrôlé le pack Normandie v2, le pack Thaïlande v1, les références locales et le regroupement des tuiles.
+- Après intégration du logo, `assembleDebug` et `testDebugUnitTest` ont réussi. L’aperçu a été rendu à partir de la ressource vectorielle classique. Le rendu dans le lanceur du Vivo reste à vérifier.
+- L’APK avec le logo B a été installé en mise à jour sur le Vivo V2413. Android a confirmé le lancement de TripFlow derrière l’écran verrouillé. Le fichier `Normandie-velo-v2.trip` a été copié dans Téléchargements et son empreinte SHA-256 correspond au pack source.
+
+### Validations restantes
+
+- Importer le pack sur le Vivo. Vérifier la lisibilité des tuiles, les actions de carte et de GPX, puis les distances et alertes avec une position réelle sur un trajet.
+- Le suivi et les alertes GPX fonctionnent uniquement lorsque TripFlow est au premier plan sur Programme. Sans trace exploitable, la navigation externe reste accessible. Les accès réels aux liaisons et au bac restent à confirmer avant le voyage.
+
+### Ajustement des tuiles et du choix d’itinéraire
+
+- Les trajets sont les cartes principales. Leur chevron replie les détails, activités et points de passage associés. Les activités imbriquées sont en retrait. Un point de passage affiche seulement son titre dans le programme, avec sa distance et son estimation dans la fenêtre ouverte au toucher lorsqu’elles sont disponibles. Les activités indépendantes restent visibles dans la journée.
+- « Ouvrir l’itinéraire » utilise le sélecteur Android. Il présente les applications capables de recevoir le lieu et, si disponible, le lien d’itinéraire avec le mode de déplacement. Certaines applications ouvrent le repère et calculent l’itinéraire depuis leur propre interface.
+- `assembleDebug` et `testDebugUnitTest` réussis. Vérifier sur le Vivo le repli avec un pack importé et les applications réellement proposées par Android.
+- L’APK de cet ajustement a été installé sans désinstallation sur le Vivo V2413 par ADB Wi-Fi. TripFlow a été lancé et la fenêtre de l’application était au premier plan sur le téléphone déverrouillé.
+- Les points de passage compacts affichent désormais un pictogramme de repère, un fond contrasté et un contour. `assembleDebug` et `testDebugUnitTest` ont réussi avec 37 tests. Le Vivo est détecté sur le réseau, mais la connexion ADB expire. Le déploiement et le contrôle visuel de cet ajustement restent à faire.
+- Le Vivo s’est reconnecté par ADB Wi-Fi. L’ajustement des points de passage a été installé en mise à jour et TripFlow a été vérifié au premier plan sur le téléphone déverrouillé. Le contrôle visuel des tuiles dans le pack reste à faire.
+
+### Gestes, pictogrammes et liens du Programme
+
+- Les points de passage reprennent le style des activités avec des jumelles. Les activités affichent une grande roue et les trajets un pictogramme selon la locomotion. Les mentions « Trajet » et « Activité » et les commandes Monter et Descendre ont été retirées des tuiles.
+- Un toucher replie ou déplie la tuile. Les activités et points de passage ouvrent le repère avec « Voir sur la carte ». Un trajet conserve ses boutons d’itinéraire et de GPX. La description est accessible dans la tuile dépliée, avec une fenêtre « Liens utiles » pour les sites et les documents.
+- « Ignorer » est dans le menu d’appui long. L’état ignoré atténue la tuile et se propage aux étapes non terminées du trajet. « Terminer » est accessible pendant l’exécution.
+- `assembleDebug` et `testDebugUnitTest` réussis, avec 38 tests. Le test ajouté vérifie la propagation de l’état ignoré et la préservation des étapes achevées ou indépendantes. Le contrôle visuel de cette version sur téléphone reste à faire.
+- Cette version a été installée en mise à jour par ADB Wi-Fi sur le Vivo V2413. TripFlow a été lancé et sa fenêtre était au premier plan sur le téléphone déverrouillé.
+
+### Détection des visites et points de passage
+
+- Les activités et points de passage n’affichent plus « Commencer ». Lorsqu’une visite est détectée, l’activité affiche « Fait » et le point de passage « Passé ». La tuile et le texte sont atténués et le titre est barré. Les trajets conservent leurs commandes de suivi.
+- Le suivi volontaire dans Programme utilise la position précise tant que l’écran reste au premier plan. La détection prend deux relevés à 100 m ou moins puis deux à 200 m ou plus. Elle concerne les étapes avec coordonnées de la journée sélectionnée, indépendantes ou rattachées au trajet actif. Les détections sont enregistrées localement. Un point dépassé sur le GPX seul ne suffit plus à changer son état.
+- `assembleDebug` et `testDebugUnitTest` réussis. 40 tests unitaires couvrent notamment les relevés intermédiaires et les étapes non admissibles. Vérifier les seuils et le rendu sur le Vivo lors d’un déplacement réel.
+
+### Lancement des trajets
+
+- « Lancer » passe le trajet en cours et propose le GPX et l’itinéraire vers la destination selon les données disponibles. « Ouvrir l’itinéraire » ouvre la même fenêtre sans changer le suivi du trajet. Les choix réutilisent les sélecteurs Android.
+- Si Android a déjà accordé la localisation précise, le suivi démarre avec un trajet itinérant. Sinon, le bouton d’activation GPS permet de demander cette autorisation séparément.
+- `assembleDebug` et `testDebugUnitTest` réussis. Le menu et le passage en cours restent à vérifier sur le Vivo.
+- La version avec « Lancer » et « Ouvrir l’itinéraire » a été installée en mise à jour par ADB Wi-Fi sur le Vivo V2413 et TripFlow a été vérifié au premier plan.
+
+### Repères et titres du Programme
+
+- Les tuiles ignorées gardent leur état « Ignorée » et affichent leur titre grisé et barré. Les activités utilisent des repères ronds et les points de passage des losanges sur la ligne de progression, y compris dans les trajets dépliés.
+- `assembleDebug` et `testDebugUnitTest` réussis. Le contrôle visuel des repères sur le Vivo reste à faire.
+- Cette version a été installée en mise à jour sur le Vivo V2413 par ADB Wi-Fi. TripFlow a été lancé et sa fenêtre était au premier plan sur le téléphone déverrouillé.
+
+### Rail principal, types de tuiles et journée en cours
+
+- Les repères ronds des activités et les losanges des points de passage sont alignés sur le rail principal avec ceux des trajets. Les tuiles imbriquées restent légèrement en retrait et se replient avec le trajet.
+- Le format `.trip` v2 accepte les types `pause` et `lodging` et leur associe des pictogrammes dédiés. Le pack Normandie contient neuf pauses et trois hébergements. Son nouvel identifiant permet l’import à côté du pack précédent.
+- Le démarrage d’un trajet met en pause le trajet précédent, y compris si un autre jour ou voyage était en cours. Room enregistre ce changement dans une transaction. La journée du trajet actif est signalée. À l’ouverture et au premier retour au premier plan après un changement de date, la journée correspondant à la date locale du voyage est sélectionnée si elle existe.
+- Le suivi GPS démarre pour le trajet en cours dans Programme lorsque la localisation précise est autorisée. Il suit toujours le trajet actif lorsqu’on consulte une autre journée et s’arrête quand aucun trajet n’est en cours. Android conserve la gestion de l’autorisation. Le suivi reste limité au premier plan.
+- Le bouton « Réinitialiser la journée », en bas de Programme, remet les étapes à venir après confirmation et conserve les ajouts, modifications et suppressions des tuiles.
+- `assembleDebug`, `testDebugUnitTest` et `assembleDebugAndroidTest` réussis. 40 tests unitaires sont passés, dont l’import du pack enrichi. Le test instrumenté de la transaction a été compilé. Son exécution et le contrôle visuel sur le Vivo restent à faire.
+- L’APK a été installé en mise à jour par ADB Wi-Fi sur le Vivo V2413. TripFlow s’est affiché au premier plan sur le téléphone déverrouillé.
+
+### Regroupement visuel des trajets
+
+- Le fond du trajet déplié englobe à nouveau les activités et points de passage qui lui sont associés. Leurs tuiles sont en retrait dans ce cadre et leurs repères ronds ou en losange restent alignés sur le rail principal.
+- `assembleDebug` et `testDebugUnitTest` réussis. Le contrôle visuel de ce correctif sur le Vivo reste à faire.
+- Le correctif a été installé en mise à jour sur le Vivo V2413 par ADB Wi-Fi. TripFlow a été vérifié au premier plan sur le téléphone déverrouillé.
+- À la suite du retour visuel, l’en-tête du trajet déplié perd son fond et son ombre propres. Une seule carte à contour entoure l’en-tête et les étapes en retrait, avec les repères sur le rail à gauche. `assembleDebug` et `testDebugUnitTest` réussis avec 40 tests. Le correctif a été installé après le choix « Lancer sur mon téléphone » dans le chat. TripFlow était au premier plan sur le Vivo. Le contrôle visuel dans le pack reste à faire.
+- Trois propositions de refonte et de transitions entre journées ont été présentées pour validation avant leur mise en œuvre.

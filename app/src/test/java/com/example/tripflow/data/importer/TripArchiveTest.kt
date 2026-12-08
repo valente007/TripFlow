@@ -102,7 +102,7 @@ class TripArchiveTest {
 
     @Test
     fun rejectsUnknownVersionInvalidContentAndMissingAssets() {
-        reject(ImportProblem.VERSION, pack(manifestJson = """{"schemaVersion":2,"tripId":"test"}"""))
+        reject(ImportProblem.VERSION, pack(manifestJson = """{"schemaVersion":99,"tripId":"test"}"""))
         reject(ImportProblem.CONTENT, pack(tripJson = baseTrip.replace("Europe/Paris", "Wrong/Zone")))
         reject(ImportProblem.CONTENT, pack(tripJson = baseTrip.replace("2027-06-01", "2027-02-29")))
         reject(ImportProblem.CONTENT, pack(tripJson = baseTrip.replace("08:30", "24:00")))

@@ -4,10 +4,26 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import kotlinx.serialization.Serializable
 
 enum class ActivityStatus { UPCOMING, IN_PROGRESS, PAUSED, COMPLETED, SKIPPED }
 
 enum class ProgramAction { START, PAUSE, FINISH, SKIP, RESET, EARLIER, LATER, UP, DOWN }
+
+@Serializable
+data class ActivityEdit(
+    val title: String,
+    val comment: String,
+    val startTime: String?,
+    val endTime: String?,
+    val place: String,
+) {
+    fun isValid(): Boolean {
+        val time = Regex("(?:[01][0-9]|2[0-3]):[0-5][0-9]")
+        return title.isNotBlank() && listOfNotNull(startTime, endTime).all(time::matches) &&
+            (startTime == null || endTime == null || startTime <= endTime)
+    }
+}
 
 data class ActivityProgress(
     val activityId: String,
@@ -15,11 +31,19 @@ data class ActivityProgress(
     val status: ActivityStatus = ActivityStatus.UPCOMING,
     val shiftMinutes: Int = 0,
     val addedPause: Boolean = false,
+    val edit: ActivityEdit? = null,
+    val deleted: Boolean = false,
+    val addedTransfer: Boolean = false,
 )
 
 data class ProgramEntry(val activity: TripActivity, val progress: ActivityProgress) {
-    val startTime = shiftedTime(activity.startTime, progress.shiftMinutes)
-    val endTime = shiftedTime(activity.endTime, progress.shiftMinutes)
+    val type get() = when {
+        progress.addedTransfer -> EntryType.ROUTE
+        progress.addedPause -> EntryType.PAUSE
+        else -> activity.type
+    }
+    val startTime = shiftedTime(if (progress.edit == null) activity.startTime else progress.edit.startTime, progress.shiftMinutes)
+    val endTime = shiftedTime(if (progress.edit == null) activity.endTime else progress.edit.endTime, progress.shiftMinutes)
 
     fun canShift(delta: Int): Boolean {
         val times = listOfNotNull(startTime, endTime)
@@ -28,10 +52,30 @@ data class ProgramEntry(val activity: TripActivity, val progress: ActivityProgre
     }
 }
 
-fun Trip.initialDay(now: Date = Date()): TripDay? {
-    val today = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply {
+fun List<ProgramEntry>.routeParents(): Map<String, String> {
+    val routes = filter { it.type == EntryType.ROUTE }
+    val routeIds = routes.mapTo(hashSetOf()) { it.activity.id }
+    return filter { it.type != EntryType.ROUTE }.mapNotNull { entry ->
+        val explicit = entry.activity.routeId
+        val parent = if (explicit != null) explicit.takeIf { it in routeIds } else {
+            val start = entry.startTime
+            val end = entry.endTime ?: start
+            routes.singleOrNull { route ->
+                start != null && end != null && route.startTime != null && route.endTime != null &&
+                    start >= route.startTime && start < route.endTime && end <= route.endTime
+            }?.activity?.id
+        }
+        parent?.let { entry.activity.id to it }
+    }.toMap()
+}
+
+internal fun Trip.localDate(now: Date = Date()): String =
+    SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply {
         timeZone = TimeZone.getTimeZone(timezone)
     }.format(now)
+
+fun Trip.initialDay(now: Date = Date()): TripDay? {
+    val today = localDate(now)
     return days.firstOrNull { it.date == today }
         ?: days.filter { it.date > today }.minByOrNull { it.date }
         ?: days.maxByOrNull { it.date }
@@ -40,12 +84,44 @@ fun Trip.initialDay(now: Date = Date()): TripDay? {
 fun TripDay.program(saved: List<ActivityProgress>): List<ProgramEntry> {
     val byId = saved.associateBy { it.activityId }
     val original = activities.mapIndexed { index, activity ->
-        ProgramEntry(activity, byId[activity.id] ?: ActivityProgress(activity.id, index))
+        val progress = byId[activity.id] ?: ActivityProgress(activity.id, index)
+        val edit = progress.edit
+        val location = activity.location
+        ProgramEntry(
+            if (edit == null) activity else activity.copy(
+                title = edit.title,
+                location = when {
+                    edit.place == location?.mapLabel().orEmpty() -> location
+                    edit.place.isBlank() -> null
+                    else -> TripLocation(name = edit.place, address = edit.place)
+                },
+            ),
+            progress,
+        )
     }
-    val pauses = saved.filter { it.addedPause && original.none { entry -> entry.activity.id == it.activityId } }
-        .map { ProgramEntry(TripActivity(it.activityId, "", emptyList()), it) }
-    return (original + pauses).sortedBy { it.progress.position }
+    val originalIds = activities.mapTo(hashSetOf()) { it.id }
+    val added = saved.filter { (it.addedPause || it.addedTransfer) && it.activityId !in originalIds }
+        .map {
+            val place = it.edit?.place.orEmpty()
+            ProgramEntry(
+                TripActivity(it.activityId, it.edit?.title.orEmpty(), emptyList(),
+                    location = place.takeIf(String::isNotBlank)?.let { TripLocation(it, address = it) }),
+                it,
+            )
+        }
+    return (original + added).filterNot { it.progress.deleted }.sortedBy { it.progress.position }
 }
+
+fun List<ProgramEntry>.overlaps(entry: ProgramEntry): Boolean {
+    val start = entry.startTime ?: return false
+    val end = entry.endTime ?: return false
+    return start < end && any { other ->
+        other.activity.id != entry.activity.id && other.startTime != null && other.endTime != null &&
+            other.startTime < other.endTime && other.startTime < end && start < other.endTime
+    }
+}
+
+fun TripLocation.mapLabel(): String = address?.takeIf(String::isNotBlank) ?: name
 
 fun List<ProgramEntry>.applyAction(activityId: String, action: ProgramAction): List<ActivityProgress>? {
     val index = indexOfFirst { it.activity.id == activityId }
@@ -70,9 +146,13 @@ fun List<ProgramEntry>.applyAction(activityId: String, action: ProgramAction): L
             if (current.status != ActivityStatus.IN_PROGRESS) return null
             current.copy(status = ActivityStatus.PAUSED)
         }
-        ProgramAction.FINISH, ProgramAction.SKIP -> {
+        ProgramAction.FINISH -> {
+            if (current.status != ActivityStatus.IN_PROGRESS) return null
+            current.copy(status = ActivityStatus.COMPLETED)
+        }
+        ProgramAction.SKIP -> {
             if (current.status == ActivityStatus.COMPLETED || current.status == ActivityStatus.SKIPPED) return null
-            current.copy(status = if (action == ProgramAction.FINISH) ActivityStatus.COMPLETED else ActivityStatus.SKIPPED)
+            current.copy(status = ActivityStatus.SKIPPED)
         }
         ProgramAction.RESET -> {
             if (current.status != ActivityStatus.COMPLETED && current.status != ActivityStatus.SKIPPED) return null
@@ -85,11 +165,17 @@ fun List<ProgramEntry>.applyAction(activityId: String, action: ProgramAction): L
         }
         ProgramAction.UP, ProgramAction.DOWN -> return null
     }
+    val skippedStops = if (action == ProgramAction.SKIP && entry.type == EntryType.ROUTE) {
+        routeParents().filterValues { it == activityId }.keys
+    } else emptySet()
     return mapIndexed { position, item ->
         val progress = if (position == index) updated else item.progress
-        val status = if (action == ProgramAction.START && position != index &&
-            progress.status == ActivityStatus.IN_PROGRESS
-        ) ActivityStatus.PAUSED else progress.status
+        val status = when {
+            progress.activityId in skippedStops && progress.status != ActivityStatus.COMPLETED -> ActivityStatus.SKIPPED
+            action == ProgramAction.START && position != index &&
+                progress.status == ActivityStatus.IN_PROGRESS -> ActivityStatus.PAUSED
+            else -> progress.status
+        }
         progress.copy(position = position, status = status)
     }
 }

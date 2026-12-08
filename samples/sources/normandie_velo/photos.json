@@ -58,5 +58,25 @@
     "source": "https://commons.wikimedia.org/wiki/File:Deauville-Fin_de_saison-20120915.jpg",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Deauville-Fin_de_saison-20120915.jpg/960px-Deauville-Fin_de_saison-20120915.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "bytes": 151375
+  },
+  {
+    "path": "images/etretat-aerien.jpg",
+    "title": "File:Aerial image of the Cliffs of Étretat (view from the southwest).jpg",
+    "author": "Carsten Steger",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_Cliffs_of_%C3%89tretat_(view_from_the_southwest).jpg",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Aerial_image_of_the_Cliffs_of_%C3%89tretat_(view_from_the_southwest).jpg",
+    "bytes": 7827020
+  },
+  {
+    "path": "images/honfleur-crepuscule.jpg",
+    "title": "File:Vieux Bassin et Quai St-Étienne d'Honfleur au crépuscule (juillet 2025).JPG",
+    "author": "Florian Pépellin",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Vieux_Bassin_et_Quai_St-%C3%89tienne_d'Honfleur_au_cr%C3%A9puscule_(juillet_2025).JPG",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/8/86/Vieux_Bassin_et_Quai_St-%C3%89tienne_d'Honfleur_au_cr%C3%A9puscule_(juillet_2025).JPG",
+    "bytes": 3878781
   }
 ]

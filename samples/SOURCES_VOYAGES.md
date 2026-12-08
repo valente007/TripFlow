@@ -24,6 +24,10 @@ L’application construit les URLs Google Maps à partir du format officiel `api
 
 ## La Normandie à deux
 
+L’archive `normandie_velo.trip` utilise le format v2 et l’identifiant `normandie-velo-pauses`. Elle peut être importée à côté de la version précédente. Elle contient deux trajets par jour, un point de passage par trajet, des pauses et des hébergements. Le dernier jour, la trace Honfleur–Deauville est découpée au point le plus proche de Pont-l’Évêque. La trace d’origine reste disponible depuis les informations du voyage. Les liaisons sans trace s’ouvrent dans l’application cartographique pour calculer l’itinéraire.
+
+La couverture d’Étretat et la vue du Vieux Bassin au crépuscule sont des photographies sous licence CC BY-SA 4.0. Les crédits et les originaux de référence figurent dans le pack. [Carsten Steger, falaises d’Étretat](https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_Cliffs_of_%C3%89tretat_(view_from_the_southwest).jpg) · [Florian Pépellin, Vieux Bassin](https://commons.wikimedia.org/wiki/File:Vieux_Bassin_et_Quai_St-%C3%89tienne_d%27Honfleur_au_cr%C3%A9puscule_%28juillet_2025%29.JPG)
+
 | Jour | Proposition | Distance et effort |
 | --- | --- | --- |
 | 1 | Fécamp → Étretat, Palais Bénédictine, crochet d’Yport facultatif, falaises vues du front de mer. | 22 km / 1 h 45 de vélo selon Fécamp Tourisme, hors crochet. Itinéraire vallonné. |

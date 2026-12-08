@@ -9,16 +9,16 @@ import org.junit.Test
 
 class TripTest {
     @Test
-    fun actionAndNavigationNamesMatchTheV1Format() {
+    fun actionAndNavigationNamesMatchTheArchiveFormat() {
         assertEquals(
             setOf(
                 "navigation", "gpx_navigation", "ride_hailing", "website", "nearby_search",
-                "document", "phone", "message", "copy_address",
+                "document", "phone", "message", "copy_address", "map_point",
             ),
             ActionType.entries.map { it.wireName }.toSet(),
         )
         assertEquals(
-            setOf("walking", "cycling", "driving", "transit"),
+            setOf("walking", "cycling", "driving", "transit", "two-wheeler"),
             NavigationMode.entries.map { it.wireName }.toSet(),
         )
     }

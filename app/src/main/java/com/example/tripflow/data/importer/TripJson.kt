@@ -1,6 +1,9 @@
 package com.example.tripflow.data.importer
 
 import com.example.tripflow.domain.model.ActionType
+import com.example.tripflow.domain.model.EntryType
+import com.example.tripflow.domain.model.RoadMode
+import com.example.tripflow.domain.model.TripType
 import com.example.tripflow.domain.model.NearbyPoint
 import com.example.tripflow.domain.model.NavigationMode
 import com.example.tripflow.domain.model.Trip
@@ -9,6 +12,7 @@ import com.example.tripflow.domain.model.TripActivity
 import com.example.tripflow.domain.model.TripDay
 import com.example.tripflow.domain.model.TripInformation
 import com.example.tripflow.domain.model.TripLocation
+import com.example.tripflow.domain.model.TripManifest
 import java.net.URI
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -26,29 +30,32 @@ internal object TripJson {
     private val datePattern = Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}")
     private val timePattern = Regex("([01][0-9]|2[0-3]):[0-5][0-9]")
 
-    fun manifest(input: String): String {
+    fun manifest(input: String): TripManifest {
         val fields = parseObject(input)
         val version = fields.primitive("schemaVersion")
         valid(version != null && !version.isString && version.intOrNull != null)
-        if (version?.intOrNull != 1) throw TripImportException(ImportProblem.VERSION)
+        val number = version?.intOrNull ?: invalid()
+        if (number !in 1..2) throw TripImportException(ImportProblem.VERSION)
         fields.only("schemaVersion", "tripId")
-        return fields.text("tripId")
+        return TripManifest(number, fields.text("tripId"))
     }
 
     fun coverImage(input: String): String? = parseObject(input).optionalText("coverImage")
 
-    fun trip(input: String): Trip {
+    fun trip(input: String, schemaVersion: Int? = null): Trip {
         val fields = parseObject(input)
         fields.only("id", "name", "country", "timezone", "days", "nearbyServices", "transportModes",
-            "currency", "language", "demo", "information", "nearbyPoints", "coverImage")
+            "currency", "language", "demo", "information", "nearbyPoints", "coverImage", "type", "roadMode")
         val zone = fields.text("timezone")
         valid(zone in zones)
+        if (schemaVersion == 2) valid("type" in fields)
+        if (schemaVersion == 1) valid("type" !in fields && "roadMode" !in fields)
         val trip = Trip(
             id = fields.text("id"),
             name = fields.text("name"),
             country = fields.text("country"),
             timezone = zone,
-            days = fields.objects("days").map(::day),
+            days = fields.objects("days").map { day(it, schemaVersion) },
             nearbyServices = fields.strings("nearbyServices"),
             transportModes = fields.strings("transportModes"),
             currency = fields.optionalText("currency"),
@@ -57,24 +64,44 @@ internal object TripJson {
             information = fields.objects("information", optional = true).map(::information),
             nearbyPoints = fields.objects("nearbyPoints", optional = true).map(::nearbyPoint),
             coverImage = fields.optionalText("coverImage"),
+            type = fields.option<TripType>("type") ?: TripType.PLANNING,
+            roadMode = fields.option<RoadMode>("roadMode"),
         )
         val ids = listOf(trip.id) + trip.days.map { it.id } + trip.days.flatMap { day -> day.activities.map { it.id } }
         valid(ids.size == ids.toSet().size)
+        valid((trip.type == TripType.ROADTRIP) == (trip.roadMode != null))
+        trip.days.forEach { day ->
+            val routes = day.activities.filter { it.type == EntryType.ROUTE }.associateBy { it.id }
+            day.activities.forEach { entry ->
+                valid(entry.routeId == null || entry.routeId in routes)
+                valid(entry.type != EntryType.ROUTE || entry.routeId == null)
+                valid(entry.type != EntryType.ROUTE || (entry.departure != null && entry.location != null &&
+                    entry.startTime != null && entry.endTime != null && entry.startTime < entry.endTime))
+                valid(entry.alertMeters == null || entry.type == EntryType.WAYPOINT)
+                valid(entry.type != EntryType.WAYPOINT || (
+                    trip.type == TripType.ROADTRIP && entry.routeId != null &&
+                        entry.location?.latitude != null && entry.location.longitude != null
+                ))
+            }
+        }
         return trip
     }
 
-    private fun day(fields: JsonObject): TripDay {
+    private fun day(fields: JsonObject, schemaVersion: Int?): TripDay {
         fields.only("id", "date", "title", "activities")
         val date = fields.text("date")
         valid(datePattern.matches(date) && SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply {
             isLenient = false
             timeZone = TimeZone.getTimeZone("UTC")
         }.run { runCatching { format(parse(date)!!) == date }.getOrDefault(false) })
-        return TripDay(fields.text("id"), date, fields.text("title"), fields.objects("activities").map(::activity))
+        return TripDay(fields.text("id"), date, fields.text("title"),
+            fields.objects("activities").map { activity(it, schemaVersion) })
     }
 
-    private fun activity(fields: JsonObject): TripActivity {
-        fields.only("id", "title", "actions", "description", "startTime", "endTime", "fixed", "optional", "location", "image")
+    private fun activity(fields: JsonObject, schemaVersion: Int?): TripActivity {
+        fields.only("id", "title", "actions", "description", "startTime", "endTime", "fixed", "optional",
+            "location", "image", "type", "routeId", "practicalInfo", "departure", "alertMeters")
+        if (schemaVersion == 1) valid(fields.keys.none { it in setOf("type", "routeId", "practicalInfo", "departure", "alertMeters") })
         val actions = fields.objects("actions").map(::action)
         valid(actions.count { it.primary } <= 1)
         return TripActivity(
@@ -88,8 +115,19 @@ internal object TripJson {
             fixed = fields.flag("fixed"),
             optional = fields.flag("optional"),
             location = fields["location"]?.let { location(it as? JsonObject ?: invalid()) },
+            type = fields.option<EntryType>("type") ?: EntryType.ACTIVITY,
+            routeId = fields.optionalText("routeId"),
+            practicalInfo = fields.optionalText("practicalInfo"),
+            departure = fields["departure"]?.let { location(it as? JsonObject ?: invalid()) },
+            alertMeters = fields.primitive("alertMeters")?.let {
+                valid(!it.isString)
+                it.intOrNull?.takeIf { meters -> meters in 1..5000 } ?: invalid()
+            },
         )
     }
+
+    private inline fun <reified T : Enum<T>> JsonObject.option(key: String): T? =
+        optionalText(key)?.let { value -> enumValues<T>().firstOrNull { it.name.lowercase() == value } ?: invalid() }
 
     private fun location(fields: JsonObject): TripLocation {
         fields.only("name", "localName", "address", "latitude", "longitude")

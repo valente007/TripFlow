@@ -27,13 +27,16 @@ internal interface TripLocationProvider {
     suspend fun currentPosition(): PositionResult
 }
 
-internal class AndroidTripLocationProvider(private val context: Context) : TripLocationProvider {
+internal class AndroidTripLocationProvider(
+    private val context: Context,
+    private val requireAccurateFix: Boolean = false,
+) : TripLocationProvider {
     private val manager = context.getSystemService(LocationManager::class.java)
 
     @SuppressLint("MissingPermission")
     override suspend fun currentPosition(): PositionResult {
         val precise = hasPermission(Manifest.permission.ACCESS_FINE_LOCATION)
-        if (!precise && !hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION)) {
+        if (!precise && (requireAccurateFix || !hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION))) {
             return PositionResult.PermissionDenied
         }
         val service = manager ?: return PositionResult.Unavailable
@@ -81,7 +84,9 @@ internal class AndroidTripLocationProvider(private val context: Context) : TripL
                 LocationManagerCompat.getCurrentLocation(
                     service, provider, cancellation, ContextCompat.getMainExecutor(context),
                 ) { location ->
-                    continuation.resume(location?.let {
+                    continuation.resume(location?.takeIf {
+                        !requireAccurateFix || (it.hasAccuracy() && it.accuracy <= 75f)
+                    }?.let {
                         TripLocation(name = "", latitude = it.latitude, longitude = it.longitude)
                     })
                 }

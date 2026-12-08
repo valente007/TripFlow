@@ -51,21 +51,48 @@
       "items": {
         "type": "object",
         "properties": {
-          "category": { "type": "string", "minLength": 1 },
+          "category": {
+            "type": "string",
+            "minLength": 1
+          },
           "location": {
             "type": "object",
             "properties": {
-              "name": { "type": "string", "minLength": 1 },
-              "localName": { "type": "string", "minLength": 1 },
-              "address": { "type": "string", "minLength": 1 },
-              "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
-              "longitude": { "type": "number", "minimum": -180, "maximum": 180 }
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "localName": {
+                "type": "string",
+                "minLength": 1
+              },
+              "address": {
+                "type": "string",
+                "minLength": 1
+              },
+              "latitude": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              }
             },
-            "required": ["name", "latitude", "longitude"],
+            "required": [
+              "name",
+              "latitude",
+              "longitude"
+            ],
             "additionalProperties": false
           }
         },
-        "required": ["category", "location"],
+        "required": [
+          "category",
+          "location"
+        ],
         "additionalProperties": false
       }
     },
@@ -167,7 +194,8 @@
                           "document",
                           "phone",
                           "message",
-                          "copy_address"
+                          "copy_address",
+                          "map_point"
                         ]
                       },
                       "label": {
@@ -198,7 +226,8 @@
                           "walking",
                           "cycling",
                           "driving",
-                          "transit"
+                          "transit",
+                          "two-wheeler"
                         ]
                       },
                       "value": {
@@ -212,6 +241,59 @@
                     ],
                     "additionalProperties": false
                   }
+                },
+                "type": {
+                  "enum": [
+                    "activity",
+                    "route",
+                    "waypoint",
+                    "pause",
+                    "lodging"
+                  ]
+                },
+                "routeId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "practicalInfo": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "departure": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "localName": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "address": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "latitude": {
+                      "type": "number",
+                      "minimum": -90,
+                      "maximum": 90
+                    },
+                    "longitude": {
+                      "type": "number",
+                      "minimum": -180,
+                      "maximum": 180
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false
+                },
+                "alertMeters": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5000
                 }
               },
               "required": [
@@ -260,7 +342,8 @@
                     "document",
                     "phone",
                     "message",
-                    "copy_address"
+                    "copy_address",
+                    "map_point"
                   ]
                 },
                 "label": {
@@ -291,7 +374,8 @@
                     "walking",
                     "cycling",
                     "driving",
-                    "transit"
+                    "transit",
+                    "two-wheeler"
                   ]
                 },
                 "value": {
@@ -314,6 +398,20 @@
         ],
         "additionalProperties": false
       }
+    },
+    "type": {
+      "enum": [
+        "planning",
+        "roadtrip"
+      ]
+    },
+    "roadMode": {
+      "enum": [
+        "cycling",
+        "motorcycle",
+        "driving",
+        "walking"
+      ]
     }
   },
   "required": [

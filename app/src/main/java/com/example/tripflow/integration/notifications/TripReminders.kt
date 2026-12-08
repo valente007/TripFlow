@@ -46,6 +46,7 @@ internal interface TripReminders {
     suspend fun update(change: ReminderSettings.() -> ReminderSettings)
     suspend fun refresh()
     suspend fun nearby(trip: Trip, position: TripLocation)
+    suspend fun waypoint(tripId: String, pointId: String, name: String)
     fun sendTest(): Boolean
 }
 
@@ -131,6 +132,16 @@ internal class AndroidTripReminders(private val context: Context) : TripReminder
             if (post("nearby", R.string.reminder_nearby_title, result.point.location.name)) {
                 preferences.edit().putLong("nearby_last", now).apply()
             }
+        }
+    }
+
+    override suspend fun waypoint(tripId: String, pointId: String, name: String) {
+        scheduling.withLock {
+            if (!readSettings().enabled) return@withLock
+            val id = "waypoint:${tripId.length}:$tripId:$pointId"
+            val now = System.currentTimeMillis()
+            if (delivered.getLong(id, 0) > now - RETENTION_MS) return@withLock
+            if (post(id, R.string.waypoint_notification, name)) delivered.edit().putLong(id, now).apply()
         }
     }
 

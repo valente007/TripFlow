@@ -71,10 +71,10 @@ internal class TripArchive(
             fail(ImportProblem.ARCHIVE)
         }
         if (names.size != expectedEntries || !files.containsAll(METADATA)) fail(ImportProblem.ARCHIVE)
-        val id = TripJson.manifest(readUtf8(File(output, "manifest.json")))
+        val manifest = TripJson.manifest(readUtf8(File(output, "manifest.json")))
         val json = readUtf8(File(output, "trip.json"))
-        val trip = TripJson.trip(json)
-        if (id != trip.id) fail(ImportProblem.CONTENT)
+        val trip = TripJson.trip(json, manifest.schemaVersion)
+        if (manifest.tripId != trip.id) fail(ImportProblem.CONTENT)
         val activities = trip.days.flatMap { it.activities }
         val images = listOfNotNull(trip.coverImage) + activities.mapNotNull { it.image }
         for (path in images) {

@@ -82,7 +82,7 @@ class TripLibraryMigrationTest {
                 legacy.version = 1
             }
             val database = Room.databaseBuilder(context, ProgressDatabase::class.java, name)
-                .addMigrations(ProgressDatabase.migration1To2).build()
+                .addMigrations(ProgressDatabase.migration1To2, ProgressDatabase.migration2To3).build()
             try {
                 val progress = RoomProgressRepository(database.progressDao())
                 val library = RoomTripLibrary(database, root, "demo")

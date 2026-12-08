@@ -10,6 +10,7 @@ import java.net.URLEncoder
 
 internal interface ActionPlatform {
     fun open(uri: String): Boolean
+    fun chooseNavigation(destination: String, directions: String): Boolean
     fun dial(number: String): Boolean
     fun message(number: String): Boolean
     fun copy(text: String): Boolean
@@ -43,6 +44,13 @@ internal class TripActions(
         val url = action.url?.takeIf(::isHttps)
 
         return when (action.type) {
+            ActionType.MAP_POINT -> {
+                if (destination == null) return ActionResult.MissingDetails
+                val query = encode(destination)
+                if (platform.open("geo:0,0?q=$query") ||
+                    platform.open("https://www.google.com/maps/search/?api=1&query=$query")
+                ) ActionResult.Opened else ActionResult.Unavailable(address ?: destination)
+            }
             ActionType.NAVIGATION -> {
                 if (destination == null) return ActionResult.MissingDetails
                 val mode = when (action.mode) {
@@ -52,11 +60,7 @@ internal class TripActions(
                 val modeParam = mode?.let { "&travelmode=$it" }.orEmpty()
                 val directions = "https://www.google.com/maps/dir/?api=1&destination=${encode(destination)}$modeParam"
                 val genericMap = "geo:0,0?q=${encode(destination)}"
-                val opened = if (mode == null && !action.provider.equals("google_maps", ignoreCase = true)) {
-                    platform.open(genericMap) || platform.open(directions)
-                } else {
-                    platform.open(directions) || platform.open(genericMap)
-                }
+                val opened = platform.chooseNavigation(genericMap, directions)
                 if (opened) ActionResult.Opened else ActionResult.Unavailable(address ?: destination)
             }
             ActionType.NEARBY_SEARCH -> {

@@ -14,7 +14,7 @@ internal fun Trip.nearbyResults(category: String?, origin: TripLocation?): List<
         .sortedBy { it.distanceMeters ?: Double.POSITIVE_INFINITY }
         .toList()
 
-private fun TripLocation.distanceTo(other: TripLocation): Double? {
+internal fun TripLocation.distanceTo(other: TripLocation): Double? {
     val fromLat = latitude ?: return null
     val fromLon = longitude ?: return null
     val toLat = other.latitude ?: return null

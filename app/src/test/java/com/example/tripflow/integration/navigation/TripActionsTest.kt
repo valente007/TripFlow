@@ -23,17 +23,18 @@ class TripActionsTest {
         val location = TripLocation("Départ", address = "Étretat & plage")
         assertEquals(ActionResult.Opened, actions.run("trip", action, location))
         assertEquals(
-            listOf("https://www.google.com/maps/dir/?api=1&destination=%C3%89tretat%20%26%20plage&travelmode=bicycling"),
+            listOf("choose:geo:0,0?q=%C3%89tretat%20%26%20plage",
+                "https://www.google.com/maps/dir/?api=1&destination=%C3%89tretat%20%26%20plage&travelmode=bicycling"),
             platform.calls,
         )
     }
 
     @Test
-    fun navigationFallsBackToWebThenOffersCopy() = runBlocking {
+    fun navigationOffersBothTargetsAndFallsBackToCopy() = runBlocking {
         val action = TripAction(ActionType.NAVIGATION, "Plan")
         val location = TripLocation("Temple", localName = "วัด", latitude = 13.75, longitude = 100.5)
         assertEquals(ActionResult.Unavailable("วัด"), actions.run("trip", action, location))
-        assertEquals("geo:0,0?q=13.75%2C100.5", platform.calls.first())
+        assertEquals("choose:geo:0,0?q=13.75%2C100.5", platform.calls.first())
         assertEquals("https://www.google.com/maps/dir/?api=1&destination=13.75%2C100.5", platform.calls.last())
         platform.accept = { it.startsWith("copy:") }
         assertEquals(ActionResult.Copied, actions.copy("วัด"))
@@ -130,6 +131,11 @@ class TripActionsTest {
         }
 
         override fun open(uri: String) = attempt(uri)
+        override fun chooseNavigation(destination: String, directions: String): Boolean {
+            val opened = attempt("choose:$destination")
+            calls.add(directions)
+            return opened
+        }
         override fun dial(number: String) = attempt("dial:$number")
         override fun message(number: String) = attempt("sms:$number")
         override fun copy(text: String) = attempt("copy:$text")

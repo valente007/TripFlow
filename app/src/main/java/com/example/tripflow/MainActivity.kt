@@ -97,6 +97,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        tripViewModel.openTodayAfterDateChange()
         lifecycleScope.launch { reminders.refresh() }
     }
 
@@ -142,7 +143,7 @@ private fun TripFlowApp(
         Box(Modifier.fillMaxSize().padding(innerPadding)) {
             tabStates.SaveableStateProvider(selectedTab.name) {
                 when (selectedTab) {
-                    TripTab.PROGRAM -> ProgramScreen(viewModel, onTripAction)
+                    TripTab.PROGRAM -> ProgramScreen(viewModel, onTripAction, reminders::waypoint)
                     TripTab.NEARBY -> NearbyScreen(
                         program.trip, nearbyViewModel, viewModel::findTripFile, onTripAction,
                     )

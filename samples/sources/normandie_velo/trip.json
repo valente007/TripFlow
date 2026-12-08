@@ -1,5 +1,5 @@
 {
-  "id": "normandie-velo-cadeau",
+  "id": "normandie-velo-pauses",
   "name": "La Normandie à deux",
   "country": "FR",
   "timezone": "Europe/Paris",
@@ -11,7 +11,7 @@
     "train",
     "ferry"
   ],
-  "coverImage": "images/etretat.jpg",
+  "coverImage": "images/etretat-aerien.jpg",
   "nearbyServices": [
     "Boulangeries",
     "Restaurants",
@@ -161,6 +161,42 @@
       "title": "La côte d’Albâtre · Fécamp → Étretat",
       "activities": [
         {
+          "id": "j1-trajet-1",
+          "type": "route",
+          "title": "Port de Fécamp → Palais Bénédictine",
+          "startTime": "09:00",
+          "endTime": "12:00",
+          "departure": {
+            "name": "Port de Fécamp · départ de l’étape",
+            "address": "Quai Bérigny, 76400 Fécamp",
+            "latitude": 49.760307,
+            "longitude": 0.373477
+          },
+          "location": {
+            "name": "Palais Bénédictine",
+            "address": "110 rue Alexandre Le Grand, 76400 Fécamp",
+            "latitude": 49.7589,
+            "longitude": 0.367778
+          },
+          "description": "Trajet du matin et étapes sur le parcours.",
+          "practicalInfo": "L’application de cartographie calcule la liaison. Vérifier les accès cyclables avant le départ.",
+          "actions": []
+        },
+        {
+          "id": "j1-trajet-1-repere",
+          "type": "waypoint",
+          "routeId": "j1-trajet-1",
+          "title": "À l’approche de Palais Bénédictine",
+          "description": "Repère sur le parcours. Arrêt facultatif.",
+          "location": {
+            "name": "À l’approche de Palais Bénédictine",
+            "latitude": 49.7589,
+            "longitude": 0.367778
+          },
+          "alertMeters": 300,
+          "actions": []
+        },
+        {
           "location": {
             "name": "Port de Fécamp · départ de l’étape",
             "address": "Quai Bérigny, 76400 Fécamp",
@@ -168,13 +204,6 @@
             "longitude": 0.373477
           },
           "actions": [
-            {
-              "type": "gpx_navigation",
-              "label": "Ouvrir ou partager le GPX",
-              "provider": "geovelo",
-              "file": "routes/fecamp-etretat.gpx",
-              "primary": true
-            },
             {
               "type": "website",
               "label": "Fiche de La Vélomaritime",
@@ -184,7 +213,10 @@
           "title": "Départ sur le port de Fécamp",
           "description": "Rendez-vous indicatif. Vérifier freins, pneus, batterie et chargeur. Étape balisée de 22 km hors détours, environ 1 h 45 de vélo selon Fécamp Tourisme. Prévoir la journée avec les pauses.",
           "startTime": "09:00",
-          "id": "j1-a1"
+          "id": "j1-a1",
+          "type": "activity",
+          "endTime": "09:15",
+          "routeId": "j1-trajet-1"
         },
         {
           "optional": true,
@@ -210,7 +242,10 @@
           "title": "Palais Bénédictine",
           "description": "Visite courte selon les créneaux proposés le jour choisi. Si la visite ne convient pas, admirer le bâtiment depuis la rue.",
           "startTime": "10:00",
-          "id": "j1-a2"
+          "id": "j1-a2",
+          "type": "activity",
+          "endTime": "10:45",
+          "routeId": "j1-trajet-1"
         },
         {
           "actions": [
@@ -239,7 +274,53 @@
           "title": "Déjeuner et pause",
           "description": "Pique-nique si la météo le permet, ou déjeuner assis. Yport est un crochet facultatif : le tracé officiel passe dans l’arrière-pays, prolonger seulement si la descente et la remontée conviennent.",
           "startTime": "12:15",
-          "id": "j1-a3"
+          "id": "j1-a3",
+          "type": "pause",
+          "endTime": "13:00"
+        },
+        {
+          "id": "j1-trajet-2",
+          "type": "route",
+          "title": "Fécamp → Étretat",
+          "startTime": "13:15",
+          "endTime": "16:30",
+          "departure": {
+            "name": "Port de Fécamp · départ de l’étape",
+            "address": "Quai Bérigny, 76400 Fécamp",
+            "latitude": 49.760307,
+            "longitude": 0.373477
+          },
+          "location": {
+            "name": "Front de mer d’Étretat",
+            "address": "Perré d’Aval, 76790 Étretat",
+            "latitude": 49.70704,
+            "longitude": 0.205595
+          },
+          "description": "Trajet de l’après-midi et étapes sur le parcours.",
+          "practicalInfo": "Trace embarquée. Prévoir du temps pour les visites et vérifier les accès avant le départ.",
+          "actions": [
+            {
+              "type": "gpx_navigation",
+              "label": "Ouvrir la trace GPX",
+              "file": "routes/fecamp-etretat.gpx",
+              "primary": true
+            }
+          ],
+          "image": "images/etretat-aerien.jpg"
+        },
+        {
+          "id": "j1-trajet-2-repere",
+          "type": "waypoint",
+          "routeId": "j1-trajet-2",
+          "title": "Repère cyclable vers Étretat",
+          "description": "Repère sur le parcours. Arrêt facultatif.",
+          "location": {
+            "name": "Repère cyclable vers Étretat",
+            "latitude": 49.701398,
+            "longitude": 0.29357
+          },
+          "alertMeters": 300,
+          "actions": []
         },
         {
           "optional": true,
@@ -260,7 +341,10 @@
           "title": "Yport, village et plage",
           "description": "Option si le terrain et le temps le permettent. Profiter de la vue depuis le front de mer sans marcher sur les galets.",
           "startTime": "13:30",
-          "id": "j1-a4"
+          "id": "j1-a4",
+          "type": "activity",
+          "endTime": "13:45",
+          "routeId": "j1-trajet-2"
         },
         {
           "location": {
@@ -282,7 +366,10 @@
           "title": "Les falaises depuis le front de mer",
           "description": "Vue sur les falaises depuis le bourg. Garder les sentiers en hauteur en option et rester à distance du pied des falaises.",
           "startTime": "15:30",
-          "id": "j1-a5"
+          "id": "j1-a5",
+          "type": "activity",
+          "endTime": "15:45",
+          "routeId": "j1-trajet-2"
         },
         {
           "location": {
@@ -305,7 +392,9 @@
           "title": "Nuit à Étretat · Hôtel d’Angleterre",
           "description": "Suggestion. Confirmer le budget pour deux, le petit-déjeuner, les escaliers, le local fermé et la possibilité de recharge avant de réserver. L’hôtel annonce le petit-déjeuner en supplément.",
           "startTime": "17:00",
-          "id": "j1-a6"
+          "id": "j1-a6",
+          "type": "lodging",
+          "endTime": "17:15"
         },
         {
           "optional": true,
@@ -329,7 +418,9 @@
           "title": "Dîner · Le Bel Ami",
           "description": "Table suggérée à Étretat. Vérifier l’ouverture et réserver si nécessaire.",
           "startTime": "19:00",
-          "id": "j1-a7"
+          "id": "j1-a7",
+          "type": "pause",
+          "endTime": "19:45"
         }
       ],
       "id": "j1"
@@ -338,6 +429,42 @@
       "date": "2027-06-08",
       "title": "Pays de Caux · Étretat → Lillebonne",
       "activities": [
+        {
+          "id": "j2-trajet-1",
+          "type": "route",
+          "title": "Étretat → Bolbec",
+          "startTime": "09:00",
+          "endTime": "12:15",
+          "departure": {
+            "name": "Front de mer d’Étretat",
+            "address": "Perré d’Aval, 76790 Étretat",
+            "latitude": 49.70704,
+            "longitude": 0.205595
+          },
+          "location": {
+            "name": "Bolbec · centre-ville",
+            "address": "76210 Bolbec",
+            "latitude": 49.572778,
+            "longitude": 0.473611
+          },
+          "description": "Trajet du matin et étapes sur le parcours.",
+          "practicalInfo": "L’application de cartographie calcule la liaison. Vérifier les accès cyclables avant le départ.",
+          "actions": []
+        },
+        {
+          "id": "j2-trajet-1-repere",
+          "type": "waypoint",
+          "routeId": "j2-trajet-1",
+          "title": "À l’approche de Bolbec",
+          "description": "Repère sur le parcours. Arrêt facultatif.",
+          "location": {
+            "name": "À l’approche de Bolbec",
+            "latitude": 49.572778,
+            "longitude": 0.473611
+          },
+          "alertMeters": 300,
+          "actions": []
+        },
         {
           "location": {
             "name": "Front de mer d’Étretat",
@@ -360,7 +487,10 @@
           "title": "Départ vers la campagne cauchoise",
           "description": "Variante Étretat → Bolbec → Lillebonne : environ 42 km selon un calcul BRouter/OSM, pour environ 2 h 10 de roulage calculé. Prévoir 3 h de marge hors repas. Faire valider le raccordement à la VéloCauchoise et les portions partagées avant de rouler.",
           "startTime": "09:00",
-          "id": "j2-a1"
+          "id": "j2-a1",
+          "type": "activity",
+          "endTime": "09:15",
+          "routeId": "j2-trajet-1"
         },
         {
           "optional": true,
@@ -368,7 +498,10 @@
           "description": "Arrêt court dans un endroit autorisé et calme. Reprendre uniquement le raccordement validé, sans suivre un raccourci routier proposé automatiquement.",
           "startTime": "10:45",
           "actions": [],
-          "id": "j2-a2"
+          "id": "j2-a2",
+          "type": "pause",
+          "endTime": "11:00",
+          "routeId": "j2-trajet-1"
         },
         {
           "location": {
@@ -397,7 +530,45 @@
           "title": "Déjeuner à Bolbec",
           "description": "Chercher une table ouverte près du centre. Garder le reste de l’étape souple.",
           "startTime": "12:15",
-          "id": "j2-a3"
+          "id": "j2-a3",
+          "type": "pause",
+          "endTime": "13:00"
+        },
+        {
+          "id": "j2-trajet-2",
+          "type": "route",
+          "title": "Bolbec → Lillebonne",
+          "startTime": "13:30",
+          "endTime": "16:30",
+          "departure": {
+            "name": "Bolbec · centre-ville",
+            "address": "76210 Bolbec",
+            "latitude": 49.572778,
+            "longitude": 0.473611
+          },
+          "location": {
+            "name": "Lillebonne · centre-ville",
+            "address": "76170 Lillebonne",
+            "latitude": 49.51888,
+            "longitude": 0.53426
+          },
+          "description": "Trajet de l’après-midi et étapes sur le parcours.",
+          "practicalInfo": "L’application de cartographie calcule la liaison. Vérifier les accès cyclables avant le départ.",
+          "actions": []
+        },
+        {
+          "id": "j2-trajet-2-repere",
+          "type": "waypoint",
+          "routeId": "j2-trajet-2",
+          "title": "À l’approche de Lillebonne",
+          "description": "Repère sur le parcours. Arrêt facultatif.",
+          "location": {
+            "name": "À l’approche de Lillebonne",
+            "latitude": 49.51888,
+            "longitude": 0.53426
+          },
+          "alertMeters": 300,
+          "actions": []
         },
         {
           "location": {
@@ -410,7 +581,10 @@
           "description": "Fin de l’étape. Vérifier les derniers kilomètres en amont : l’entrée en ville emprunte des rues partagées.",
           "startTime": "14:30",
           "actions": [],
-          "id": "j2-a4"
+          "id": "j2-a4",
+          "type": "activity",
+          "endTime": "14:45",
+          "routeId": "j2-trajet-2"
         },
         {
           "location": {
@@ -435,7 +609,10 @@
           "title": "Le théâtre romain",
           "description": "Courte découverte du site. Vérifier l’ouverture et le cheminement de visite ; observer l’extérieur si nécessaire.",
           "startTime": "15:30",
-          "id": "j2-a5"
+          "id": "j2-a5",
+          "type": "activity",
+          "endTime": "16:15",
+          "routeId": "j2-trajet-2"
         },
         {
           "location": {
@@ -458,7 +635,9 @@
           "title": "Nuit à Lillebonne · Hôtel de France",
           "description": "Adresse de centre-ville avec espace petit-déjeuner. Confirmer une chambre calme, le budget, le local vélo et la recharge.",
           "startTime": "17:00",
-          "id": "j2-a6"
+          "id": "j2-a6",
+          "type": "lodging",
+          "endTime": "17:15"
         },
         {
           "location": {
@@ -476,7 +655,9 @@
           "title": "Dîner sur place · La Taverne",
           "description": "Adresse de l’hôtel. Vérifier le service du soir à la date retenue.",
           "startTime": "19:00",
-          "id": "j2-a7"
+          "id": "j2-a7",
+          "type": "pause",
+          "endTime": "19:45"
         }
       ],
       "id": "j2"
@@ -485,6 +666,42 @@
       "date": "2027-06-09",
       "title": "D’une rive à l’autre · Lillebonne → Honfleur",
       "activities": [
+        {
+          "id": "j3-trajet-1",
+          "type": "route",
+          "title": "Lillebonne → Marais Vernier",
+          "startTime": "08:45",
+          "endTime": "12:15",
+          "departure": {
+            "name": "Lillebonne · centre-ville",
+            "address": "76170 Lillebonne",
+            "latitude": 49.51888,
+            "longitude": 0.53426
+          },
+          "location": {
+            "name": "Départ de la trace Marais-Vernier → Honfleur",
+            "address": "27680 Marais-Vernier",
+            "latitude": 49.418299,
+            "longitude": 0.457028
+          },
+          "description": "Trajet du matin et étapes sur le parcours.",
+          "practicalInfo": "L’application de cartographie calcule la liaison. Vérifier les accès cyclables avant le départ.",
+          "actions": []
+        },
+        {
+          "id": "j3-trajet-1-repere",
+          "type": "waypoint",
+          "routeId": "j3-trajet-1",
+          "title": "À l’approche de Marais Vernier",
+          "description": "Repère sur le parcours. Arrêt facultatif.",
+          "location": {
+            "name": "À l’approche de Marais Vernier",
+            "latitude": 49.418299,
+            "longitude": 0.457028
+          },
+          "alertMeters": 300,
+          "actions": []
+        },
         {
           "location": {
             "name": "Lillebonne · centre-ville",
@@ -507,7 +724,10 @@
           "title": "Vérifier le bac et rejoindre la cale nord",
           "description": "Contrôler le service avant de quitter Lillebonne. Réserver environ 44 km au total en incluant les liaisons estimées et l’étape officielle de 26 km. Prévoir 3 à 4 h de roulage et de marge, hors traversée, visites et déjeuner.",
           "startTime": "08:45",
-          "id": "j3-a1"
+          "id": "j3-a1",
+          "type": "activity",
+          "endTime": "09:00",
+          "routeId": "j3-trajet-1"
         },
         {
           "location": {
@@ -525,7 +745,10 @@
           "title": "Traverser vers Quillebeuf",
           "description": "Créneau de planification, pas un départ publié. Confirmer l’embarquement des VAE, les rampes et les interruptions. En cas d’arrêt, attendre ou organiser un véhicule acceptant les deux VAE. Éviter les ponts de Normandie et de Tancarville.",
           "startTime": "10:00",
-          "id": "j3-a2"
+          "id": "j3-a2",
+          "type": "activity",
+          "endTime": "10:15",
+          "routeId": "j3-trajet-1"
         },
         {
           "location": {
@@ -544,7 +767,10 @@
           "title": "Rejoindre le Marais Vernier",
           "description": "Raccordement sud à vérifier sur place avant le départ. La trace fournie commence au Marais Vernier, pas à Lillebonne ni au bac. Renoncer au tour complet du marais.",
           "startTime": "10:45",
-          "id": "j3-a3"
+          "id": "j3-a3",
+          "type": "activity",
+          "endTime": "11:00",
+          "routeId": "j3-trajet-1"
         },
         {
           "location": {
@@ -563,7 +789,52 @@
           "title": "Déjeuner au calme",
           "description": "Prendre un pique-nique acheté le matin ou chercher une table si elle est ouverte. Prévoir de l’eau avant de quitter Quillebeuf.",
           "startTime": "12:15",
-          "id": "j3-a4"
+          "id": "j3-a4",
+          "type": "pause",
+          "endTime": "13:00"
+        },
+        {
+          "id": "j3-trajet-2",
+          "type": "route",
+          "title": "Marais Vernier → Honfleur",
+          "startTime": "13:15",
+          "endTime": "17:30",
+          "departure": {
+            "name": "Départ de la trace Marais-Vernier → Honfleur",
+            "address": "27680 Marais-Vernier",
+            "latitude": 49.418299,
+            "longitude": 0.457028
+          },
+          "location": {
+            "name": "Vieux Bassin de Honfleur",
+            "address": "Quai Sainte-Catherine, 14600 Honfleur",
+            "latitude": 49.42054,
+            "longitude": 0.2326
+          },
+          "description": "Trajet de l’après-midi et étapes sur le parcours.",
+          "practicalInfo": "Trace embarquée. Prévoir du temps pour les visites et vérifier les accès avant le départ.",
+          "actions": [
+            {
+              "type": "gpx_navigation",
+              "label": "Ouvrir la trace GPX",
+              "file": "routes/marais-vernier-honfleur.gpx",
+              "primary": true
+            }
+          ]
+        },
+        {
+          "id": "j3-trajet-2-repere",
+          "type": "waypoint",
+          "routeId": "j3-trajet-2",
+          "title": "Repère cyclable vers Honfleur",
+          "description": "Repère sur le parcours. Arrêt facultatif.",
+          "location": {
+            "name": "Repère cyclable vers Honfleur",
+            "latitude": 49.422413,
+            "longitude": 0.371991
+          },
+          "alertMeters": 300,
+          "actions": []
         },
         {
           "location": {
@@ -574,13 +845,6 @@
           },
           "actions": [
             {
-              "type": "gpx_navigation",
-              "label": "Ouvrir ou partager le GPX",
-              "provider": "geovelo",
-              "file": "routes/marais-vernier-honfleur.gpx",
-              "primary": true
-            },
-            {
               "type": "website",
               "label": "Pentes et détails de l’étape",
               "url": "https://www.francevelotourisme.com/itineraire/la-seine-a-velo/marais-vernier-honfleur"
@@ -589,7 +853,10 @@
           "title": "Suivre La Seine à Vélo vers Honfleur",
           "description": "26 km officiels, 1 h 44 indicatives hors arrêts. Routes partagées, côtes et carrefours à Foulbec. Après Berville, suivre la voie verte et passer sous le pont de Normandie en restant rive sud.",
           "startTime": "13:15",
-          "id": "j3-a5"
+          "id": "j3-a5",
+          "type": "activity",
+          "endTime": "13:30",
+          "routeId": "j3-trajet-2"
         },
         {
           "location": {
@@ -603,7 +870,10 @@
           "description": "Arrêt facultatif si le programme le permet. Revenir au tracé après la pause.",
           "startTime": "15:00",
           "actions": [],
-          "id": "j3-a6"
+          "id": "j3-a6",
+          "type": "pause",
+          "endTime": "15:15",
+          "routeId": "j3-trajet-2"
         },
         {
           "location": {
@@ -612,7 +882,7 @@
             "latitude": 49.42054,
             "longitude": 0.2326
           },
-          "image": "images/honfleur.jpg",
+          "image": "images/honfleur-crepuscule.jpg",
           "actions": [
             {
               "type": "navigation",
@@ -635,7 +905,10 @@
           "title": "Le Vieux Bassin et Sainte-Catherine",
           "description": "Faire une courte boucle à pied, vélo stationné. En cas de fatigue, choisir le quai ou l’église. Vérifier les accès au quai et les travaux.",
           "startTime": "16:45",
-          "id": "j3-a7"
+          "id": "j3-a7",
+          "type": "activity",
+          "endTime": "17:30",
+          "routeId": "j3-trajet-2"
         },
         {
           "location": {
@@ -658,7 +931,9 @@
           "title": "Nuit à Honfleur · Le Cheval Blanc",
           "description": "Hôtel suggéré près du bassin. Confirmer budget, petit-déjeuner, accès à la chambre et local de recharge sécurisé.",
           "startTime": "17:45",
-          "id": "j3-a8"
+          "id": "j3-a8",
+          "type": "lodging",
+          "endTime": "18:00"
         },
         {
           "location": {
@@ -682,7 +957,9 @@
           "title": "Dîner · Bistro du Port",
           "description": "Suggestion face au port. Vérifier ouverture et disponibilité.",
           "startTime": "19:15",
-          "id": "j3-a9"
+          "id": "j3-a9",
+          "type": "pause",
+          "endTime": "20:00"
         }
       ],
       "id": "j3"
@@ -692,6 +969,49 @@
       "title": "Le pays d’Auge et la mer · Honfleur → Deauville",
       "activities": [
         {
+          "id": "j4-trajet-1",
+          "type": "route",
+          "title": "Honfleur → Pont-l’Évêque",
+          "startTime": "09:00",
+          "endTime": "12:15",
+          "departure": {
+            "name": "Vieux Bassin de Honfleur",
+            "address": "Quai Sainte-Catherine, 14600 Honfleur",
+            "latitude": 49.42054,
+            "longitude": 0.2326
+          },
+          "location": {
+            "name": "Pont-l’Évêque · centre-ville",
+            "address": "14130 Pont-l’Évêque",
+            "latitude": 49.285556,
+            "longitude": 0.183889
+          },
+          "description": "Trajet du matin et étapes sur le parcours.",
+          "practicalInfo": "Trace embarquée. Prévoir du temps pour les visites et vérifier les accès avant le départ.",
+          "actions": [
+            {
+              "type": "gpx_navigation",
+              "label": "Ouvrir la trace GPX",
+              "file": "routes/honfleur-pont-leveque.gpx",
+              "primary": true
+            }
+          ]
+        },
+        {
+          "id": "j4-trajet-1-repere",
+          "type": "waypoint",
+          "routeId": "j4-trajet-1",
+          "title": "Repère cyclable vers Pont-l’Évêque",
+          "description": "Repère sur le parcours. Arrêt facultatif.",
+          "location": {
+            "name": "Repère cyclable vers Pont-l’Évêque",
+            "latitude": 49.339139,
+            "longitude": 0.313202
+          },
+          "alertMeters": 300,
+          "actions": []
+        },
+        {
           "location": {
             "name": "Vieux Bassin de Honfleur",
             "address": "Quai Sainte-Catherine, 14600 Honfleur",
@@ -699,13 +1019,6 @@
             "longitude": 0.2326
           },
           "actions": [
-            {
-              "type": "gpx_navigation",
-              "label": "Ouvrir ou partager le GPX",
-              "provider": "geovelo",
-              "file": "routes/honfleur-deauville.gpx",
-              "primary": true
-            },
             {
               "type": "website",
               "label": "Fiche de l’étape officielle",
@@ -715,7 +1028,10 @@
           "title": "Partir par l’itinéraire du pays d’Auge",
           "description": "48 km et 3 h 06 de roulage selon France Vélo Tourisme, hors pauses et écarts. Réserver 4 h à 4 h 30 avec les arrêts courts. Départ vallonné, puis voie verte vers Pont-l’Évêque et routes partagées avant Deauville.",
           "startTime": "09:00",
-          "id": "j4-a1"
+          "id": "j4-a1",
+          "type": "activity",
+          "endTime": "09:15",
+          "routeId": "j4-trajet-1"
         },
         {
           "location": {
@@ -738,7 +1054,52 @@
           "title": "Déjeuner · Auberge de la Touques",
           "description": "Proposition à Pont-l’Évêque ; vérifier le service. Faire une vraie pause assise avant de repartir.",
           "startTime": "12:15",
-          "id": "j4-a2"
+          "id": "j4-a2",
+          "type": "pause",
+          "endTime": "13:00"
+        },
+        {
+          "id": "j4-trajet-2",
+          "type": "route",
+          "title": "Pont-l’Évêque → Deauville",
+          "startTime": "13:15",
+          "endTime": "16:45",
+          "departure": {
+            "name": "Pont-l’Évêque · centre-ville",
+            "address": "14130 Pont-l’Évêque",
+            "latitude": 49.285556,
+            "longitude": 0.183889
+          },
+          "location": {
+            "name": "Les Planches de Deauville",
+            "address": "Boulevard Eugène Cornuché, 14800 Deauville",
+            "latitude": 49.3607444,
+            "longitude": 0.06675
+          },
+          "description": "Trajet de l’après-midi et étapes sur le parcours.",
+          "practicalInfo": "Trace embarquée. Prévoir du temps pour les visites et vérifier les accès avant le départ.",
+          "actions": [
+            {
+              "type": "gpx_navigation",
+              "label": "Ouvrir la trace GPX",
+              "file": "routes/pont-leveque-deauville.gpx",
+              "primary": true
+            }
+          ]
+        },
+        {
+          "id": "j4-trajet-2-repere",
+          "type": "waypoint",
+          "routeId": "j4-trajet-2",
+          "title": "Repère cyclable vers Deauville",
+          "description": "Repère sur le parcours. Arrêt facultatif.",
+          "location": {
+            "name": "Repère cyclable vers Deauville",
+            "latitude": 49.32223,
+            "longitude": 0.068544
+          },
+          "alertMeters": 300,
+          "actions": []
         },
         {
           "optional": true,
@@ -752,7 +1113,10 @@
           "description": "Flânerie facultative au centre. Si l’arrivée tarde, repartir directement sur l’itinéraire.",
           "startTime": "13:15",
           "actions": [],
-          "id": "j4-a3"
+          "id": "j4-a3",
+          "type": "activity",
+          "endTime": "13:30",
+          "routeId": "j4-trajet-2"
         },
         {
           "location": {
@@ -774,7 +1138,10 @@
           "title": "Les Planches de Deauville",
           "description": "Terminer sur le front de mer après avoir stationné les vélos. Préserver du temps pour les bagages et le retour.",
           "startTime": "16:00",
-          "id": "j4-a4"
+          "id": "j4-a4",
+          "type": "activity",
+          "endTime": "16:15",
+          "routeId": "j4-trajet-2"
         },
         {
           "location": {
@@ -795,7 +1162,9 @@
           "title": "Trouville, si le temps et les jambes le permettent",
           "description": "Option à pied ou à organiser en fonction du retour. Vérifier que le crochet ne fait pas dépasser 50 km à vélo, sinon le laisser de côté.",
           "startTime": "17:00",
-          "id": "j4-a5"
+          "id": "j4-a5",
+          "type": "activity",
+          "endTime": "17:15"
         },
         {
           "location": {
@@ -818,10 +1187,14 @@
           "title": "Retour · gare de Trouville–Deauville",
           "description": "Vérifier le train, la réservation vélo éventuelle et les conditions propres aux VAE. Repli à organiser avec un véhicule pouvant emporter les deux vélos.",
           "startTime": "18:00",
-          "id": "j4-a6"
+          "id": "j4-a6",
+          "type": "activity",
+          "endTime": "18:15"
         }
       ],
       "id": "j4"
     }
-  ]
+  ],
+  "type": "roadtrip",
+  "roadMode": "cycling"
 }

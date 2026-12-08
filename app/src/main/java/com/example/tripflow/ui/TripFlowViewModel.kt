@@ -11,11 +11,17 @@ import com.example.tripflow.data.repository.TripLibrary
 import com.example.tripflow.data.repository.TripLibrarySnapshot
 import com.example.tripflow.data.repository.TripRepository
 import com.example.tripflow.domain.model.ActivityProgress
+import com.example.tripflow.domain.model.ActivityStatus
+import com.example.tripflow.domain.model.canRecordVisit
+import com.example.tripflow.domain.model.ActivityEdit
+import com.example.tripflow.domain.model.TripType
 import com.example.tripflow.domain.model.ProgramAction
 import com.example.tripflow.domain.model.Trip
 import com.example.tripflow.domain.model.TripDay
 import com.example.tripflow.domain.model.applyAction
 import com.example.tripflow.domain.model.initialDay
+import com.example.tripflow.domain.model.localDate
+import com.example.tripflow.domain.model.EntryType
 import com.example.tripflow.domain.model.program
 import java.io.InputStream
 import java.util.UUID
@@ -46,6 +52,12 @@ data class ProgramState(
     val error: ProgressError? = null,
 ) {
     val entries get() = day?.program(progress[day.id].orEmpty()).orEmpty()
+    val roadTrip get() = trip.type == TripType.ROADTRIP
+    val activeDay get() = trip.days.firstOrNull { candidate ->
+        candidate.program(progress[candidate.id].orEmpty()).any {
+            it.type == EntryType.ROUTE && it.progress.status == ActivityStatus.IN_PROGRESS
+        }
+    }
 }
 
 class TripFlowViewModel(
@@ -63,6 +75,7 @@ class TripFlowViewModel(
         ProgramState(demoTrip, demoTrip.initialDay()),
     )
     val program = mutableProgram.asStateFlow()
+    private var lastLocalDate = demoTrip.localDate()
 
     init {
         viewModelScope.launch {
@@ -115,7 +128,9 @@ class TripFlowViewModel(
         if (current.trip.id != trip.id || current.loading) {
             val rememberedDay = savedStateHandle.get<String>("selected_day")
                 ?.takeIf { savedStateHandle.get<String>("selected_trip") == trip.id }
-            val day = trip.days.firstOrNull { it.id == rememberedDay } ?: trip.initialDay()
+            lastLocalDate = trip.localDate()
+            val day = trip.days.firstOrNull { it.date == lastLocalDate }
+                ?: trip.days.firstOrNull { it.id == rememberedDay } ?: trip.initialDay()
             mutableProgram.value = ProgramState(trip, day)
             loadProgress(trip)
         }
@@ -133,6 +148,14 @@ class TripFlowViewModel(
         mutableProgram.update { it.copy(day = day) }
     }
 
+    fun openTodayAfterDateChange() {
+        val trip = program.value.trip
+        val today = trip.localDate()
+        if (today == lastLocalDate) return
+        lastLocalDate = today
+        trip.days.firstOrNull { it.date == today }?.let(::selectDay)
+    }
+
     fun reloadProgress() {
         val state = program.value
         if (state.loading || state.saving || library.value.busy) return
@@ -142,7 +165,20 @@ class TripFlowViewModel(
 
     private suspend fun loadProgress(trip: Trip) {
         try {
-            val saved = progressRepository.load(trip.id)
+            var saved = progressRepository.load(trip.id)
+            val running = trip.days.flatMap { day ->
+                day.program(saved[day.id].orEmpty()).filter {
+                    it.type == EntryType.ROUTE && it.progress.status == ActivityStatus.IN_PROGRESS
+                }.map { day.id to it.activity.id }
+            }
+            if (running.isNotEmpty()) {
+                val (dayId, routeId) = running.firstOrNull { it.first == program.value.day?.id } ?: running.first()
+                val rows = saved[dayId].orEmpty().map {
+                    if (it.status == ActivityStatus.IN_PROGRESS && it.activityId != routeId) it.copy(status = ActivityStatus.PAUSED)
+                    else it
+                }
+                saved = progressRepository.startRoute(trip.id, dayId, rows)
+            }
             mutableProgram.update { it.copy(progress = saved, loading = false) }
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -155,29 +191,98 @@ class TripFlowViewModel(
         val state = program.value
         val day = state.day ?: return
         val updated = state.entries.applyAction(activityId, action) ?: return
-        save(day, updated)
+        val startsRoute = action == ProgramAction.START && state.entries.any {
+            it.activity.id == activityId && it.type == EntryType.ROUTE
+        }
+        save(day, updated, startsRoute)
     }
 
-    fun addPause() {
+    fun resetDay() {
         val state = program.value
         val day = state.day ?: return
-        val entries = state.entries.map { it.progress }
-        save(day, entries + ActivityProgress("pause-${UUID.randomUUID()}", entries.size, addedPause = true))
+        save(day, state.entries.map { it.progress.copy(status = ActivityStatus.UPCOMING) })
     }
 
-    private fun save(day: TripDay, updated: List<ActivityProgress>) {
+    internal fun recordVisits(tripId: String, dayId: String, ids: Set<String>) {
+        val state = program.value
+        if (state.trip.id != tripId) return
+        val day = state.activeDay?.takeIf { it.id == dayId } ?: return
+        val entries = day.program(state.progress[dayId].orEmpty())
+        val visits = entries.filter { it.activity.id in ids && it.canRecordVisit }.mapTo(hashSetOf()) { it.activity.id }
+        if (visits.isEmpty()) return
+        save(day, entries.map { entry ->
+            if (entry.activity.id in visits) entry.progress.copy(status = ActivityStatus.COMPLETED)
+            else entry.progress
+        })
+    }
+
+    fun addPause(edit: ActivityEdit) = addSlot(edit, transfer = false)
+
+    fun addTransfer(edit: ActivityEdit) = addSlot(edit, transfer = true)
+
+    private fun addSlot(edit: ActivityEdit, transfer: Boolean) {
+        if (!edit.isValid()) return
+        val state = program.value
+        val day = state.day ?: return
+        val entries = state.entries
+        val firstLater = entries.indexOfFirst {
+            edit.startTime != null && it.startTime != null && it.startTime > edit.startTime
+        }
+        val position = if (!state.roadTrip && firstLater >= 0) firstLater else entries.size
+        val updated = entries.map { it.progress }.toMutableList()
+        updated.add(position, ActivityProgress(
+            "slot-${UUID.randomUUID()}", position, addedPause = !transfer, edit = edit, addedTransfer = transfer,
+        ))
+        save(day, updated.mapIndexed { index, progress -> progress.copy(position = index) })
+    }
+
+    fun editActivity(id: String, edit: ActivityEdit) {
+        if (!edit.isValid()) return
+        val state = program.value
+        val day = state.day ?: return
+        if (state.entries.none { it.activity.id == id }) return
+        save(day, state.entries.map {
+            if (it.activity.id == id) it.progress.copy(edit = edit, shiftMinutes = 0) else it.progress
+        })
+    }
+
+    fun deleteActivity(id: String) {
+        val state = program.value
+        val day = state.day ?: return
+        if (state.entries.none { it.activity.id == id }) return
+        save(day, state.entries.map {
+            if (it.activity.id == id) it.progress.copy(deleted = true) else it.progress
+        })
+    }
+
+    private fun save(day: TripDay, updated: List<ActivityProgress>, startsRoute: Boolean = false) {
+        val state = program.value
+        val saved = updated + state.progress[day.id].orEmpty().filter { it.deleted }
+        persist {
+            if (startsRoute) {
+                val progress = progressRepository.startRoute(state.trip.id, day.id, saved)
+                mutableProgram.update { it.copy(progress = progress) }
+            } else {
+                progressRepository.saveDay(state.trip.id, day.id, saved)
+                mutableProgram.update { it.copy(progress = it.progress + (day.id to saved)) }
+            }
+        }
+    }
+
+    private fun persist(write: suspend () -> Unit) {
         val state = program.value
         if (library.value.busy || state.loading || state.saving || state.error == ProgressError.LOAD) return
         mutableProgram.update { it.copy(saving = true, error = null) }
         viewModelScope.launch {
             try {
-                progressRepository.saveDay(state.trip.id, day.id, updated)
-                mutableProgram.update { it.copy(progress = it.progress + (day.id to updated), saving = false) }
+                write()
                 onScheduleChanged()
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                mutableProgram.update { it.copy(saving = false, error = ProgressError.SAVE) }
+                mutableProgram.update { it.copy(error = ProgressError.SAVE) }
+            } finally {
+                mutableProgram.update { it.copy(saving = false) }
             }
         }
     }

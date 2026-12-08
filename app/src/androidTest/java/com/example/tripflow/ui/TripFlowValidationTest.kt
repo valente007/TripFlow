@@ -83,6 +83,7 @@ class TripFlowValidationTest {
         }
         override suspend fun refresh() = Unit
         override suspend fun nearby(trip: Trip, position: TripLocation) = Unit
+        override suspend fun waypoint(tripId: String, pointId: String, name: String) = Unit
         override fun sendTest(): Boolean = error("Notifications are blocked during this test")
     }
 }

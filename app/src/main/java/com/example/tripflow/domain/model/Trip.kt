@@ -14,7 +14,18 @@ data class Trip(
     val information: List<TripInformation> = emptyList(),
     val nearbyPoints: List<NearbyPoint> = emptyList(),
     val coverImage: String? = null,
+    val type: TripType = TripType.PLANNING,
+    val roadMode: RoadMode? = null,
 )
+
+enum class TripType { PLANNING, ROADTRIP }
+
+enum class RoadMode(val navigation: NavigationMode) {
+    CYCLING(NavigationMode.CYCLING), MOTORCYCLE(NavigationMode.MOTORCYCLE),
+    DRIVING(NavigationMode.DRIVING), WALKING(NavigationMode.WALKING),
+}
+
+enum class EntryType { ACTIVITY, ROUTE, WAYPOINT, PAUSE, LODGING }
 
 data class NearbyPoint(val category: String, val location: TripLocation)
 
@@ -38,6 +49,11 @@ data class TripActivity(
     val optional: Boolean = false,
     val location: TripLocation? = null,
     val image: String? = null,
+    val type: EntryType = EntryType.ACTIVITY,
+    val routeId: String? = null,
+    val practicalInfo: String? = null,
+    val departure: TripLocation? = null,
+    val alertMeters: Int? = null,
 )
 
 data class TripLocation(
@@ -68,6 +84,7 @@ data class TripAction(
 
 enum class ActionType(val wireName: String) {
     NAVIGATION("navigation"),
+    MAP_POINT("map_point"),
     GPX_NAVIGATION("gpx_navigation"),
     RIDE_HAILING("ride_hailing"),
     WEBSITE("website"),
@@ -83,4 +100,5 @@ enum class NavigationMode(val wireName: String) {
     CYCLING("cycling"),
     DRIVING("driving"),
     TRANSIT("transit"),
+    MOTORCYCLE("two-wheeler"),
 }

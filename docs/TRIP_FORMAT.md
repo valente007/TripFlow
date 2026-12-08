@@ -18,4 +18,22 @@ Les champs facultatifs `coverImage` à la racine de `trip.json` et `image` dans 
 {"image":"images/etape.webp"}
 ```
 
-L’import refuse une référence hors de ce dossier ou sans fichier correspondant. Le décodage se fait à l’affichage. Une image illisible ou devenue indisponible déclenche le visuel de remplacement. Les anciens packs sans ces champs restent utilisables. Le numéro de schéma reste 1.
+L’import refuse une référence hors de ce dossier ou sans fichier correspondant. Le décodage se fait à l’affichage. Une image illisible ou devenue indisponible déclenche le visuel de remplacement. Les anciens packs sans ces champs restent utilisables.
+
+## Version 2
+
+Le manifeste utilise `schemaVersion: 2`. Le champ `type` du voyage vaut `planning` ou `roadtrip`. Un roadtrip précise obligatoirement `roadMode` parmi `cycling`, `motorcycle`, `driving` et `walking`. Un planning n’a pas de locomotion globale.
+
+La liste `days[].activities` accepte cinq types de tuiles.
+
+| Champ `type` | Contenu |
+| --- | --- |
+| `activity` (par défaut) | Activité. `location` indique le lieu, `startTime` et `endTime` son créneau, `practicalInfo` les informations pratiques, et `actions` les liens ou documents. |
+| `pause` | Pause, repas ou arrêt de repos, avec les mêmes champs qu’une activité. |
+| `lodging` | Hôtel ou autre hébergement, avec les mêmes champs qu’une activité. |
+| `route` | Trajet avec départ `departure`, destination `location` et heures de départ et d’arrivée. Une action `gpx_navigation` fournit éventuellement la trace. L’application peut ouvrir un itinéraire externe vers la destination. |
+| `waypoint` | Point de passage du roadtrip avec coordonnées et `routeId` obligatoire. Les heures sont facultatives. `alertMeters` accepte un seuil de 1 à 5 000 m sur la trace. |
+
+`routeId` désigne un trajet de la même journée. Une activité sans rattachement explicite est affichée dans le trajet qui contient son créneau si ce trajet est unique. Une activité ou un trajet accepte les liens existants dans `actions`.
+
+Les archives v1 restent importables et s’affichent en mode Planning. Les packs de v2 nécessitent la version de TripFlow qui comprend les nouveaux champs.

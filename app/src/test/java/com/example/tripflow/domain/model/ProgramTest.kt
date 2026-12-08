@@ -21,7 +21,10 @@ class ProgramTest {
 
     @Test
     fun skippedAndCompletedAreDistinctAndCanBeReactivated() {
-        val completed = day.program(emptyList()).applyAction("first", ProgramAction.FINISH)!!
+        val original = day.program(emptyList())
+        assertNull(original.applyAction("first", ProgramAction.FINISH))
+        val started = original.applyAction("first", ProgramAction.START)!!
+        val completed = day.program(started).applyAction("first", ProgramAction.FINISH)!!
         val skipped = day.program(completed).applyAction("second", ProgramAction.SKIP)!!
         assertEquals(ActivityStatus.COMPLETED, skipped.first().status)
         assertEquals(ActivityStatus.SKIPPED, skipped[1].status)
@@ -47,6 +50,57 @@ class ProgramTest {
         val program = day.program(listOf(ActivityProgress("pause", 3, addedPause = true)))
         assertTrue(program.last().progress.addedPause)
         assertNull(program.last().startTime)
+    }
+
+    @Test
+    fun localEditsAndDeletionsAreReflectedInTheProgram() {
+        val edit = ActivityEdit("Visite guidée", "Billets prêts", "10:30", null, "Musée")
+        val entries = day.program(listOf(
+            ActivityProgress("first", 0, deleted = true),
+            ActivityProgress("second", 1, edit = edit),
+        ))
+        assertEquals(listOf("second", "fixed"), entries.map { it.activity.id })
+        assertEquals("Visite guidée", entries.first().activity.title)
+        assertEquals("Musée", entries.first().activity.location?.name)
+        assertEquals("10:30", entries.first().startTime)
+        assertNull(entries.first().endTime)
+        assertEquals("11:00", day.activities[1].endTime)
+    }
+
+    @Test
+    fun transferOverlapsOnlyWhenTimeRangesShareTime() {
+        val edit = ActivityEdit("Trajet", "", "11:00", "12:00", "")
+        val transfer = ActivityProgress("transfer", 2, edit = edit, addedTransfer = true)
+        val touching = day.program(listOf(transfer))
+        assertFalse(touching.overlaps(touching.first { it.progress.addedTransfer }))
+        val overlapping = day.program(listOf(transfer.copy(edit = edit.copy(startTime = "10:50"))))
+        assertTrue(overlapping.overlaps(overlapping.first { it.progress.addedTransfer }))
+        assertFalse(edit.copy(startTime = "12:01").isValid())
+    }
+
+    @Test
+    fun routeIncludesTimeBoundActivityAndExplicitUntimedWaypoint() {
+        val route = TripActivity("route", "Trajet", emptyList(), startTime = "09:00", endTime = "12:00",
+            type = EntryType.ROUTE)
+        val point = TripActivity("point", "Repère", emptyList(), type = EntryType.WAYPOINT, routeId = "route")
+        val entries = day.copy(activities = day.activities + route + point).program(emptyList())
+        assertEquals(mapOf("second" to "route", "point" to "route"), entries.routeParents())
+    }
+
+    @Test
+    fun skippingRouteSkipsItsUnfinishedChildrenOnly() {
+        val route = TripActivity("route", "Trajet", emptyList(), startTime = "09:00", endTime = "12:00",
+            type = EntryType.ROUTE)
+        val point = TripActivity("point", "Repère", emptyList(), type = EntryType.WAYPOINT, routeId = "route")
+        val completed = TripActivity("done", "Visite terminée", emptyList(), routeId = "route")
+        val withRoute = day.copy(activities = day.activities + route + point + completed)
+        val entries = withRoute.program(listOf(ActivityProgress("done", 5, ActivityStatus.COMPLETED)))
+        val result = entries.applyAction("route", ProgramAction.SKIP)!!.associate { it.activityId to it.status }
+        assertEquals(ActivityStatus.SKIPPED, result["route"])
+        assertEquals(ActivityStatus.SKIPPED, result["point"])
+        assertEquals(ActivityStatus.SKIPPED, result["second"])
+        assertEquals(ActivityStatus.COMPLETED, result["done"])
+        assertEquals(ActivityStatus.UPCOMING, result["fixed"])
     }
 
     @Test

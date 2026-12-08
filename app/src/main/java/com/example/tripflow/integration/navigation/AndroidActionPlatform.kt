@@ -15,6 +15,16 @@ internal class TripFileProvider : FileProvider()
 internal class AndroidActionPlatform(private val context: Context) : ActionPlatform {
     override fun open(uri: String): Boolean = start(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
 
+    override fun chooseNavigation(destination: String, directions: String): Boolean {
+        val map = Intent(Intent.ACTION_VIEW, Uri.parse(destination))
+        val web = Intent(Intent.ACTION_VIEW, Uri.parse(directions))
+        val targets = listOf(map, web).filter { it.resolveActivity(context.packageManager) != null }
+        val primary = targets.firstOrNull() ?: return false
+        val chooser = Intent.createChooser(primary, context.getString(R.string.choose_navigation_app))
+        if (targets.size > 1) chooser.putExtra(Intent.EXTRA_ALTERNATE_INTENTS, arrayOf(web))
+        return start(chooser)
+    }
+
     override fun dial(number: String): Boolean =
         start(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)))
 

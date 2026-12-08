@@ -1,6 +1,9 @@
 package com.example.tripflow.data.importer
 
 import com.example.tripflow.domain.model.ActionType
+import com.example.tripflow.domain.model.EntryType
+import com.example.tripflow.domain.model.RoadMode
+import com.example.tripflow.domain.model.Trip
 import java.io.File
 import javax.imageio.ImageIO
 import javax.xml.XMLConstants
@@ -17,8 +20,19 @@ class TravelSampleImportTest {
     @get:Rule val temp = TemporaryFolder()
 
     @Test
-    fun importsNormandyWithThreeUsableGpxFiles() {
-        validatePack("normandie_velo", days = 4, photos = 6, routes = 3)
+    fun importsNormandyWithTwoRoutesPerDay() {
+        val trip = validatePack("normandie_velo", days = 4, photos = 7, routes = 5)
+        assertEquals(RoadMode.CYCLING, trip.roadMode)
+        assertTrue(trip.days.flatMap { it.activities }.any { it.type == EntryType.PAUSE })
+        assertTrue(trip.days.flatMap { it.activities }.any { it.type == EntryType.LODGING })
+        trip.days.forEach { day ->
+            val routes = day.activities.filter { it.type == EntryType.ROUTE }
+            assertEquals(2, routes.size)
+            assertTrue(day.activities.any { it.type == EntryType.ACTIVITY && it.routeId != null })
+            assertTrue(routes.all { route ->
+                day.activities.any { it.type == EntryType.WAYPOINT && it.routeId == route.id }
+            })
+        }
     }
 
     @Test
@@ -26,7 +40,7 @@ class TravelSampleImportTest {
         validatePack("thailande_famille", days = 15, photos = 8, routes = 0)
     }
 
-    private fun validatePack(name: String, days: Int, photos: Int, routes: Int) {
+    private fun validatePack(name: String, days: Int, photos: Int, routes: Int): Trip {
         val samples = File("../samples")
         val source = samples.resolve("sources/$name")
         val extracted = temp.newFolder()
@@ -69,5 +83,6 @@ class TravelSampleImportTest {
             val path = file.relativeTo(extracted).path
             assertArrayEquals(path, source.resolve(path).readBytes(), file.readBytes())
         }
+        return trip
     }
 }
