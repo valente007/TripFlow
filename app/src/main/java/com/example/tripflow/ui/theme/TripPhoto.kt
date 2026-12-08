@@ -30,6 +30,16 @@ internal fun TripPhoto(
     modifier: Modifier = Modifier,
     maxSide: Int = 1400,
 ) {
+    TripPhoto(rememberTripPhoto(tripId, path, findFile, maxSide), modifier)
+}
+
+@Composable
+internal fun rememberTripPhoto(
+    tripId: String,
+    path: String?,
+    findFile: suspend (String, String) -> File?,
+    maxSide: Int = 1400,
+): ImageBitmap? {
     val bitmap by key(tripId, path, maxSide) {
         produceState<ImageBitmap?>(null) {
             if (path != null) {
@@ -45,7 +55,11 @@ internal fun TripPhoto(
             }
         }
     }
+    return bitmap
+}
 
+@Composable
+internal fun TripPhoto(bitmap: ImageBitmap?, modifier: Modifier = Modifier) {
     Box(modifier) {
         val image = bitmap
         if (image != null) {

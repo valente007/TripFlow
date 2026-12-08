@@ -2,6 +2,7 @@ package com.example.tripflow.domain.model
 
 import com.example.tripflow.data.local.DemoTripRepository
 import java.util.Date
+import kotlinx.serialization.json.Json
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -17,6 +18,18 @@ class ProgramTest {
         val continued = day.program(started).applyAction("second", ProgramAction.START)!!
         assertEquals(ActivityStatus.PAUSED, continued.first().status)
         assertEquals(ActivityStatus.IN_PROGRESS, continued[1].status)
+    }
+
+    @Test
+    fun startingAnotherRouteFinishesOnlyTheRunningRoute() {
+        val routes = listOf(first, second, fixed).map { it.copy(type = EntryType.ROUTE) }
+        val itinerary = day.copy(activities = routes)
+        val started = itinerary.program(emptyList()).applyAction("first", ProgramAction.START)!!
+        val result = itinerary.program(started).applyAction("second", ProgramAction.START)!!
+        assertEquals(
+            listOf(ActivityStatus.COMPLETED, ActivityStatus.IN_PROGRESS, ActivityStatus.UPCOMING),
+            result.map { it.status },
+        )
     }
 
     @Test
@@ -65,6 +78,33 @@ class ProgramTest {
         assertEquals("10:30", entries.first().startTime)
         assertNull(entries.first().endTime)
         assertEquals("11:00", day.activities[1].endTime)
+    }
+
+    @Test
+    fun detailedEditsRoundTripAndLegacyEditsStillLoad() {
+        val legacy = Json.decodeFromString<ActivityEdit>(
+            """{"title":"Visite","comment":"","startTime":null,"endTime":null,"place":""}""",
+        )
+        assertNull(legacy.details)
+        val photo = "images/musee.jpg"
+        val edited = second.copy(
+            description = "Nouveau commentaire de visite",
+            location = TripLocation("Musée", address = "Rue du port", latitude = 49.0, longitude = 0.1),
+            practicalInfo = "Entrée côté cour",
+            image = photo,
+            actions = listOf(TripAction(ActionType.WEBSITE, "Réserver", url = "https://example.org/reserver")),
+            type = EntryType.PAUSE,
+        )
+        val edit = legacy.copy(details = edited)
+        assertTrue(edit.isValid())
+        val restored = Json.decodeFromString<ActivityEdit>(Json.encodeToString(edit))
+        val entry = day.program(listOf(ActivityProgress("second", 1, edit = restored)))[1]
+        assertEquals(EntryType.PAUSE, entry.type)
+        assertEquals(edited.location, entry.activity.location)
+        assertEquals(edited.actions, entry.activity.actions)
+        assertEquals(photo, entry.activity.image)
+        assertFalse(edit.copy(details = edited.copy(image = "images/../outside.jpg")).isValid())
+        assertFalse(edit.copy(details = edited.copy(location = TripLocation("Musée", latitude = 49.0))).isValid())
     }
 
     @Test

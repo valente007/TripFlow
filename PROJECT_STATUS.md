@@ -241,3 +241,29 @@ Le 6 décembre 2026, l’APK du socle graphique a été signé avec la clé de d
 - Le correctif a été installé en mise à jour sur le Vivo V2413 par ADB Wi-Fi. TripFlow a été vérifié au premier plan sur le téléphone déverrouillé.
 - À la suite du retour visuel, l’en-tête du trajet déplié perd son fond et son ombre propres. Une seule carte à contour entoure l’en-tête et les étapes en retrait, avec les repères sur le rail à gauche. `assembleDebug` et `testDebugUnitTest` réussis avec 40 tests. Le correctif a été installé après le choix « Lancer sur mon téléphone » dans le chat. TripFlow était au premier plan sur le Vivo. Le contrôle visuel dans le pack reste à faire.
 - Trois propositions de refonte et de transitions entre journées ont été présentées pour validation avant leur mise en œuvre.
+
+### Carnet côtier dans Programme
+
+- Le visuel A a été retenu. Programme affiche un bandeau photo plus haut pour les voyages illustrés, des titres de trajet à empattements et des cadres vert côtier. Les tuiles, commandes, données du voyage et états de progression existants sont conservés. Le chevron et le toucher de la carte utilisent la même commande de repli.
+- `assembleDebug` et `testDebugUnitTest` réussis. Vérifier le contraste et le rendu sur le Vivo, avec et sans photo. Les transitions entre journées restent au stade de proposition.
+- Le visuel A a été installé en mise à jour par ADB Wi-Fi. TripFlow a été vérifié au premier plan sur le Vivo V2413 déverrouillé. Le bouton proposé dans le chat n’était pas visible sur le mobile.
+- Après le retour sur la maquette, Programme affiche la photo pleine largeur derrière le titre, le sélecteur et la commande de démarrage. Le résumé est compact et les photos des étapes passent à gauche du titre si la largeur et la taille de texte le permettent. Un fondu avec léger déplacement de 300 ms se joue à l’entrée dans Programme et au changement de journée.
+- Lancer un trajet termine l’ancien trajet actif au lieu de le mettre en pause. Le changement est atomique entre journées ou voyages et préserve le statut des étapes enfants. Les anciennes activités lancées, quand elles existent, restent gérées séparément.
+- `assembleDebug`, `testDebugUnitTest` et `assembleDebugAndroidTest` réussis. 41 tests unitaires sont passés. Le test instrumenté d’enchaînement entre voyages a été compilé. Le visuel, le fondu et le scénario instrumenté restent à vérifier sur appareil.
+- La version avec le bandeau pleine largeur, le fondu et la fin automatique du trajet précédent a été installée par ADB Wi-Fi. TripFlow a été vérifié au premier plan sur le Vivo V2413 déverrouillé.
+
+### Édition détaillée, cascade et bilan séparé
+
+- « Modifier » présente les champs de la tuile selon son type. Le formulaire gère notamment les lieux et coordonnées, le départ et la destination, le rattachement au trajet, le seuil d’alerte, la photo du pack et les actions, liens et documents. « Annuler » abandonne le brouillon. Une entrée invalide bloque la validation et une erreur d’enregistrement laisse le formulaire ouvert. Les références aux fichiers sont vérifiées dans le pack.
+- Les données du formulaire restent locales. Les anciens enregistrements restent lisibles. Le plugin de sérialisation Kotlin a été activé à la version Kotlin déjà utilisée pour générer les sérialiseurs absents dans la version précédente.
+- Les tuiles apparaissent successivement à l’ouverture de Programme et en changeant de jour. Le fondu a été retiré. Le bilan distingue les activités et points de passage faits des trajets terminés.
+- `assembleDebug` et `testDebugUnitTest` réussis. 42 tests unitaires sont passés, dont la lecture des anciennes modifications, la persistance des nouveaux champs et la validation des chemins et des coordonnées. Le formulaire et l’animation restent à vérifier sur le Vivo.
+- La version a été installée en mise à jour par ADB Wi-Fi sur le Vivo V2413. TripFlow a été vérifié au premier plan sur le téléphone déverrouillé.
+
+### Photo de couverture et recherche depuis les pauses
+
+- Programme affiche les tuiles sans animation. La photo de couverture est décodée et conservée au niveau du voyage affiché, hors de la composition qui change avec la journée.
+- Les tuiles Pause proposent « À proximité », avec les recherches Restaurant, Boulangerie et Supermarché via le service cartographique existant. Le lieu de la pause est utilisé lorsqu’il est renseigné.
+- `assembleDebug` et `testDebugUnitTest` réussis. 42 tests unitaires sont passés.
+- Essai sur PC autorisé. Le profil Android existant échouait au démarrage sur le fournisseur de réglages Android. Un profil de test API 37 isolé dans le projet a démarré. L’APK y a été installé et le pack Normandie importé via le sélecteur. Le passage du jour 1 au jour 2 a été vérifié. La zone échantillonnée de la couverture est identique sur les deux captures. Le menu de la pause en pays de Caux affiche les trois choix. Le contenu des résultats cartographiques externes reste à vérifier.
+- Le même APK a ensuite été installé en mise à jour sur le Vivo V2413 après le choix dans le chat. TripFlow a été vérifié au premier plan sur le téléphone déverrouillé.

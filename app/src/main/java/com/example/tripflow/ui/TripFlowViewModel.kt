@@ -22,6 +22,7 @@ import com.example.tripflow.domain.model.applyAction
 import com.example.tripflow.domain.model.initialDay
 import com.example.tripflow.domain.model.localDate
 import com.example.tripflow.domain.model.EntryType
+import com.example.tripflow.domain.model.routeParents
 import com.example.tripflow.domain.model.program
 import java.io.InputStream
 import java.util.UUID
@@ -173,8 +174,9 @@ class TripFlowViewModel(
             }
             if (running.isNotEmpty()) {
                 val (dayId, routeId) = running.firstOrNull { it.first == program.value.day?.id } ?: running.first()
+                val otherRoutes = running.filter { it.first == dayId && it.second != routeId }.map { it.second }.toSet()
                 val rows = saved[dayId].orEmpty().map {
-                    if (it.status == ActivityStatus.IN_PROGRESS && it.activityId != routeId) it.copy(status = ActivityStatus.PAUSED)
+                    if (it.activityId in otherRoutes) it.copy(status = ActivityStatus.COMPLETED)
                     else it
                 }
                 saved = progressRepository.startRoute(trip.id, dayId, rows)
@@ -236,14 +238,28 @@ class TripFlowViewModel(
         save(day, updated.mapIndexed { index, progress -> progress.copy(position = index) })
     }
 
-    fun editActivity(id: String, edit: ActivityEdit) {
+    fun editActivity(id: String, edit: ActivityEdit, onSaved: () -> Unit) {
         if (!edit.isValid()) return
         val state = program.value
         val day = state.day ?: return
-        if (state.entries.none { it.activity.id == id }) return
-        save(day, state.entries.map {
+        val entries = state.entries
+        val target = entries.firstOrNull { it.activity.id == id } ?: return
+        val details = edit.details
+        if (details != null) {
+            if (details.routeId != null && details.routeId != target.activity.routeId && entries.none {
+                    it.type == EntryType.ROUTE && it.activity.id == details.routeId && it.activity.id != id
+                }
+            ) return
+            if (details.type == EntryType.WAYPOINT && !state.roadTrip) return
+            if (details.type != target.type && (
+                    target.progress.status == ActivityStatus.IN_PROGRESS || id in entries.routeParents().values
+                )
+            ) return
+        }
+        val assets = if (details == null) emptyList() else listOfNotNull(details.image) + details.actions.mapNotNull { it.file }
+        save(day, entries.map {
             if (it.activity.id == id) it.progress.copy(edit = edit, shiftMinutes = 0) else it.progress
-        })
+        }, assets = assets, onSaved = onSaved)
     }
 
     fun deleteActivity(id: String) {
@@ -255,10 +271,17 @@ class TripFlowViewModel(
         })
     }
 
-    private fun save(day: TripDay, updated: List<ActivityProgress>, startsRoute: Boolean = false) {
+    private fun save(
+        day: TripDay,
+        updated: List<ActivityProgress>,
+        startsRoute: Boolean = false,
+        assets: List<String> = emptyList(),
+        onSaved: () -> Unit = {},
+    ) {
         val state = program.value
         val saved = updated + state.progress[day.id].orEmpty().filter { it.deleted }
         persist {
+            check(assets.all { findTripFile(state.trip.id, it) != null })
             if (startsRoute) {
                 val progress = progressRepository.startRoute(state.trip.id, day.id, saved)
                 mutableProgram.update { it.copy(progress = progress) }
@@ -266,6 +289,7 @@ class TripFlowViewModel(
                 progressRepository.saveDay(state.trip.id, day.id, saved)
                 mutableProgram.update { it.copy(progress = it.progress + (day.id to saved)) }
             }
+            onSaved()
         }
     }
 

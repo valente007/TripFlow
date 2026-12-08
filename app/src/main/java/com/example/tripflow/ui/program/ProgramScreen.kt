@@ -48,10 +48,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.example.tripflow.R
 import com.example.tripflow.domain.model.ActionType
@@ -72,6 +75,7 @@ import com.example.tripflow.ui.ProgressError
 import com.example.tripflow.ui.TripActionButton
 import com.example.tripflow.ui.TripFlowViewModel
 import com.example.tripflow.ui.theme.TripPhoto
+import com.example.tripflow.ui.theme.rememberTripPhoto
 import com.example.tripflow.ui.theme.TripSpacing
 import com.example.tripflow.ui.theme.TripSurfaceCard
 import java.io.File
@@ -95,6 +99,7 @@ fun ProgramScreen(
     val parents = entries.routeParents()
     val roots = entries.filter { it.activity.id !in parents }
     val children = entries.filter { it.activity.id in parents }.groupBy { parents[it.activity.id] }
+    val routeTitles = roots.filter { it.type == EntryType.ROUTE }.associate { it.activity.id to it.activity.title }
     val firstRoute = roots.firstOrNull { it.type == EntryType.ROUTE }
     val dayStarted = roots.any { it.type == EntryType.ROUTE && it.progress.status != ActivityStatus.UPCOMING }
     val enabled = !library.busy && !state.saving && !state.loading && state.error != ProgressError.LOAD
@@ -118,6 +123,7 @@ fun ProgramScreen(
         recordVisits = { ids -> activeDay?.let { viewModel.recordVisits(state.trip.id, it.id, ids) } },
     ).takeIf { activeDay == null || activeDay.id == day?.id }
 
+    val cover = rememberTripPhoto(state.trip.id, state.trip.coverImage, viewModel::findTripFile)
     key(state.trip.id, day?.id) {
         val preferences = remember(context) { context.getSharedPreferences("cycling", Context.MODE_PRIVATE) }
         var speed by remember { mutableStateOf(preferences.getInt("average_kmh", 18)) }
@@ -133,35 +139,45 @@ fun ProgramScreen(
             if (promptPermission && !locationAllowed) requestLocation()
         }
         var newSlot by rememberSaveable { mutableStateOf<String?>(null) }
+        val launchDay: (() -> Unit)? = if (state.roadTrip && firstRoute != null && !dayStarted) {
+            {
+                viewModel.act(firstRoute.activity.id, ProgramAction.START)
+                startTracking(firstRoute.activity.id, true)
+            }
+        } else null
         LazyColumn(
-            contentPadding = PaddingValues(TripSpacing.screen),
+            contentPadding = PaddingValues(
+                start = TripSpacing.screen, end = TripSpacing.screen, bottom = TripSpacing.screen,
+            ),
             verticalArrangement = Arrangement.spacedBy(TripSpacing.medium),
         ) {
-            item { ProgramBanner(state.trip, days, viewModel::findTripFile) }
+            item {
+                ProgramBanner(
+                    state.trip, days, day, enabled, viewModel::selectDay, launchDay, cover,
+                )
+            }
             if (day != null) {
-                item { ProgramDaySelector(days, day, viewModel::selectDay) }
-                if (activeDay?.id == day.id) item {
-                    Text(stringResource(R.string.day_in_progress), style = MaterialTheme.typography.labelLarge)
-                }
-                if (state.roadTrip && firstRoute != null && !dayStarted) item {
-                    Button(
-                        onClick = {
-                            viewModel.act(firstRoute.activity.id, ProgramAction.START)
-                            startTracking(firstRoute.activity.id, true)
-                        },
-                        enabled = enabled,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(stringResource(R.string.launch_day)) }
-                }
-                if (state.roadTrip && firstRoute != null) item {
-                    Column {
-                        val done = tracking?.done
-                        val total = tracking?.total
-                        if (done != null && total != null) Text(stringResource(R.string.day_distance, km(done), km(total)))
-                        else Text(stringResource(R.string.distance_unavailable))
-                        if (cycle) {
-                            TextButton(onClick = { speedInput = speed.toString() }) {
-                                Text(stringResource(R.string.cycling_speed_value, speed))
+                val showDistance = state.roadTrip && firstRoute != null
+                val thisDayActive = activeDay?.id == day.id
+                if (thisDayActive || showDistance) item {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(TripSpacing.medium),
+                        itemVerticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (thisDayActive) {
+                            Text(stringResource(R.string.day_in_progress), style = MaterialTheme.typography.labelLarge)
+                        }
+                        if (showDistance) {
+                            val done = tracking?.done
+                            val total = tracking?.total
+                            val distanceLabel = if (done != null && total != null) {
+                                stringResource(R.string.day_distance, km(done), km(total))
+                            } else stringResource(R.string.distance_unavailable)
+                            Text(distanceLabel, style = MaterialTheme.typography.bodyMedium)
+                            if (cycle) {
+                                TextButton(onClick = { speedInput = speed.toString() }) {
+                                    Text(stringResource(R.string.cycling_speed_value, speed))
+                                }
                             }
                         }
                     }
@@ -188,9 +204,14 @@ fun ProgramScreen(
                         state.saving -> Text(stringResource(R.string.progress_saving))
                     }
                     if (showProgress) {
-                        val completed = entries.count { it.progress.status == ActivityStatus.COMPLETED }
+                        val routes = entries.filter { it.type == EntryType.ROUTE }
+                        val completedRoutes = routes.count { it.progress.status == ActivityStatus.COMPLETED }
+                        val completedSteps = entries.count {
+                            it.type != EntryType.ROUTE && it.progress.status == ActivityStatus.COMPLETED
+                        }
                         val skipped = entries.count { it.progress.status == ActivityStatus.SKIPPED }
-                        ProgramProgress(day?.title, completed, skipped, entries.size)
+                        ProgramProgress(day?.title, completedSteps, entries.size - routes.size,
+                            completedRoutes, routes.size, skipped)
                     }
                 }
             }
@@ -216,6 +237,14 @@ fun ProgramScreen(
                         groupExpanded = groupExpanded.takeIf { !nested && stops.isNotEmpty() },
                         onToggleGroup = { groupExpanded = !groupExpanded },
                         enabled = enabled,
+                        saving = state.saving,
+                        saveError = state.error == ProgressError.SAVE,
+                        editTypes = if (entry.progress.status == ActivityStatus.IN_PROGRESS || id in children) {
+                            listOf(entry.type)
+                        } else EntryType.entries.filter {
+                            it != EntryType.WAYPOINT || (state.roadTrip && routeTitles.keys.any { routeId -> routeId != id })
+                        },
+                        editRoutes = routeTitles - id,
                         overlaps = !state.roadTrip && !nested && roots.overlaps(entry),
                         mode = state.trip.roadMode?.navigation,
                         distance = distance,
@@ -232,7 +261,7 @@ fun ProgramScreen(
                                 startTracking(entry.activity.id, false)
                             }
                         },
-                        onEdit = { viewModel.editActivity(entry.activity.id, it) },
+                        onEdit = { edit, saved -> viewModel.editActivity(entry.activity.id, edit, saved) },
                         onDelete = { viewModel.deleteActivity(entry.activity.id) },
                         onTripAction = { onTripAction(state.trip.id, it, entry.activity.location) },
                         )
@@ -336,12 +365,16 @@ private fun TimelineActivity(
     groupExpanded: Boolean?,
     onToggleGroup: () -> Unit,
     enabled: Boolean,
+    saving: Boolean,
+    saveError: Boolean,
+    editTypes: List<EntryType>,
+    editRoutes: Map<String, String>,
     overlaps: Boolean,
     mode: NavigationMode?,
     distance: Double?,
     estimatedTime: String?,
     onAction: (ProgramAction) -> Unit,
-    onEdit: (ActivityEdit) -> Unit,
+    onEdit: (ActivityEdit, () -> Unit) -> Unit,
     onDelete: () -> Unit,
     onTripAction: (TripAction) -> Unit,
 ) {
@@ -381,6 +414,24 @@ private fun TimelineActivity(
             ActionType.RIDE_HAILING, ActionType.NEARBY_SEARCH) && it !in links
     }
     when (dialog) {
+        "pause_nearby" -> AlertDialog(
+            onDismissRequest = { dialog = null },
+            title = { Text(stringResource(R.string.pause_nearby)) },
+            text = {
+                Column {
+                    listOf(R.string.pause_restaurant, R.string.pause_bakery, R.string.pause_supermarket).forEach { label ->
+                        val category = stringResource(label)
+                        TextButton(onClick = {
+                            dialog = null
+                            onTripAction(TripAction(ActionType.NEARBY_SEARCH, category, category = category))
+                        }) { Text(category) }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { dialog = null }) { Text(stringResource(R.string.trip_action_close)) }
+            },
+        )
         "route_navigation" -> AlertDialog(
             onDismissRequest = { dialog = null },
             title = { Text(stringResource(R.string.entry_map)) },
@@ -440,14 +491,16 @@ private fun TimelineActivity(
             initial = ActivityEdit(
                 activityName, entry.progress.edit?.comment.orEmpty(), entry.startTime, entry.endTime,
                 activity.location?.mapLabel().orEmpty(),
+                activity.copy(type = entry.type),
             ),
             title = stringResource(R.string.entry_edit),
             fixed = activity.fixed,
+            types = editTypes,
+            routes = editRoutes,
+            saving = saving,
+            saveError = saveError,
             onDismiss = { dialog = null },
-            onSave = {
-                dialog = null
-                onEdit(it)
-            },
+            onSave = { edit -> onEdit(edit) { dialog = null } },
         )
         "delete" -> AlertDialog(
             onDismissRequest = { dialog = null },
@@ -481,6 +534,14 @@ private fun TimelineActivity(
     val lineColor = colors.outlineVariant
     val background = colors.background
     val tickColor = colors.onPrimary
+    val coastalHeader = route && !muted
+    val inlinePhoto = nested && activity.image != null &&
+        LocalConfiguration.current.screenWidthDp >= 360 && LocalDensity.current.fontScale <= 1.25f
+    val tileTextColor = when {
+        muted -> colors.onSurfaceVariant
+        coastalHeader -> Color(0xFFFFF4DC)
+        else -> colors.onSurface
+    }
     TripSurfaceCard(
         modifier = Modifier.fillMaxWidth().drawBehind {
             val marker = Offset(8.dp.toPx(), 26.dp.toPx())
@@ -519,153 +580,175 @@ private fun TimelineActivity(
         containerColor = when {
             groupExpanded == true -> Color.Transparent
             muted -> colors.surfaceContainerHighest
+            route -> routeContainerColor(status)
             status == ActivityStatus.IN_PROGRESS -> colors.primaryContainer
-            entry.type == EntryType.ROUTE -> colors.secondaryContainer
             else -> colors.surface
         },
-        contentColor = if (muted) colors.onSurfaceVariant else colors.onSurface,
+        contentColor = tileTextColor,
         elevation = if (groupExpanded == true) 0.dp else 2.dp,
     ) {
-        Column(
-            Modifier.fillMaxWidth().combinedClickable(
-                onClick = toggleDetails,
-                onLongClick = if (enabled) ({ dialog = "options" }) else null,
-                onLongClickLabel = optionsLabel,
-            ).padding(if (nested) TripSpacing.small else TripSpacing.card),
-            verticalArrangement = Arrangement.spacedBy(TripSpacing.small),
-        ) {
-            val start = entry.startTime
-            val end = entry.endTime
-            val time = when {
-                start != null && end != null -> stringResource(R.string.time_range, start, end)
-                start != null -> start
-                end != null -> stringResource(R.string.end_time, end)
-                else -> stringResource(R.string.no_time)
-            }
-            val detailsLabel = stringResource(
-                when {
-                    groupExpanded != null && showDetails -> R.string.hide_route_stops
-                    groupExpanded != null -> R.string.show_route_stops
-                    showDetails -> R.string.hide_activity_details
-                    else -> R.string.show_activity_details
-                },
-                activityName,
-            )
-            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
-                Column(
-                    Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
-                        Box(
-                            Modifier.size(32.dp).background(
-                                if (muted) colors.surfaceVariant else colors.secondaryContainer,
-                                CircleShape,
-                            ),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                painterResource(entry.activityIcon(mode)),
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp),
-                                tint = if (muted) colors.onSurfaceVariant else colors.onSecondaryContainer,
-                            )
-                        }
-                        Text(time, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-                    }
-                    Text(
-                        activityName,
-                        Modifier.semantics { heading() },
-                        color = if (muted) colors.onSurfaceVariant else colors.onSurface,
-                        textDecoration = if (muted) TextDecoration.LineThrough else null,
-                        style = if (route) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
-                    )
-                    Text(
-                        when {
-                            distance != null && status == ActivityStatus.UPCOMING ->
-                                stringResource(R.string.waypoint_distance, km(distance))
-                            else -> stringResource(badge.first)
-                        },
-                        modifier = Modifier.background(badge.second, CircleShape)
-                            .padding(horizontal = TripSpacing.small, vertical = 4.dp),
-                        color = badge.third,
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                    if (estimatedTime != null && status == ActivityStatus.UPCOMING) {
-                        Text(stringResource(R.string.waypoint_estimate, estimatedTime))
-                    }
+        val tileContent: @Composable () -> Unit = {
+            Column(
+                Modifier.fillMaxWidth().combinedClickable(
+                    onClick = toggleDetails,
+                    onLongClick = if (enabled) ({ dialog = "options" }) else null,
+                    onLongClickLabel = optionsLabel,
+                ).padding(if (nested) TripSpacing.small else TripSpacing.card),
+                verticalArrangement = Arrangement.spacedBy(TripSpacing.small),
+            ) {
+                val start = entry.startTime
+                val end = entry.endTime
+                val time = when {
+                    start != null && end != null -> stringResource(R.string.time_range, start, end)
+                    start != null -> start
+                    end != null -> stringResource(R.string.end_time, end)
+                    else -> stringResource(R.string.no_time)
                 }
-                IconButton(onClick = { expanded = !showDetails }, modifier = Modifier.size(TripSpacing.touchTarget)) {
-                    Icon(
-                        painterResource(R.drawable.ic_day_next),
-                        contentDescription = detailsLabel,
-                        modifier = Modifier.rotate(if (showDetails) -90f else 90f),
-                    )
-                }
-            }
-            if (activity.fixed) Text(stringResource(R.string.fixed_activity), style = MaterialTheme.typography.bodyMedium)
-            if (overlaps) Text(stringResource(R.string.entry_overlap), color = colors.error)
-            if (activity.image != null) {
-                TripPhoto(
-                    tripId, activity.image, findFile,
-                    Modifier.size(width = 96.dp, height = 68.dp).clip(MaterialTheme.shapes.small),
-                    maxSide = 400,
+                val detailsLabel = stringResource(
+                    when {
+                        groupExpanded != null && showDetails -> R.string.hide_route_stops
+                        groupExpanded != null -> R.string.show_route_stops
+                        showDetails -> R.string.hide_activity_details
+                        else -> R.string.show_activity_details
+                    },
+                    activityName,
                 )
-            }
-            if (!route && activity.location != null) {
-                val map = TripAction(ActionType.MAP_POINT, stringResource(R.string.show_point_map))
-                TripActionButton(map, enabled) { onTripAction(map) }
-            }
-            if (canLaunch || routeActions.isNotEmpty()) {
-                Column {
-                    if (canLaunch) {
-                        Button(enabled = enabled, onClick = {
-                            onAction(ProgramAction.START)
-                            if (routeActions.isNotEmpty()) dialog = "route_navigation"
-                        }) {
-                            Text(stringResource(if (status == ActivityStatus.PAUSED) R.string.resume_activity else R.string.launch_route))
+                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
+                    if (inlinePhoto) {
+                        TripPhoto(
+                            tripId, activity.image, findFile,
+                            Modifier.size(width = 64.dp, height = 60.dp).clip(MaterialTheme.shapes.small),
+                            maxSide = 400,
+                        )
+                    }
+                    Column(
+                        Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
+                            Box(
+                                Modifier.size(32.dp).background(
+                                    if (muted) colors.surfaceVariant else colors.secondaryContainer,
+                                    CircleShape,
+                                ),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    painterResource(entry.activityIcon(mode)),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                    tint = if (muted) colors.onSurfaceVariant else colors.onSecondaryContainer,
+                                )
+                            }
+                            Text(time, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                        }
+                        Text(
+                            activityName,
+                            Modifier.semantics { heading() },
+                            color = tileTextColor,
+                            textDecoration = if (muted) TextDecoration.LineThrough else null,
+                            style = if (route) MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif)
+                            else MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            when {
+                                distance != null && status == ActivityStatus.UPCOMING ->
+                                    stringResource(R.string.waypoint_distance, km(distance))
+                                else -> stringResource(badge.first)
+                            },
+                            modifier = Modifier.background(badge.second, CircleShape)
+                                .padding(horizontal = TripSpacing.small, vertical = 4.dp),
+                            color = badge.third,
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                        if (estimatedTime != null && status == ActivityStatus.UPCOMING) {
+                            Text(stringResource(R.string.waypoint_estimate, estimatedTime))
                         }
                     }
-                    if (routeActions.isNotEmpty()) {
-                        TextButton(enabled = enabled, onClick = { dialog = "route_navigation" }) {
-                            Text(stringResource(R.string.entry_map))
-                        }
+                    IconButton(onClick = toggleDetails, modifier = Modifier.size(TripSpacing.touchTarget)) {
+                        Icon(
+                            painterResource(R.drawable.ic_day_next),
+                            contentDescription = detailsLabel,
+                            modifier = Modifier.rotate(if (showDetails) -90f else 90f),
+                        )
                     }
                 }
-            }
-            if (showDetails) {
-                activity.description?.let { Text(it) }
-                entry.progress.edit?.comment?.takeIf(String::isNotBlank)?.let { Text(it) }
-                activity.location?.let { Text(it.name) }
-                activity.practicalInfo?.let { Text(it) }
-                activity.alertMeters?.let { Text(stringResource(R.string.waypoint_alert_distance, it)) }
-                if (links.isNotEmpty() || shortcuts.isNotEmpty()) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
-                        if (links.isNotEmpty()) {
-                            TextButton(enabled = enabled, onClick = { dialog = "links" }) {
-                                Text(stringResource(R.string.useful_links))
+                if (activity.fixed) Text(stringResource(R.string.fixed_activity), style = MaterialTheme.typography.bodyMedium)
+                if (overlaps) {
+                    Text(stringResource(R.string.entry_overlap), color = if (coastalHeader) Color(0xFFFFD8C9) else colors.error)
+                }
+                if (activity.image != null && !inlinePhoto) {
+                    TripPhoto(
+                        tripId, activity.image, findFile,
+                        Modifier.size(width = 96.dp, height = 68.dp).clip(MaterialTheme.shapes.small),
+                        maxSide = 400,
+                    )
+                }
+                if (!route && activity.location != null) {
+                    val map = TripAction(ActionType.MAP_POINT, stringResource(R.string.show_point_map))
+                    TripActionButton(map, enabled) { onTripAction(map) }
+                }
+                if (entry.type == EntryType.PAUSE) {
+                    TextButton(enabled = enabled, onClick = { dialog = "pause_nearby" }) {
+                        Text(stringResource(R.string.pause_nearby))
+                    }
+                }
+                if (canLaunch || routeActions.isNotEmpty()) {
+                    Column {
+                        if (canLaunch) {
+                            Button(enabled = enabled, onClick = {
+                                onAction(ProgramAction.START)
+                                if (routeActions.isNotEmpty()) dialog = "route_navigation"
+                            }) {
+                                Text(stringResource(if (status == ActivityStatus.PAUSED) R.string.resume_activity else R.string.launch_route))
                             }
                         }
-                        shortcuts.forEach { action -> TripActionButton(action, enabled) { onTripAction(action) } }
-                    }
-                }
-                if (route && status == ActivityStatus.IN_PROGRESS) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(enabled = enabled, onClick = { onAction(ProgramAction.PAUSE) }) {
-                            Text(stringResource(R.string.pause_activity))
-                        }
-                        TextButton(enabled = enabled, onClick = { onAction(ProgramAction.FINISH) }) {
-                            Text(stringResource(R.string.finish_activity))
+                        if (routeActions.isNotEmpty()) {
+                            TextButton(enabled = enabled, onClick = { dialog = "route_navigation" }) {
+                                Text(stringResource(R.string.entry_map))
+                            }
                         }
                     }
                 }
-                if (status == ActivityStatus.COMPLETED || status == ActivityStatus.SKIPPED) {
-                    Button(enabled = enabled, onClick = { onAction(ProgramAction.RESET) }) {
-                        Text(stringResource(R.string.reset_activity))
+                if (showDetails) {
+                    activity.description?.let { Text(it) }
+                    entry.progress.edit?.comment?.takeIf(String::isNotBlank)?.let { Text(it) }
+                    activity.location?.let { Text(it.name) }
+                    activity.practicalInfo?.let { Text(it) }
+                    activity.alertMeters?.let { Text(stringResource(R.string.waypoint_alert_distance, it)) }
+                    if (links.isNotEmpty() || shortcuts.isNotEmpty()) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
+                            if (links.isNotEmpty()) {
+                                TextButton(enabled = enabled, onClick = { dialog = "links" }) {
+                                    Text(stringResource(R.string.useful_links))
+                                }
+                            }
+                            shortcuts.forEach { action -> TripActionButton(action, enabled) { onTripAction(action) } }
+                        }
+                    }
+                    if (route && status == ActivityStatus.IN_PROGRESS) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(enabled = enabled, onClick = { onAction(ProgramAction.PAUSE) }) {
+                                Text(stringResource(R.string.pause_activity))
+                            }
+                            TextButton(enabled = enabled, onClick = { onAction(ProgramAction.FINISH) }) {
+                                Text(stringResource(R.string.finish_activity))
+                            }
+                        }
+                    }
+                    if (status == ActivityStatus.COMPLETED || status == ActivityStatus.SKIPPED) {
+                        Button(enabled = enabled, onClick = { onAction(ProgramAction.RESET) }) {
+                            Text(stringResource(R.string.reset_activity))
+                        }
                     }
                 }
             }
         }
+        if (coastalHeader) {
+            MaterialTheme(colorScheme = colors.copy(primary = tileTextColor, onPrimary = Color(0xFF16362E))) {
+                tileContent()
+            }
+        } else tileContent()
     }
 }
 
@@ -673,9 +756,9 @@ private fun TimelineActivity(
 private fun routeContainerColor(status: ActivityStatus): Color {
     val colors = MaterialTheme.colorScheme
     return when (status) {
-        ActivityStatus.IN_PROGRESS -> colors.primaryContainer
+        ActivityStatus.IN_PROGRESS -> Color(0xFF2C624D)
         ActivityStatus.SKIPPED -> colors.surfaceContainerHighest
-        else -> colors.secondaryContainer
+        else -> Color(0xFF214D43)
     }
 }
 

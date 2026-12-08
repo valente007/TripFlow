@@ -4,6 +4,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import java.net.URI
 import kotlinx.serialization.Serializable
 
 enum class ActivityStatus { UPCOMING, IN_PROGRESS, PAUSED, COMPLETED, SKIPPED }
@@ -17,13 +18,44 @@ data class ActivityEdit(
     val startTime: String?,
     val endTime: String?,
     val place: String,
+    val details: TripActivity? = null,
 ) {
     fun isValid(): Boolean {
         val time = Regex("(?:[01][0-9]|2[0-3]):[0-5][0-9]")
         return title.isNotBlank() && listOfNotNull(startTime, endTime).all(time::matches) &&
-            (startTime == null || endTime == null || startTime <= endTime)
+            (startTime == null || endTime == null || startTime <= endTime) &&
+            (details == null || details.validEditDetails())
     }
 }
+
+private fun TripActivity.validEditDetails(): Boolean =
+    listOfNotNull(location, departure).all {
+        it.name.isNotBlank() && ((it.latitude == null && it.longitude == null) ||
+            (it.latitude != null && it.longitude != null && it.latitude in -90.0..90.0 && it.longitude in -180.0..180.0))
+    } && (type != EntryType.WAYPOINT || (routeId != null && location?.latitude != null)) &&
+        (type != EntryType.ROUTE || routeId == null) &&
+        (alertMeters == null || (type == EntryType.WAYPOINT && alertMeters in 1..5000)) &&
+        (image == null || image.isAssetPath("images", setOf("jpg", "jpeg", "png", "webp"))) &&
+        actions.count { it.primary } <= 1 && actions.all { it.validEditAction() }
+
+private fun TripAction.validEditAction(): Boolean {
+    if (label.isBlank() || (url != null && !runCatching {
+            val parsed = URI(url)
+            parsed.scheme == "https" && parsed.host != null && parsed.userInfo == null
+        }.getOrDefault(false))
+    ) return false
+    return when (type) {
+        ActionType.GPX_NAVIGATION -> file?.isAssetPath("routes", setOf("gpx")) == true
+        ActionType.DOCUMENT -> file?.isAssetPath("documents", setOf("pdf", "txt")) ?: (url != null)
+        ActionType.WEBSITE -> url != null && file == null
+        else -> file == null
+    }
+}
+
+private fun String.isAssetPath(folder: String, extensions: Set<String>): Boolean =
+    startsWith("$folder/") && split('/').none { it.isBlank() || it == "." || it == ".." } &&
+        none { it == '\\' || it == ':' || it.isISOControl() } &&
+        substringAfterLast('.', "").lowercase(Locale.ROOT) in extensions
 
 data class ActivityProgress(
     val activityId: String,
@@ -38,6 +70,7 @@ data class ActivityProgress(
 
 data class ProgramEntry(val activity: TripActivity, val progress: ActivityProgress) {
     val type get() = when {
+        progress.edit?.details != null -> activity.type
         progress.addedTransfer -> EntryType.ROUTE
         progress.addedPause -> EntryType.PAUSE
         else -> activity.type
@@ -88,7 +121,8 @@ fun TripDay.program(saved: List<ActivityProgress>): List<ProgramEntry> {
         val edit = progress.edit
         val location = activity.location
         ProgramEntry(
-            if (edit == null) activity else activity.copy(
+            if (edit?.details != null) edit.details.copy(id = activity.id, title = edit.title)
+            else if (edit == null) activity else activity.copy(
                 title = edit.title,
                 location = when {
                     edit.place == location?.mapLabel().orEmpty() -> location
@@ -104,7 +138,8 @@ fun TripDay.program(saved: List<ActivityProgress>): List<ProgramEntry> {
         .map {
             val place = it.edit?.place.orEmpty()
             ProgramEntry(
-                TripActivity(it.activityId, it.edit?.title.orEmpty(), emptyList(),
+                it.edit?.details?.copy(id = it.activityId, title = it.edit.title)
+                    ?: TripActivity(it.activityId, it.edit?.title.orEmpty(), emptyList(),
                     location = place.takeIf(String::isNotBlank)?.let { TripLocation(it, address = it) }),
                 it,
             )
@@ -172,6 +207,8 @@ fun List<ProgramEntry>.applyAction(activityId: String, action: ProgramAction): L
         val progress = if (position == index) updated else item.progress
         val status = when {
             progress.activityId in skippedStops && progress.status != ActivityStatus.COMPLETED -> ActivityStatus.SKIPPED
+            action == ProgramAction.START && position != index && progress.status == ActivityStatus.IN_PROGRESS &&
+                entry.type == EntryType.ROUTE && item.type == EntryType.ROUTE -> ActivityStatus.COMPLETED
             action == ProgramAction.START && position != index &&
                 progress.status == ActivityStatus.IN_PROGRESS -> ActivityStatus.PAUSED
             else -> progress.status

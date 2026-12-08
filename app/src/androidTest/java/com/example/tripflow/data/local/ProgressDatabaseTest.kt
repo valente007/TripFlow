@@ -15,18 +15,18 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ProgressDatabaseTest {
     @Test
-    fun startingARoutePausesActiveRoutesInOtherDaysAndTrips() = runBlocking {
+    fun startingARouteFinishesActiveRoutesInOtherDaysAndTrips() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val name = "progress-test-${UUID.randomUUID()}.db"
-        val running = ActivityProgress("route", 0, ActivityStatus.IN_PROGRESS)
+        val running = ActivityProgress("route", 0, ActivityStatus.IN_PROGRESS, addedTransfer = true)
         try {
             withDatabase(context, name) { repository ->
                 repository.startRoute("other", "day", listOf(running))
                 repository.startRoute("trip", "first", listOf(running))
                 val saved = repository.startRoute("trip", "second", listOf(running))
-                assertEquals(ActivityStatus.PAUSED, saved["first"]?.single()?.status)
+                assertEquals(ActivityStatus.COMPLETED, saved["first"]?.single()?.status)
                 assertEquals(ActivityStatus.IN_PROGRESS, saved["second"]?.single()?.status)
-                assertEquals(ActivityStatus.PAUSED, repository.load("other")["day"]?.single()?.status)
+                assertEquals(ActivityStatus.COMPLETED, repository.load("other")["day"]?.single()?.status)
             }
         } finally {
             context.deleteDatabase(name)

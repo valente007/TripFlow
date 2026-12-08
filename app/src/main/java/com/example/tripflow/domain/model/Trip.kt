@@ -1,5 +1,7 @@
 package com.example.tripflow.domain.model
 
+import kotlinx.serialization.Serializable
+
 data class Trip(
     val id: String,
     val name: String,
@@ -38,6 +40,7 @@ data class TripDay(
     val activities: List<TripActivity>,
 )
 
+@Serializable
 data class TripActivity(
     val id: String,
     val title: String,
@@ -56,6 +59,7 @@ data class TripActivity(
     val alertMeters: Int? = null,
 )
 
+@Serializable
 data class TripLocation(
     val name: String,
     val localName: String? = null,
@@ -70,6 +74,7 @@ data class TripInformation(
     val actions: List<TripAction>,
 )
 
+@Serializable
 data class TripAction(
     val type: ActionType,
     val label: String,

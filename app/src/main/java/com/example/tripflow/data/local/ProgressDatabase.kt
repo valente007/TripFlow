@@ -13,9 +13,11 @@ import androidx.room.Transaction
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.tripflow.data.repository.ProgressRepository
+import com.example.tripflow.data.importer.TripJson
 import com.example.tripflow.domain.model.ActivityProgress
 import com.example.tripflow.domain.model.ActivityStatus
 import com.example.tripflow.domain.model.ActivityEdit
+import com.example.tripflow.domain.model.EntryType
 import kotlinx.serialization.json.Json
 
 @Entity(tableName = "activity_progress", primaryKeys = ["tripId", "dayId", "activityId"])
@@ -64,12 +66,31 @@ interface ProgressDao {
         insert(rows)
     }
 
-    @Query("UPDATE activity_progress SET status = 'PAUSED' WHERE status = 'IN_PROGRESS' AND (tripId != :tripId OR dayId != :dayId)")
-    suspend fun pauseOtherDays(tripId: String, dayId: String)
+    @Query("SELECT * FROM activity_progress WHERE status = 'IN_PROGRESS' AND (tripId != :tripId OR dayId != :dayId)")
+    suspend fun runningOnOtherDays(tripId: String, dayId: String): List<ProgressRow>
+
+    @Query("SELECT tripJson FROM imported_trips WHERE tripId = :tripId")
+    suspend fun tripJson(tripId: String): String?
+
+    @Query("UPDATE activity_progress SET status = :status WHERE tripId = :tripId AND dayId = :dayId AND activityId = :activityId")
+    suspend fun updateStatus(tripId: String, dayId: String, activityId: String, status: String)
 
     @Transaction
     suspend fun startRoute(tripId: String, dayId: String, rows: List<ProgressRow>): List<ProgressRow> {
-        pauseOtherDays(tripId, dayId)
+        runningOnOtherDays(tripId, dayId).groupBy { it.tripId }.forEach { (previousTripId, running) ->
+            val routeIds = tripJson(previousTripId)?.let { TripJson.trip(it) }?.days.orEmpty()
+                .flatMap { day -> day.activities.filter { it.type == EntryType.ROUTE }.map { it.id } }
+                .toSet()
+            running.forEach { previous ->
+                val editedType = previous.editJson?.let { Json.decodeFromString<ActivityEdit>(it) }?.details?.type
+                val isRoute = editedType?.let { it == EntryType.ROUTE }
+                    ?: (previous.addedTransfer || previous.activityId in routeIds)
+                val status = if (isRoute) {
+                    ActivityStatus.COMPLETED
+                } else ActivityStatus.PAUSED
+                updateStatus(previousTripId, previous.dayId, previous.activityId, status.name)
+            }
+        }
         replaceDay(tripId, dayId, rows)
         return load(tripId)
     }
