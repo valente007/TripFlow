@@ -19,6 +19,8 @@ data class ActivityEdit(
     val endTime: String?,
     val place: String,
     val details: TripActivity? = null,
+    val addedTile: Boolean = false,
+    val standalone: Boolean = false,
 ) {
     fun isValid(): Boolean {
         val time = Regex("(?:[01][0-9]|2[0-3]):[0-5][0-9]")
@@ -90,7 +92,9 @@ fun List<ProgramEntry>.routeParents(): Map<String, String> {
     val routeIds = routes.mapTo(hashSetOf()) { it.activity.id }
     return filter { it.type != EntryType.ROUTE }.mapNotNull { entry ->
         val explicit = entry.activity.routeId
-        val parent = if (explicit != null) explicit.takeIf { it in routeIds } else {
+        val parent = if (explicit != null || entry.progress.edit?.standalone == true) {
+            explicit?.takeIf { it in routeIds }
+        } else {
             val start = entry.startTime
             val end = entry.endTime ?: start
             routes.singleOrNull { route ->
@@ -134,7 +138,7 @@ fun TripDay.program(saved: List<ActivityProgress>): List<ProgramEntry> {
         )
     }
     val originalIds = activities.mapTo(hashSetOf()) { it.id }
-    val added = saved.filter { (it.addedPause || it.addedTransfer) && it.activityId !in originalIds }
+    val added = saved.filter { (it.addedPause || it.addedTransfer || it.edit?.addedTile == true) && it.activityId !in originalIds }
         .map {
             val place = it.edit?.place.orEmpty()
             ProgramEntry(

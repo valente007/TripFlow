@@ -14,6 +14,9 @@ import com.example.tripflow.domain.model.ActivityProgress
 import com.example.tripflow.domain.model.ActivityStatus
 import com.example.tripflow.domain.model.canRecordVisit
 import com.example.tripflow.domain.model.ActivityEdit
+import com.example.tripflow.domain.model.TripActivity
+import com.example.tripflow.domain.model.TileDirection
+import com.example.tripflow.domain.model.moveTile
 import com.example.tripflow.domain.model.TripType
 import com.example.tripflow.domain.model.ProgramAction
 import com.example.tripflow.domain.model.Trip
@@ -218,25 +221,25 @@ class TripFlowViewModel(
         })
     }
 
-    fun addPause(edit: ActivityEdit) = addSlot(edit, transfer = false)
-
-    fun addTransfer(edit: ActivityEdit) = addSlot(edit, transfer = true)
-
-    private fun addSlot(edit: ActivityEdit, transfer: Boolean) {
-        if (!edit.isValid()) return
+    internal fun moveTile(id: String, direction: TileDirection) {
         val state = program.value
         val day = state.day ?: return
-        val entries = state.entries
-        val firstLater = entries.indexOfFirst {
-            edit.startTime != null && it.startTime != null && it.startTime > edit.startTime
-        }
-        val position = if (!state.roadTrip && firstLater >= 0) firstLater else entries.size
-        val updated = entries.map { it.progress }.toMutableList()
-        updated.add(position, ActivityProgress(
-            "slot-${UUID.randomUUID()}", position, addedPause = !transfer, edit = edit, addedTransfer = transfer,
-        ))
-        save(day, updated.mapIndexed { index, progress -> progress.copy(position = index) })
+        val reordered = state.entries.moveTile(id, direction) ?: return
+        save(day, reordered)
     }
+
+    internal fun addTile(type: EntryType, title: String, onSaved: (String) -> Unit) {
+        val name = title.trim().takeIf(String::isNotEmpty) ?: return
+        val state = program.value
+        val day = state.day ?: return
+        if (type == EntryType.WAYPOINT && !state.roadTrip) return
+        val id = "tile-${UUID.randomUUID()}"
+        val details = TripActivity(id, name, emptyList(), type = type)
+        val edit = ActivityEdit(name, "", null, null, "", details, addedTile = true)
+        val entries = state.entries.map { it.progress }.mapIndexed { index, progress -> progress.copy(position = index) }
+        save(day, entries + ActivityProgress(id, entries.size, edit = edit), onSaved = { onSaved(id) })
+    }
+
 
     fun editActivity(id: String, edit: ActivityEdit, onSaved: () -> Unit) {
         if (!edit.isValid()) return
@@ -256,9 +259,13 @@ class TripFlowViewModel(
                 )
             ) return
         }
+        val persistedEdit = edit.copy(
+            addedTile = target.progress.edit?.addedTile == true,
+            standalone = target.progress.edit?.standalone == true && details?.routeId == null,
+        )
         val assets = if (details == null) emptyList() else listOfNotNull(details.image) + details.actions.mapNotNull { it.file }
         save(day, entries.map {
-            if (it.activity.id == id) it.progress.copy(edit = edit, shiftMinutes = 0) else it.progress
+            if (it.activity.id == id) it.progress.copy(edit = persistedEdit, shiftMinutes = 0) else it.progress
         }, assets = assets, onSaved = onSaved)
     }
 

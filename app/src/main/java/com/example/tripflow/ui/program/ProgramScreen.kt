@@ -79,6 +79,8 @@ import com.example.tripflow.domain.model.ProgramAction
 import com.example.tripflow.domain.model.ProgramEntry
 import com.example.tripflow.domain.model.TripAction
 import com.example.tripflow.domain.model.TripActivity
+import com.example.tripflow.domain.model.TileDirection
+import com.example.tripflow.domain.model.moveTile
 import com.example.tripflow.domain.model.waypointAlertMeters
 import com.example.tripflow.domain.model.TripLocation
 import com.example.tripflow.domain.model.mapLabel
@@ -164,7 +166,15 @@ fun ProgramScreen(
             locationAllowed = context.hasPreciseLocation()
             if (promptPermission && !locationAllowed) requestLocation()
         }
-        var newSlot by rememberSaveable { mutableStateOf<String?>(null) }
+        var editingDay by rememberSaveable { mutableStateOf(false) }
+        var selectedTile by rememberSaveable { mutableStateOf<String?>(null) }
+        var addingTile by rememberSaveable { mutableStateOf(false) }
+        val selectTile: (String) -> Unit = { id -> selectedTile = id.takeUnless { it == selectedTile } }
+        val moveTile: (TileDirection) -> Unit = { direction ->
+            selectedTile?.let { viewModel.moveTile(it, direction) }
+        }
+        val canMoveUp = editingDay && selectedTile?.let { entries.moveTile(it, TileDirection.UP) != null } == true
+        val canMoveDown = editingDay && selectedTile?.let { entries.moveTile(it, TileDirection.DOWN) != null } == true
         var showDayNavigation by rememberSaveable { mutableStateOf(false) }
         val firstTileRoute = firstRoute?.takeIf { it == roots.firstOrNull() }
         val dayRouteActions = firstTileRoute?.let { routeNavigationActions(it.activity, state.trip.roadMode?.navigation) }.orEmpty()
@@ -247,11 +257,17 @@ fun ProgramScreen(
                     }
                 }
             }
-            if (launchDay != null) item { ProgramLaunchDay(enabled, launchDay) }
+            if (launchDay != null && !editingDay) item { ProgramLaunchDay(enabled, launchDay) }
             if (!state.loading && state.error != ProgressError.LOAD) {
                 if (entries.isEmpty()) item { Text(stringResource(R.string.no_activities)) }
                 itemsIndexed(roots, key = { _, entry -> entry.activity.id }) { position, root ->
                     val stops = children[root.activity.id].orEmpty()
+                    if (editingDay) {
+                        EditableDayGroup(
+                            root, stops, selectedTile, enabled, canMoveUp, canMoveDown, selectTile, moveTile,
+                        )
+                        return@itemsIndexed
+                    }
                     var groupChoice by rememberSaveable(root.progress.status) { mutableStateOf<Boolean?>(null) }
                     val groupExpanded = groupChoice ?: (root.progress.status == ActivityStatus.IN_PROGRESS)
                     val showStops = stops.isNotEmpty() && groupExpanded
@@ -319,18 +335,32 @@ fun ProgramScreen(
                         }
                     }
                 }
-                if (day != null) item {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
-                        Button(onClick = { newSlot = "pause" }, enabled = enabled) { Text(stringResource(R.string.add_pause)) }
-                        Button(onClick = { newSlot = "transfer" }, enabled = enabled) { Text(stringResource(R.string.add_transfer)) }
+                if (day != null) {
+                    if (editingDay) item {
+                        Button(
+                            onClick = { addingTile = true }, enabled = enabled,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(stringResource(R.string.add_day_tile)) }
                     }
-                }
-                if (day != null) item {
-                    TextButton(
-                        enabled = enabled && entries.any { it.progress.status != ActivityStatus.UPCOMING },
-                        onClick = { confirmReset = true },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(stringResource(R.string.reset_day)) }
+                    item {
+                        Button(
+                            onClick = {
+                                editingDay = !editingDay
+                                selectedTile = null
+                            },
+                            enabled = enabled,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(stringResource(if (editingDay) R.string.finish_day_edit else R.string.edit_day))
+                        }
+                    }
+                    if (!editingDay) item {
+                        TextButton(
+                            enabled = enabled && entries.any { it.progress.status != ActivityStatus.UPCOMING },
+                            onClick = { confirmReset = true },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(stringResource(R.string.reset_day)) }
+                    }
                 }
             }
         }
@@ -373,19 +403,17 @@ fun ProgramScreen(
                 dismissButton = { TextButton(onClick = { speedInput = null }) { Text(stringResource(R.string.entry_cancel)) } },
             )
         }
-        newSlot?.let { slot ->
-            val transfer = slot == "transfer"
-            ProgramEditor(
-                initial = ActivityEdit(
-                    stringResource(if (transfer) R.string.added_transfer else R.string.added_pause),
-                    "", null, null, "",
-                ),
-                title = stringResource(if (transfer) R.string.add_transfer else R.string.add_pause),
-                fixed = false,
-                onDismiss = { newSlot = null },
-                onSave = {
-                    if (transfer) viewModel.addTransfer(it) else viewModel.addPause(it)
-                    newSlot = null
+        if (addingTile) {
+            AddDayTileDialog(
+                roadTrip = state.roadTrip,
+                saving = state.saving,
+                saveError = state.error == ProgressError.SAVE,
+                onDismiss = { addingTile = false },
+                onAdd = { type, title ->
+                    viewModel.addTile(type, title) { id ->
+                        selectedTile = id
+                        addingTile = false
+                    }
                 },
             )
         }

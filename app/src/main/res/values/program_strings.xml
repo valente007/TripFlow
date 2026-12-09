@@ -124,4 +124,9 @@
     <string name="reset_activity">Réactiver</string>
     <string name="finish_activity">Terminer</string>
     <string name="skip_activity">Ignorer</string>
+    <string name="edit_day">Modifier la journée</string>
+    <string name="finish_day_edit">Fin des modifications</string>
+    <string name="add_day_tile">Ajouter une tuile</string>
+    <string name="move_tile_up">Monter la tuile</string>
+    <string name="move_tile_down">Descendre la tuile</string>
 </resources>
