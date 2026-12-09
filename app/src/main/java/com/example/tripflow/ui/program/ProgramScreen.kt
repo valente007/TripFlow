@@ -863,7 +863,7 @@ private fun routeContainerColor(status: ActivityStatus): Color {
 
 private fun ProgramEntry.activityIcon(mode: NavigationMode?): Int = when (type) {
     EntryType.WAYPOINT -> R.drawable.ic_activity_binoculars
-    EntryType.ACTIVITY -> R.drawable.ic_activity_ferris_wheel
+    EntryType.ACTIVITY -> R.drawable.ic_activity_flag
     EntryType.PAUSE -> R.drawable.ic_activity_pause
     EntryType.LODGING -> R.drawable.ic_activity_lodging
     EntryType.ROUTE -> when (activity.actions.firstOrNull { it.type == ActionType.NAVIGATION }?.mode ?: mode) {

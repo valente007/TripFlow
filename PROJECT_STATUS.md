@@ -335,3 +335,8 @@ Le 6 décembre 2026, l’APK du socle graphique a été signé avec la clé de d
 
 - Version 1.0 (build 1). Dans la barre de navigation, la pastille de l’onglet actif utilise la couleur des icônes inactives. Son pictogramme reprend la couleur de fond de la barre. Les couleurs du thème clair ou sombre sont utilisées.
 - `assembleDebug` et `testDebugUnitTest` réussis, avec 52 tests. Les couleurs de l’onglet actif ont été vérifiées sur une capture en thème clair dans l’émulateur API 37. La version a été installée sur le Vivo V2413 et TripFlow a été vérifié au premier plan.
+
+### Pictogrammes Pause et Activité
+
+- Version 1.0 (build 1). Les tuiles Pause utilisent la tasse A et les tuiles Activité le fanion C. Les deux pictogrammes reprennent le trait et la couleur des autres icônes de Programme.
+- `assembleDebug` et `testDebugUnitTest` réussis, avec 52 tests. Les deux pictogrammes ont été contrôlés dans les tuiles de Programme sur l’émulateur API 37. La version a été installée sur le Vivo V2413 et TripFlow a été vérifié au premier plan.
