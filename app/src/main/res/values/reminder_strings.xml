@@ -1,5 +1,5 @@
 <resources>
-    <string name="reminder_settings">Rappels du voyage</string>
+    <string name="reminder_settings">Gestion des notifications</string>
     <string name="reminder_enable">Activer les rappels</string>
     <string name="reminder_bookings">Activités à horaire fixe · 30 min avant</string>
     <string name="reminder_departures">Première activité de la journée · 15 min avant</string>

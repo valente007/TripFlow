@@ -37,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -56,10 +57,8 @@ import com.example.tripflow.domain.model.TripLocation
 import com.example.tripflow.domain.model.nearbyResults
 import com.example.tripflow.integration.location.PositionResult
 import com.example.tripflow.ui.theme.TripHero
-import com.example.tripflow.ui.theme.rememberTripPhoto
 import com.example.tripflow.ui.theme.TripSpacing
 import com.example.tripflow.ui.theme.TripOutlinedCard
-import java.io.File
 import java.text.Normalizer
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -68,7 +67,7 @@ import kotlin.math.roundToInt
 internal fun NearbyScreen(
     trip: Trip,
     viewModel: NearbyViewModel,
-    findFile: suspend (String, String) -> File? = { _, _ -> null },
+    cover: ImageBitmap? = null,
     onTripAction: (String, TripAction, TripLocation?) -> Unit,
 ) {
     val context = LocalContext.current
@@ -110,7 +109,7 @@ internal fun NearbyScreen(
         verticalArrangement = Arrangement.spacedBy(TripSpacing.medium),
     ) {
         item {
-            TripHero(stringResource(R.string.tab_nearby), rememberTripPhoto(trip.id, trip.coverImage, findFile), trip.coverImage != null)
+            TripHero(stringResource(R.string.tab_nearby), cover, trip.coverImage != null)
         }
         item {
             TripOutlinedCard(

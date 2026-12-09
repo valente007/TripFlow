@@ -40,6 +40,26 @@ class TravelSampleImportTest {
         validatePack("thailande_famille", days = 15, photos = 8, routes = 0)
     }
 
+    @Test
+    fun exportsAnImportablePackWithItsOriginalMetadataAndAssets() {
+        val archive = TripArchive()
+        val imported = temp.newFolder()
+        val original = File("../samples/normandie_velo.trip").inputStream().use {
+            archive.unpack(it, temp.newFile(), imported)
+        }
+        val exported = temp.newFile()
+        archive.pack(imported, exported.outputStream())
+
+        val restored = temp.newFolder()
+        val roundTrip = exported.inputStream().use { archive.unpack(it, temp.newFile(), restored) }
+        assertEquals(original, roundTrip)
+        val assets = imported.walkTopDown().filter(File::isFile).map { it.relativeTo(imported).path }.toSet()
+        assertEquals(assets, restored.walkTopDown().filter(File::isFile).map { it.relativeTo(restored).path }.toSet())
+        assets.forEach { path ->
+            assertArrayEquals(path, imported.resolve(path).readBytes(), restored.resolve(path).readBytes())
+        }
+    }
+
     private fun validatePack(name: String, days: Int, photos: Int, routes: Int): Trip {
         val samples = File("../samples")
         val source = samples.resolve("sources/$name")

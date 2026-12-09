@@ -42,6 +42,15 @@ interface ProgressDao {
     @Query("SELECT * FROM activity_progress WHERE tripId = :tripId")
     suspend fun load(tripId: String): List<ProgressRow>
 
+    @Query("UPDATE activity_progress SET status = 'UPCOMING' WHERE tripId = :tripId")
+    suspend fun resetStatuses(tripId: String)
+
+    @Transaction
+    suspend fun resetTrip(tripId: String): List<ProgressRow> {
+        resetStatuses(tripId)
+        return load(tripId)
+    }
+
     @Query("DELETE FROM activity_progress WHERE tripId = :tripId AND dayId = :dayId")
     suspend fun deleteDay(tripId: String, dayId: String)
 
@@ -144,6 +153,8 @@ class RoomProgressRepository(private val dao: ProgressDao) : ProgressRepository 
                 it.editJson?.let { json -> Json.decodeFromString<ActivityEdit>(json) }, it.deleted, it.addedTransfer,
             )
         }
+
+    override suspend fun resetTrip(tripId: String) = dao.resetTrip(tripId).toProgress()
 
     override suspend fun saveDay(tripId: String, dayId: String, progress: List<ActivityProgress>) {
         dao.replaceDay(tripId, dayId, progress.toRows(tripId, dayId))

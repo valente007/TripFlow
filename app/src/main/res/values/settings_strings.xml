@@ -1,0 +1,17 @@
+<resources>
+    <string name="tab_settings">Paramètres</string>
+    <string name="reset_trip">Réinitialiser</string>
+    <string name="reset_trip_confirmation">Remettre à venir toutes les étapes et tous les trajets de « %1$s » ? Le programme et ses modifications seront conservés.</string>
+    <string name="active_trip_settings">Paramètres du voyage actif</string>
+    <string name="general_settings">Paramètres généraux</string>
+    <string name="appearance_light_theme">Thème clair</string>
+    <string name="appearance_system_theme">Thème système</string>
+    <string name="info_day_summaries">Résumés des journées hors ligne</string>
+    <string name="info_summary_label">%1$s · %2$s</string>
+    <string name="info_no_days">Aucune journée dans ce voyage.</string>
+    <string name="info_gpx_list">Traces GPX</string>
+    <string name="info_no_gpx">Aucune trace GPX dans ce voyage.</string>
+    <string name="info_tile_links">Liens et documents des tuiles</string>
+    <string name="info_no_tile_links">Aucun lien ni document associé aux tuiles.</string>
+    <string name="info_extra_trip_details">Informations complémentaires</string>
+</resources>

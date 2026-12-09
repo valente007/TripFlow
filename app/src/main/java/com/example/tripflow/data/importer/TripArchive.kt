@@ -4,6 +4,7 @@ import com.example.tripflow.domain.model.ActionType
 import com.example.tripflow.domain.model.Trip
 import java.io.File
 import java.io.InputStream
+import java.io.OutputStream
 import java.io.IOException
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
@@ -12,6 +13,7 @@ import java.util.Locale
 import java.util.zip.CRC32
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 
 enum class ImportProblem { ARCHIVE, LIMIT, VERSION, CONTENT, REFERENCE, DUPLICATE, READ }
 
@@ -24,6 +26,22 @@ internal class TripArchive(
     private val totalLimit: Long = 100 * MIB,
     private val entryLimit: Int = 1000,
 ) {
+    fun pack(files: File, output: OutputStream, checkCancelled: () -> Unit = {}) {
+        ZipOutputStream(output).use { zip ->
+            if (!METADATA.all { files.resolve(it).isFile }) fail(ImportProblem.READ)
+            files.walkTopDown().filter { it.isFile }.forEach { file ->
+                checkCancelled()
+                val entry = ZipEntry(file.relativeTo(files).invariantSeparatorsPath)
+                validateEntry(entry, 0)
+                zip.putNextEntry(entry)
+                file.inputStream().use { data ->
+                    copyLimited(data, fileLimit, checkCancelled) { bytes, count -> zip.write(bytes, 0, count) }
+                }
+                zip.closeEntry()
+            }
+        }
+    }
+
     fun unpack(input: InputStream, archive: File, output: File, checkCancelled: () -> Unit = {}): ValidatedTrip {
         archive.outputStream().use { target ->
             copyLimited(input, totalLimit + 5 * MIB, checkCancelled) { bytes, count -> target.write(bytes, 0, count) }

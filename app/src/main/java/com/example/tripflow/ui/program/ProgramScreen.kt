@@ -47,6 +47,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
@@ -90,7 +91,6 @@ import com.example.tripflow.ui.ProgressError
 import com.example.tripflow.ui.TripActionButton
 import com.example.tripflow.ui.TripFlowViewModel
 import com.example.tripflow.ui.theme.TripPhoto
-import com.example.tripflow.ui.theme.rememberTripPhoto
 import com.example.tripflow.ui.theme.TripSpacing
 import com.example.tripflow.ui.theme.TripSurfaceCard
 import java.io.File
@@ -103,6 +103,7 @@ import java.util.TimeZone
 @Composable
 fun ProgramScreen(
     viewModel: TripFlowViewModel,
+    cover: ImageBitmap?,
     onTripAction: (String, TripAction, TripLocation?) -> Unit,
     onWaypoint: suspend (String, String, String) -> Unit,
 ) {
@@ -138,7 +139,6 @@ fun ProgramScreen(
         recordVisits = { ids -> activeDay?.let { viewModel.recordVisits(state.trip.id, it.id, ids) } },
     ).takeIf { activeDay == null || activeDay.id == day?.id }
 
-    val cover = rememberTripPhoto(state.trip.id, state.trip.coverImage, viewModel::findTripFile)
     val dayIndex = days.indexOf(day)
     var previousDayIndex by remember(state.trip.id) { mutableIntStateOf(dayIndex) }
     val direction = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
@@ -736,13 +736,19 @@ private fun TimelineActivity(
                         maxSide = 400,
                     )
                 }
-                if (!route && activity.location != null) {
-                    val map = TripAction(ActionType.MAP_POINT, stringResource(R.string.show_point_map))
-                    TripActionButton(map, enabled) { onTripAction(map) }
-                }
-                if (entry.type == EntryType.PAUSE) {
-                    TextButton(enabled = enabled, onClick = { dialog = "pause_nearby" }) {
-                        Text(stringResource(R.string.pause_nearby))
+                val showMap = !route && activity.location != null
+                val showNearby = entry.type == EntryType.PAUSE
+                if (showMap || showNearby) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
+                        if (showMap) {
+                            val map = TripAction(ActionType.MAP_POINT, stringResource(R.string.show_point_map))
+                            TripActionButton(map, enabled) { onTripAction(map) }
+                        }
+                        if (showNearby) {
+                            TextButton(enabled = enabled, onClick = { dialog = "pause_nearby" }) {
+                                Text(stringResource(R.string.pause_nearby))
+                            }
+                        }
                     }
                 }
                 if (canLaunch || routeActions.isNotEmpty()) {

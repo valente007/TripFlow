@@ -17,6 +17,7 @@ import com.example.tripflow.data.repository.TripLibrarySnapshot
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import java.io.OutputStream
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -104,6 +105,28 @@ class RoomTripLibrary(
         } finally {
             staging.deleteRecursively()
             if (!committed) published.deleteRecursively()
+        }
+    }
+
+    override suspend fun exportTrip(tripId: String, open: () -> OutputStream?): Unit = withContext(Dispatchers.IO) {
+        val folder = dao.folder(tripId) ?: throw TripImportException(ImportProblem.READ)
+        val archive = File.createTempFile("export-", ".trip", root)
+        try {
+            TripArchive().pack(File(root, folder), archive.outputStream()) { coroutineContext.ensureActive() }
+            val target = open() ?: throw TripImportException(ImportProblem.READ)
+            target.use { output ->
+                archive.inputStream().use { input ->
+                    val buffer = ByteArray(8192)
+                    while (true) {
+                        coroutineContext.ensureActive()
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        output.write(buffer, 0, count)
+                    }
+                }
+            }
+        } finally {
+            archive.delete()
         }
     }
 

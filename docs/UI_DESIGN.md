@@ -1,15 +1,15 @@
 # Interface
-Identité TripFlow: vert forêt, fond clair, Material 3, contraste accessible, mode sombre optionnel. Trois onglets: Programme, Autour de moi, Informations. En-tête voyage, jour X/Y, date, sélection de jour. Barre progression et timeline verticale: coche terminée, marqueur activité en cours, gris à venir, libellé ignorée. Ne pas utiliser la couleur seule. Carte activité courante déployée avec description, gros bouton action principale, actions secondaires, terminer/passer. Autres cartes dépliables. Boutons 48dp minimum, texte adaptable à la taille système, labels explicites, éviter jargon. Aucune annonce vocale. Exemple vélo: départ hôtel, parcours GPX, déjeuner, arrivée hôtel. Exemple Thaïlande: départ, Grab, visite, Maps, billet, retour. Écran proximité: catégories contextuelles, liste distance, carte optionnelle, recherche depuis position ou lieu. Informations: hébergement, documents, contacts. États vides, chargement, erreur, hors ligne et permissions refusées. Confirmation pour suppression et modification réservation fixe. Les exemples graphiques sont des orientations, non des maquettes pixel-perfect.
+Identité TripFlow: vert forêt, fond clair, Material 3, contraste accessible, mode sombre optionnel. Quatre onglets : Programme, Autour de moi, Informations et Paramètres. En-tête voyage, jour X/Y, date, sélection de jour. Barre progression et timeline verticale: coche terminée, marqueur activité en cours, gris à venir, libellé ignorée. Ne pas utiliser la couleur seule. Carte activité courante déployée avec description, gros bouton action principale, actions secondaires, terminer/passer. Autres cartes dépliables. Boutons 48dp minimum, texte adaptable à la taille système, labels explicites, éviter jargon. Aucune annonce vocale. Exemple vélo: départ hôtel, parcours GPX, déjeuner, arrivée hôtel. Exemple Thaïlande: départ, Grab, visite, Maps, billet, retour. Écran proximité: catégories contextuelles, liste distance, carte optionnelle, recherche depuis position ou lieu. Informations: hébergement, documents, contacts. États vides, chargement, erreur, hors ligne et permissions refusées. Confirmation pour suppression et modification réservation fixe. Les exemples graphiques sont des orientations, non des maquettes pixel-perfect.
 
 ## Refonte graphique
 
-La maquette de l’escapade vélo sert de référence pour les bandeaux photo, les cartes claires, les pictogrammes et la hiérarchie des écrans. La barre de navigation inférieure réunit Programme, Autour de moi et Informations.
+La maquette de l’escapade vélo sert de référence pour les bandeaux photo, les cartes claires, les pictogrammes et la hiérarchie des écrans. La barre de navigation inférieure réunit Programme, Autour de moi, Informations et Paramètres.
 
 ### Socle mis en place
 
-- Clair par défaut. Vert forêt `#245744` pour les actions, vert sauge `#739C83` pour les contours, fond crème `#F5F2EB` et texte anthracite `#202C28`. Informations propose un interrupteur de thème sombre dont le choix est conservé sur le téléphone. Ce réglage remplace le suivi automatique du thème système.
+- Vert forêt pour les actions, vert sauge pour les contours, fond crème en thème clair. Paramètres propose les thèmes clair, sombre et système et conserve le choix sur le téléphone.
 - La typographie Material 3 réserve une police à empattements aux grands titres et garde une police système pour les libellés et les textes. Les composants partagent les espacements de 8, 12, 16 et 20 dp, des formes arrondies et une cible tactile d’au moins 48 dp.
-- Les trois onglets partagent un bandeau photo fondu, un titre à empattements en italique et un filet sous le titre. Autour de moi et Informations reprennent les cartes sans ombre, aux coins de 12 dp et au contour fin, avec un fond teinté pour les cartes principales.
+- Les quatre onglets partagent un bandeau photo fondu, un titre à empattements en italique et un filet sous le titre. Autour de moi et Informations reprennent les cartes sans ombre, aux coins de 12 dp et au contour fin, avec un fond teinté pour les cartes principales.
 
 ### Programme
 
@@ -28,7 +28,9 @@ La maquette de l’escapade vélo sert de référence pour les bandeaux photo, l
 
 ### Informations
 
-- Le bandeau utilise la couverture du voyage actif. La bibliothèque propose un bouton d’importation de fichier `.trip` et une carte illustrée par voyage. Un fond vert et un libellé avec coche marquent le voyage actif. Les autres cartes permettent de changer de voyage. La suppression conserve sa confirmation.
-- Chaque carte lit la couverture associée à son propre pack, y compris si le voyage est inactif. Le visuel générique prend le relais pour les packs sans couverture. Les références sont relues depuis les données déjà enregistrées, sans migration Room.
-- Les accès rapides regroupent les activités à horaire fixe, les documents et billets déclarés dans le pack et les réglages de rappels. Les informations textuelles et leurs actions restent accessibles sous ces accès. Les états vides indiquent si le voyage ne fournit aucun document ou horaire fixe.
-- La rubrique « Données hors ligne » précise ce que le pack permet de consulter sur le téléphone et distingue les liens et services externes qui peuvent nécessiter une connexion.
+- Chaque journée dispose d’un résumé consultable dans l’application hors ligne. Les traces GPX ainsi que les liens et documents des tuiles sont listés avec leur journée et leur tuile d’origine. Les informations complémentaires du pack restent disponibles.
+
+### Paramètres
+
+- La bibliothèque propose l’import et l’export des packs, puis les voyages importés et le voyage de démonstration. La carte du voyage actif permet de remettre à venir toutes ses journées après confirmation. La suppression des voyages importés conserve sa confirmation.
+- Les paramètres du voyage actif donnent accès à la gestion des notifications. Les paramètres généraux proposent les thèmes clair, sombre et système.

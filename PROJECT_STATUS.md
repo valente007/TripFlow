@@ -308,3 +308,30 @@ Le 6 décembre 2026, l’APK du socle graphique a été signé avec la clé de d
 - Version 1.0 (build 1). « Modifier la journée » remplace les deux raccourcis d’ajout de Programme. En mode modification, toucher une tuile la sélectionne et affiche les flèches. Un trajet sélectionné se replie et se déplace avec toutes ses étapes. Une étape peut changer de rang, entrer dans un trajet ou en sortir à la limite du groupe, y compris entre deux trajets consécutifs.
 - « Ajouter une tuile » demande le type et le titre, puis place la tuile en fin de journée. « Fin des modifications » rétablit Programme. L’ordre et les rattachements sont enregistrés au fil des actions avec les modifications locales existantes. Aucun changement de schéma Room. Le rattachement automatique par horaire reste utilisé tant qu’une étape n’a pas été détachée explicitement.
 - `assembleDebug` et `testDebugUnitTest` réussis, avec 51 tests. Les tests couvrent les trajets consécutifs, la permutation et le déplacement en groupe, la restauration d’un détachement et la création par type. Sur l’émulateur API 37, la sortie d’une étape de son trajet, la création d’une activité, la sortie du mode édition et la présence de l’activité après redémarrage ont été vérifiées. La version a été installée sur le Vivo V2413 et TripFlow a été vérifié au premier plan.
+
+### Export du pack depuis Informations
+
+- Version 1.0 (build 1). Le bouton « Exporter un fichier .trip », à fond sauge clair et bordure verte, se trouve sous « Importer un fichier .trip ». Il enregistre le pack importé actif dans un emplacement choisi via Android. Les fichiers d’origine sont conservés dans le ZIP, y compris les images, les documents et les GPX. Les retouches locales et la progression ne font pas partie de cette exportation. Le voyage de démonstration intégré ne fournit pas de pack exportable.
+- `assembleDebug` et `testDebugUnitTest` réussis, avec 52 tests. Le test d’aller-retour vérifie que le pack exporté se réimporte et restitue tous ses fichiers à l’identique. Sur l’émulateur API 37, le bouton, le nom avec extension .trip, l’enregistrement du pack Normandie et le contenu du fichier produit ont été vérifiés. L’installation sur le Vivo reste à faire.
+
+### Onglets Informations et Paramètres
+
+- Version 1.0 (build 1). Les quatre onglets sont Programme, Autour de moi, Informations et Paramètres. Paramètres utilise une roue dentée. La bibliothèque affiche les voyages importés avant le voyage de démonstration. La suppression est à droite et la réinitialisation du voyage actif à gauche, avec confirmation.
+- La réinitialisation remet à venir toutes les journées du voyage actif par une opération Room transactionnelle. Elle conserve les tuiles, leur ordre et leurs modifications et ne touche pas aux autres voyages. La gestion des notifications reprend les réglages de rappels. Les thèmes clair, sombre et système sont mémorisés, avec conservation du choix précédent si présent.
+- Informations présente un résumé consultable dans l’application hors ligne pour chaque journée, les GPX et les liens et documents des tuiles de tout le voyage. Les données reflètent les modifications locales et les informations complémentaires du pack restent accessibles. Les sites externes peuvent nécessiter une connexion.
+- `assembleDebug`, `testDebugUnitTest` et `assembleDebugAndroidTest` réussis. 52 tests unitaires et 3 tests Room sur l’émulateur réussis. Le résumé Normandie, les listes de GPX et de liens, les actions de la bibliothèque, la confirmation et la sélection du thème sombre ont été vérifiés sur l’émulateur API 37. Cette version a été installée sur le Vivo V2413 et TripFlow a été vérifié au premier plan.
+
+### Boutons des tuiles pause
+
+- Version 1.0 (build 1). « Voir sur la carte » et « À proximité » sont sur la même ligne dans les tuiles pause lorsque la largeur disponible le permet. Les boutons reviennent à la ligne si nécessaire pour rester lisibles.
+- `assembleDebug` et `testDebugUnitTest` réussis, avec 52 tests. L’alignement a été vérifié sur la tuile « Déjeuner et pause » du pack Normandie, sur l’émulateur API 37. Installation sur le Vivo en attente.
+
+### Couverture partagée entre les onglets
+
+- Version 1.0 (build 1). La couverture du voyage actif est décodée au niveau de l’application et partagée entre Programme, Autour de moi, Informations et Paramètres. Changer d’onglet ou de journée conserve la même image. Changer de voyage charge sa propre couverture, avec le visuel de remplacement habituel si nécessaire.
+- `assembleDebug` et `testDebugUnitTest` réussis, avec 52 tests. La couverture du pack Normandie a été comparée sur des captures prises 180 ms après chaque changement d’onglet et au retour dans Programme. La région testée est identique sur les cinq captures. La version a été installée sur le Vivo V2413 et TripFlow a été vérifié au premier plan.
+
+### Contraste de l’onglet actif
+
+- Version 1.0 (build 1). Dans la barre de navigation, la pastille de l’onglet actif utilise la couleur des icônes inactives. Son pictogramme reprend la couleur de fond de la barre. Les couleurs du thème clair ou sombre sont utilisées.
+- `assembleDebug` et `testDebugUnitTest` réussis, avec 52 tests. Les couleurs de l’onglet actif ont été vérifiées sur une capture en thème clair dans l’émulateur API 37. La version a été installée sur le Vivo V2413 et TripFlow a été vérifié au premier plan.

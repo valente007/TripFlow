@@ -28,6 +28,7 @@ import com.example.tripflow.domain.model.EntryType
 import com.example.tripflow.domain.model.routeParents
 import com.example.tripflow.domain.model.program
 import java.io.InputStream
+import java.io.OutputStream
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,9 +36,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class TripTab { PROGRAM, NEARBY, INFORMATION }
+enum class TripTab { PROGRAM, NEARBY, INFORMATION, SETTINGS }
 enum class ProgressError { LOAD, SAVE }
-enum class LibraryNotice { IMPORTED, DELETED }
+enum class LibraryNotice { IMPORTED, DELETED, EXPORTED, EXPORT_FAILED }
 
 data class LibraryState(
     val imported: List<ImportedTripSummary> = emptyList(),
@@ -98,6 +99,23 @@ class TripFlowViewModel(
 
     fun importTrip(open: () -> InputStream?) = changeLibrary(LibraryNotice.IMPORTED) {
         tripLibrary.importTrip(open)
+    }
+
+    fun exportTrip(tripId: String, open: () -> OutputStream?) {
+        if (library.value.busy || program.value.saving || program.value.loading) return
+        mutableLibrary.update { it.copy(busy = true, problem = null, notice = null) }
+        viewModelScope.launch {
+            try {
+                tripLibrary.exportTrip(tripId, open)
+                mutableLibrary.update { it.copy(notice = LibraryNotice.EXPORTED) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                mutableLibrary.update { it.copy(notice = LibraryNotice.EXPORT_FAILED) }
+            } finally {
+                mutableLibrary.update { it.copy(busy = false) }
+            }
+        }
     }
 
     fun selectTrip(id: String?) = changeLibrary { tripLibrary.select(id) }
@@ -200,6 +218,15 @@ class TripFlowViewModel(
             it.activity.id == activityId && it.type == EntryType.ROUTE
         }
         save(day, updated, startsRoute)
+    }
+
+    fun resetTrip(tripId: String, onSaved: () -> Unit) {
+        if (program.value.trip.id != tripId) return
+        persist {
+            val progress = progressRepository.resetTrip(tripId)
+            mutableProgram.update { it.copy(progress = progress) }
+            onSaved()
+        }
     }
 
     fun resetDay() {

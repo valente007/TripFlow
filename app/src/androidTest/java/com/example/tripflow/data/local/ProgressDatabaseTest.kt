@@ -59,6 +59,34 @@ class ProgressDatabaseTest {
         Unit
     }
 
+    @Test
+    fun resettingATripPreservesEditsAndLeavesOtherTripsAlone() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val name = "progress-test-${UUID.randomUUID()}.db"
+        val completed = ActivityProgress("visit", 1, ActivityStatus.COMPLETED, shiftMinutes = 15)
+        val active = ActivityProgress("route", 0, ActivityStatus.IN_PROGRESS, addedTransfer = true)
+        val deleted = ActivityProgress("old", 2, ActivityStatus.SKIPPED, deleted = true)
+        try {
+            withDatabase(context, name) { repository ->
+                repository.saveDay("trip", "first", listOf(completed, deleted))
+                repository.saveDay("trip", "second", listOf(active))
+                repository.saveDay("other", "day", listOf(completed))
+                repository.resetTrip("trip")
+            }
+            withDatabase(context, name) { repository ->
+                val saved = repository.load("trip")
+                assertEquals(
+                    listOf(completed, deleted).map { it.copy(status = ActivityStatus.UPCOMING) },
+                    saved["first"]?.sortedBy { it.position },
+                )
+                assertEquals(listOf(active.copy(status = ActivityStatus.UPCOMING)), saved["second"])
+                assertEquals(listOf(completed), repository.load("other")["day"])
+            }
+        } finally {
+            context.deleteDatabase(name)
+        }
+    }
+
     private suspend fun withDatabase(
         context: Context,
         name: String,
