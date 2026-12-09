@@ -36,4 +36,6 @@ La liste `days[].activities` accepte cinq types de tuiles.
 
 `routeId` désigne un trajet de la même journée. Une activité sans rattachement explicite est affichée dans le trajet qui contient son créneau si ce trajet est unique. Une activité ou un trajet accepte les liens existants dans `actions`.
 
+Sans `alertMeters`, le rappel sur la trace utilise 100 m à pied, 200 m à vélo, 1 500 m à moto ou 2 000 m en voiture. Une valeur explicite du fichier est prioritaire.
+
 Les archives v1 restent importables et s’affichent en mode Planning. Les packs de v2 nécessitent la version de TripFlow qui comprend les nouveaux champs.

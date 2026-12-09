@@ -1,20 +1,17 @@
 package com.example.tripflow.ui.program
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,22 +27,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import com.example.tripflow.R
 import com.example.tripflow.domain.model.Trip
 import com.example.tripflow.domain.model.TripDay
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.example.tripflow.ui.theme.TripPhoto
+import com.example.tripflow.ui.theme.TripHero
 import com.example.tripflow.ui.theme.TripSpacing
 import com.example.tripflow.ui.theme.TripSurfaceCard
 
@@ -57,52 +50,17 @@ internal fun ProgramBanner(
     onSelect: (TripDay) -> Unit,
     cover: ImageBitmap?,
 ) {
-    val colors = MaterialTheme.colorScheme
-    val photoHeight = if (trip.coverImage == null) 150.dp else 202.dp
-    Box(
-        Modifier.fillMaxWidth().layout { measurable, constraints ->
-            val inset = TripSpacing.screen.roundToPx()
-            val fullWidth = constraints.maxWidth + 2 * inset
-            val content = measurable.measure(constraints.copy(minWidth = fullWidth, maxWidth = fullWidth))
-            layout(constraints.maxWidth, content.height) { content.placeRelative(-inset, 0) }
-        },
-    ) {
-        Box(Modifier.fillMaxWidth().height(photoHeight)) {
-            TripPhoto(cover, Modifier.matchParentSize())
-            Box(Modifier.matchParentSize().background(Brush.verticalGradient(
-                0f to Color(0x8C102E2B), 0.28f to Color.Transparent,
-                0.51f to colors.background.copy(alpha = 0.18f),
-                0.75f to colors.background.copy(alpha = 0.91f), 1f to colors.background,
-            )))
+    TripHero(trip.name, cover, trip.coverImage != null) {
+        val colors = MaterialTheme.colorScheme
+        if (trip.demo) Text(stringResource(R.string.demo_program), style = MaterialTheme.typography.bodySmall)
+        if (day != null) ProgramDaySelector(days, day, onSelect)
+        if (days.isNotEmpty()) {
+            val first = days.first().date.displayDate()
+            val last = days.last().date.displayDate()
             Text(
-                stringResource(R.string.app_name),
-                Modifier.padding(start = TripSpacing.screen, top = TripSpacing.medium),
-                color = Color(0xFFFFF4DC),
-                style = MaterialTheme.typography.headlineLarge.copy(fontSize = MaterialTheme.typography.titleLarge.fontSize),
+                if (first == last) first else stringResource(R.string.program_date_range, first, last),
+                color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
             )
-        }
-        Column(
-            Modifier.fillMaxWidth().padding(
-                start = TripSpacing.screen, end = TripSpacing.screen, top = photoHeight - 50.dp,
-            ),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(
-                trip.name, Modifier.fillMaxWidth().semantics { heading() },
-                color = colors.onBackground,
-                style = MaterialTheme.typography.headlineLarge.copy(fontStyle = FontStyle.Italic),
-            )
-            HorizontalDivider(color = colors.outlineVariant)
-            if (trip.demo) Text(stringResource(R.string.demo_program), style = MaterialTheme.typography.bodySmall)
-            if (day != null) ProgramDaySelector(days, day, onSelect)
-            if (days.isNotEmpty()) {
-                val first = days.first().date.displayDate()
-                val last = days.last().date.displayDate()
-                Text(
-                    if (first == last) first else stringResource(R.string.program_date_range, first, last),
-                    color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
-                )
-            }
         }
     }
 }

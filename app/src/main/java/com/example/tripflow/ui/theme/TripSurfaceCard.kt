@@ -1,6 +1,8 @@
 package com.example.tripflow.ui.theme
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
@@ -28,4 +30,17 @@ internal fun TripSurfaceCard(
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = elevation),
         content = content,
     )
+}
+
+@Composable
+internal fun TripOutlinedCard(
+    modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.surface,
+    emphasized: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(12.dp)
+    val borderColor = if (emphasized) colors.primary.copy(alpha = 0.65f) else colors.outlineVariant
+    TripSurfaceCard(modifier.border(1.dp, borderColor, shape), containerColor, elevation = 0.dp, shape = shape, content = content)
 }

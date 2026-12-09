@@ -286,3 +286,19 @@ Le 6 décembre 2026, l’APK du socle graphique a été signé avec la clé de d
 - Le bilan encadré rassemble la distance, les commandes de suivi et des barres séparées pour les étapes et les trajets. Si la première tuile est un trajet, « Lancer la journée » démarre ce trajet et affiche les mêmes choix d’itinéraire que son bouton « Lancer ».
 - Version 1.0 (build 1) debug compilée avec `assembleDebug`. Les 42 tests de `testDebugUnitTest` passent. Sur l’émulateur API 37 avec le pack Normandie, le bilan, le dialogue d’itinéraire à destination, l’état en cours et le dépliage au retour sur la journée ont été vérifiés. La variante GPX du dialogue et l’essai sur le Vivo restent à vérifier.
 - Après confirmation, cette version a été installée sur le Vivo V2413 et TripFlow a été vérifié au premier plan.
+
+### Cadence adaptative du suivi GPS
+
+- Version 1.0 (build 1). Programme attend 12 secondes entre deux demandes de position lorsque les lieux à détecter et les zones d’alerte GPX sont éloignés. L’attente revient à 3 secondes à 1,5 km ou moins d’un lieu à détecter ou de l’entrée de la zone d’alerte, ainsi qu’en cas de position indisponible. Le suivi reste lié à l’écran Programme au premier plan.
+- `assembleDebug` et `testDebugUnitTest` réussis. 44 tests unitaires passent, dont deux nouveaux tests de cadence couvrant le seuil, les alertes proches, l’absence d’étape et la perte de position. Le gain de batterie et la ponctualité des alertes restent à mesurer sur un trajet réel avec le Vivo.
+
+### Rappels de passage selon le moyen de locomotion
+
+- Version 1.0 (build 1). Sur un trajet GPX en cours, les distances par défaut des rappels sont de 100 m à pied, 200 m à vélo, 1 500 m à moto et 2 000 m en voiture. Un seuil explicite dans le pack reste prioritaire. La distance effective s’affiche dans les détails du point de passage et la cadence GPS accélère à l’approche de la zone de rappel.
+- `assembleDebug` et `testDebugUnitTest` réussis. 46 tests passent, dont deux nouveaux tests couvrant les quatre modes, les seuils explicites et l’absence de rappel par défaut hors point de passage. Un essai réel du rappel sur le Vivo reste à faire.
+
+### Harmonisation des onglets et recherches des pauses
+
+- Version 1.0 (build 1). Programme, Autour de moi et Informations partagent le bandeau photo et sa typographie. Autour de moi et Informations reprennent les cartes claires à contour fin, avec un fond teinté pour le point de départ et le voyage actif.
+- Les tuiles pause masquent les anciens raccourcis Boulangeries et Restaurants. Le menu « À proximité » propose Restaurant, Boulangerie et Supermarché, et les liens utiles restent accessibles.
+- `assembleDebug` et `testDebugUnitTest` réussis, avec 46 tests. Sur l’émulateur API 37, les deux onglets ont été ouverts et leurs captures inspectées. Sur la pause du pack Normandie, l’absence des raccourcis redondants, le bouton Liens utiles et les trois choix du menu À proximité ont été vérifiés. La version a été installée sur le Vivo V2413 et TripFlow a été vérifié au premier plan.

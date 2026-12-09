@@ -56,8 +56,9 @@ import com.example.tripflow.domain.model.TripLocation
 import com.example.tripflow.domain.model.nearbyResults
 import com.example.tripflow.integration.location.PositionResult
 import com.example.tripflow.ui.theme.TripHero
+import com.example.tripflow.ui.theme.rememberTripPhoto
 import com.example.tripflow.ui.theme.TripSpacing
-import com.example.tripflow.ui.theme.TripSurfaceCard
+import com.example.tripflow.ui.theme.TripOutlinedCard
 import java.io.File
 import java.text.Normalizer
 import java.util.Locale
@@ -103,14 +104,20 @@ internal fun NearbyScreen(
     }
 
     LazyColumn(
-        contentPadding = PaddingValues(TripSpacing.screen),
+        contentPadding = PaddingValues(
+            start = TripSpacing.screen, end = TripSpacing.screen, bottom = TripSpacing.screen,
+        ),
         verticalArrangement = Arrangement.spacedBy(TripSpacing.medium),
     ) {
         item {
-            TripHero(trip.id, trip.coverImage, findFile, stringResource(R.string.tab_nearby), minHeight = 144.dp)
+            TripHero(stringResource(R.string.tab_nearby), rememberTripPhoto(trip.id, trip.coverImage, findFile), trip.coverImage != null)
         }
         item {
-            TripSurfaceCard(Modifier.fillMaxWidth()) {
+            TripOutlinedCard(
+                Modifier.fillMaxWidth(),
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                emphasized = true,
+            ) {
                 Column(Modifier.padding(TripSpacing.card), verticalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -185,7 +192,7 @@ internal fun NearbyScreen(
             )
         }
         if (categories.isNotEmpty()) item {
-            Text(stringResource(R.string.trip_categories), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.trip_categories), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
                 CategoryChip(stringResource(R.string.nearby_all_categories), R.drawable.ic_nearby_all, category == null) {
                     category = null
@@ -208,19 +215,19 @@ internal fun NearbyScreen(
                 Text(
                     pluralStringResource(R.plurals.nearby_result_count, results.size, results.size),
                     Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.headlineSmall,
                 )
                 Text(stringResource(R.string.nearby_trip_places), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         if (results.isEmpty()) item {
-            TripSurfaceCard(Modifier.fillMaxWidth()) {
+            TripOutlinedCard(Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.nearby_no_trip_places), Modifier.padding(TripSpacing.card))
             }
         }
         items(results) { result ->
             val location = result.point.location
-            TripSurfaceCard(Modifier.fillMaxWidth()) {
+            TripOutlinedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(TripSpacing.card), verticalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(TripSpacing.medium)) {
                         NearbyIcon(categoryIcon(result.point.category))

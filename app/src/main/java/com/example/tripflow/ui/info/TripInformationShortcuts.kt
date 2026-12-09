@@ -35,7 +35,7 @@ import com.example.tripflow.domain.model.TripLocation
 import com.example.tripflow.integration.notifications.TripReminders
 import com.example.tripflow.ui.TripActionButton
 import com.example.tripflow.ui.theme.TripSpacing
-import com.example.tripflow.ui.theme.TripSurfaceCard
+import com.example.tripflow.ui.theme.TripOutlinedCard
 
 private enum class TripDetails { BOOKINGS, DOCUMENTS }
 
@@ -63,7 +63,7 @@ internal fun TripInformationShortcuts(
             documents.any { (action, _) -> action.file != null }
     }
 
-    TripSurfaceCard(Modifier.fillMaxWidth()) {
+    TripOutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(TripSpacing.small)) {
             InformationLink(R.drawable.ic_activity_ticket, stringResource(R.string.info_bookings)) {
                 open = TripDetails.BOOKINGS

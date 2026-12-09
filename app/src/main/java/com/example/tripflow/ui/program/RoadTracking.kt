@@ -19,11 +19,13 @@ import com.example.tripflow.domain.model.ActionType
 import com.example.tripflow.domain.model.ActivityStatus
 import com.example.tripflow.domain.model.EntryType
 import com.example.tripflow.domain.model.ProgramEntry
+import com.example.tripflow.domain.model.RoadMode
 import com.example.tripflow.domain.model.TripLocation
 import com.example.tripflow.domain.model.VisitDetection
 import com.example.tripflow.domain.model.canRecordVisit
 import com.example.tripflow.domain.model.distanceTo
 import com.example.tripflow.domain.model.routeParents
+import com.example.tripflow.domain.model.waypointAlertMeters
 import com.example.tripflow.integration.location.AndroidTripLocationProvider
 import com.example.tripflow.integration.location.PositionResult
 import com.example.tripflow.integration.location.RoadTrace
@@ -47,6 +49,7 @@ internal fun rememberRoadTracking(
     tripId: String,
     entries: List<ProgramEntry>,
     allowed: Boolean,
+    roadMode: RoadMode?,
     loadFile: suspend (String, String) -> File?,
     alert: suspend (String, String, String) -> Unit,
     recordVisits: (Set<String>) -> Unit,
@@ -88,33 +91,39 @@ internal fun rememberRoadTracking(
     var traveled by remember(tripId, active) { mutableStateOf<Double?>(null) }
     val waypointAlerts by rememberUpdatedState(points)
     val waypointOffsets by rememberUpdatedState(offsets)
-    LaunchedEffect(tripId, allowed, trace, active) {
+    LaunchedEffect(tripId, allowed, trace, active, roadMode) {
         if (!allowed) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             val notified = mutableSetOf<String>()
             val visits = mutableMapOf<Pair<String, TripLocation>, VisitDetection>()
             while (true) {
                 val location = (provider.currentPosition() as? PositionResult.Found)?.location
+                var nearestVisit = Double.POSITIVE_INFINITY
                 if (location != null) {
                     val eligible = visitLocations
                     visits.keys.retainAll { (id, place) -> eligible[id] == place }
                     val completed = eligible.mapNotNullTo(hashSetOf()) { (id, place) ->
                         val distance = location.distanceTo(place) ?: return@mapNotNullTo null
+                        nearestVisit = minOf(nearestVisit, distance)
                         id.takeIf { visits.getOrPut(id to place, ::VisitDetection).observe(distance) }
                     }
                     if (completed.isNotEmpty()) reportVisits(completed)
                 }
                 val offset = location?.let { trace?.offsetOf(it) }
+                var nearestAlert = Double.POSITIVE_INFINITY
                 if (offset != null) {
                     traveled = maxOf(traveled ?: 0.0, offset)
                     for (point in waypointAlerts) {
                         val id = point.activity.id
-                        val limit = point.activity.alertMeters ?: continue
+                        val limit = point.activity.waypointAlertMeters(roadMode) ?: continue
                         val distance = waypointOffsets[id]?.minus(offset) ?: continue
-                        if (distance > 0 && distance <= limit && notified.add(id)) alert(tripId, id, point.activity.title)
+                        if (distance > 0 && id !in notified) {
+                            nearestAlert = minOf(nearestAlert, distance - limit)
+                            if (distance <= limit && notified.add(id)) alert(tripId, id, point.activity.title)
+                        }
                     }
                 }
-                delay(3_000)
+                delay(positionDelayMillis(location != null, minOf(nearestVisit, nearestAlert)))
             }
         }
     }
@@ -130,3 +139,6 @@ internal fun rememberRoadTracking(
     }.toMap()
     return RoadTracking(distances, if (position == null) offsets else emptyMap(), done, total)
 }
+
+internal fun positionDelayMillis(hasFix: Boolean, distanceToNextDetectionMeters: Double): Long =
+    if (!hasFix || distanceToNextDetectionMeters <= 1_500.0) 3_000L else 12_000L

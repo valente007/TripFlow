@@ -4,53 +4,70 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
-import java.io.File
+import com.example.tripflow.R
+import androidx.compose.foundation.layout.ColumnScope
 
 @Composable
 internal fun TripHero(
-    tripId: String,
-    path: String?,
-    findFile: suspend (String, String) -> File?,
     title: String,
-    minHeight: Dp,
+    cover: ImageBitmap?,
+    hasCover: Boolean,
     details: @Composable ColumnScope.() -> Unit = {},
 ) {
-    Box(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.extraLarge).heightIn(min = minHeight)) {
-        TripPhoto(tripId, path, findFile, Modifier.matchParentSize())
-        Box(
-            Modifier.matchParentSize().background(
-                Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.88f))),
-            ),
-        )
+    val colors = MaterialTheme.colorScheme
+    val photoHeight = if (hasCover) 202.dp else 150.dp
+    Box(
+        Modifier.fillMaxWidth().layout { measurable, constraints ->
+            val inset = TripSpacing.screen.roundToPx()
+            val fullWidth = constraints.maxWidth + 2 * inset
+            val content = measurable.measure(constraints.copy(minWidth = fullWidth, maxWidth = fullWidth))
+            layout(constraints.maxWidth, content.height) { content.placeRelative(-inset, 0) }
+        },
+    ) {
+        Box(Modifier.fillMaxWidth().height(photoHeight)) {
+            TripPhoto(cover, Modifier.matchParentSize())
+            Box(Modifier.matchParentSize().background(Brush.verticalGradient(
+                0f to Color(0x8C102E2B), 0.28f to Color.Transparent,
+                0.51f to colors.background.copy(alpha = 0.18f),
+                0.75f to colors.background.copy(alpha = 0.91f), 1f to colors.background,
+            )))
+            Text(
+                stringResource(R.string.app_name),
+                Modifier.padding(start = TripSpacing.screen, top = TripSpacing.medium),
+                color = Color(0xFFFFF4DC),
+                style = MaterialTheme.typography.headlineLarge.copy(fontSize = MaterialTheme.typography.titleLarge.fontSize),
+            )
+        }
         Column(
-            modifier = Modifier.align(Alignment.BottomStart)
-                .padding(start = TripSpacing.screen, end = TripSpacing.screen, bottom = TripSpacing.screen, top = 72.dp)
-                .background(Color.Black.copy(alpha = 0.6f), MaterialTheme.shapes.medium)
-                .padding(TripSpacing.medium),
+            Modifier.fillMaxWidth().padding(
+                start = TripSpacing.screen, end = TripSpacing.screen, top = photoHeight - 50.dp,
+            ),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            CompositionLocalProvider(LocalContentColor provides Color.White) {
-                Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineLarge)
-                details()
-            }
+            Text(
+                title, Modifier.fillMaxWidth().semantics { heading() },
+                color = colors.onBackground,
+                style = MaterialTheme.typography.headlineLarge.copy(fontStyle = FontStyle.Italic),
+            )
+            HorizontalDivider(color = colors.outlineVariant)
+            details()
         }
     }
 }

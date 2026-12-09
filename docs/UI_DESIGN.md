@@ -9,7 +9,7 @@ La maquette de l’escapade vélo sert de référence pour les bandeaux photo, l
 
 - Clair par défaut. Vert forêt `#245744` pour les actions, vert sauge `#739C83` pour les contours, fond crème `#F5F2EB` et texte anthracite `#202C28`. Informations propose un interrupteur de thème sombre dont le choix est conservé sur le téléphone. Ce réglage remplace le suivi automatique du thème système.
 - La typographie Material 3 réserve une police à empattements aux grands titres et garde une police système pour les libellés et les textes. Les composants partagent les espacements de 8, 12, 16 et 20 dp, des formes arrondies et une cible tactile d’au moins 48 dp.
-- Les cartes réutilisables ont un rayon de 24 dp et une ombre de 2 dp. Informations les utilise déjà pour la bibliothèque, les détails de voyage et l’apparence.
+- Les trois onglets partagent un bandeau photo fondu, un titre à empattements en italique et un filet sous le titre. Autour de moi et Informations reprennent les cartes sans ombre, aux coins de 12 dp et au contour fin, avec un fond teinté pour les cartes principales.
 
 ### Programme
 
@@ -17,6 +17,8 @@ La maquette de l’escapade vélo sert de référence pour les bandeaux photo, l
 - La carte de progression présente un anneau, le nombre d’activités terminées et le nombre d’activités ignorées. La timeline nomme les cinq états. Une coche marque les activités terminées. Un fond vert clair met en évidence l’activité en cours.
 - Les icônes sont choisies d’après les actions et les données de l’étape, avec un pictogramme de visite par défaut. Les actions du pack restent accessibles sur chaque carte. La flèche de détail révèle la description, le lieu et les commandes de progression et d’ajustement.
 - Le bandeau utilise la photo du voyage. Une miniature s’affiche lorsque l’activité référence une image. Le chargement se fait depuis les fichiers privés du voyage, hors ligne et à taille limitée. Une illustration générique s’affiche pour une couverture absente ou une image illisible. Une activité sans référence d’image conserve une carte compacte.
+
+- Pour une tuile pause, « À proximité » ouvre le choix Restaurants, Boulangeries et Supermarchés. Les raccourcis Boulangeries et Restaurants hérités des packs sont masqués dans ces tuiles.
 
 ### Autour de moi
 

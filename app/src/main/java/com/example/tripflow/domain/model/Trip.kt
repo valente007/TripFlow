@@ -22,9 +22,11 @@ data class Trip(
 
 enum class TripType { PLANNING, ROADTRIP }
 
-enum class RoadMode(val navigation: NavigationMode) {
-    CYCLING(NavigationMode.CYCLING), MOTORCYCLE(NavigationMode.MOTORCYCLE),
-    DRIVING(NavigationMode.DRIVING), WALKING(NavigationMode.WALKING),
+enum class RoadMode(val navigation: NavigationMode, val defaultWaypointAlertMeters: Int) {
+    CYCLING(NavigationMode.CYCLING, 200),
+    MOTORCYCLE(NavigationMode.MOTORCYCLE, 1_500),
+    DRIVING(NavigationMode.DRIVING, 2_000),
+    WALKING(NavigationMode.WALKING, 100),
 }
 
 enum class EntryType { ACTIVITY, ROUTE, WAYPOINT, PAUSE, LODGING }
@@ -58,6 +60,9 @@ data class TripActivity(
     val departure: TripLocation? = null,
     val alertMeters: Int? = null,
 )
+
+internal fun TripActivity.waypointAlertMeters(roadMode: RoadMode?): Int? =
+    if (type == EntryType.WAYPOINT) alertMeters ?: roadMode?.defaultWaypointAlertMeters else null
 
 @Serializable
 data class TripLocation(

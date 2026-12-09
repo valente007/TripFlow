@@ -79,6 +79,7 @@ import com.example.tripflow.domain.model.ProgramAction
 import com.example.tripflow.domain.model.ProgramEntry
 import com.example.tripflow.domain.model.TripAction
 import com.example.tripflow.domain.model.TripActivity
+import com.example.tripflow.domain.model.waypointAlertMeters
 import com.example.tripflow.domain.model.TripLocation
 import com.example.tripflow.domain.model.mapLabel
 import com.example.tripflow.domain.model.overlaps
@@ -131,7 +132,7 @@ fun ProgramScreen(
     val trackingEntries = activeDay?.program(state.progress[activeDay.id].orEmpty()) ?: entries
     val tracking = rememberRoadTracking(
         state.trip.id, trackingEntries, activeDay != null && locationAllowed && !state.loading && !library.busy,
-        viewModel::findTripFile, onWaypoint,
+        state.trip.roadMode, viewModel::findTripFile, onWaypoint,
         recordVisits = { ids -> activeDay?.let { viewModel.recordVisits(state.trip.id, it.id, ids) } },
     ).takeIf { activeDay == null || activeDay.id == day?.id }
 
@@ -279,7 +280,7 @@ fun ProgramScreen(
                         },
                         editRoutes = routeTitles - id,
                         overlaps = !state.roadTrip && !nested && roots.overlaps(entry),
-                        mode = state.trip.roadMode?.navigation,
+                        roadMode = state.trip.roadMode,
                         distance = distance,
                         estimatedTime = estimateDistance?.takeIf { cycle }?.let {
                             val clock = SimpleDateFormat("HH:mm", Locale.getDefault()).apply {
@@ -412,7 +413,7 @@ private fun TimelineActivity(
     editTypes: List<EntryType>,
     editRoutes: Map<String, String>,
     overlaps: Boolean,
-    mode: NavigationMode?,
+    roadMode: RoadMode?,
     distance: Double?,
     estimatedTime: String?,
     onAction: (ProgramAction) -> Unit,
@@ -421,6 +422,7 @@ private fun TimelineActivity(
     onTripAction: (TripAction) -> Unit,
 ) {
     val activity = entry.activity
+    val mode = roadMode?.navigation
     val route = entry.type == EntryType.ROUTE
     val status = when {
         !route && entry.progress.status in listOf(ActivityStatus.IN_PROGRESS, ActivityStatus.PAUSED) ->
@@ -444,9 +446,12 @@ private fun TimelineActivity(
         action.type == ActionType.DOCUMENT || action.type == ActionType.WEBSITE ||
             (action.type == ActionType.MESSAGE && action.url != null)
     }.sortedByDescending { it.primary }
-    val shortcuts = activity.actions.filter {
-        it.type in listOf(ActionType.PHONE, ActionType.MESSAGE, ActionType.COPY_ADDRESS,
-            ActionType.RIDE_HAILING, ActionType.NEARBY_SEARCH) && it !in links
+    val shortcuts = activity.actions.filter { action ->
+        val category = action.category ?: action.label
+        val coveredByPauseMenu = entry.type == EntryType.PAUSE && action.type == ActionType.NEARBY_SEARCH &&
+            listOf("boulanger", "bakery", "bakeries", "restaurant").any { category.contains(it, ignoreCase = true) }
+        action.type in listOf(ActionType.PHONE, ActionType.MESSAGE, ActionType.COPY_ADDRESS,
+            ActionType.RIDE_HAILING, ActionType.NEARBY_SEARCH) && action !in links && !coveredByPauseMenu
     }
     when (dialog) {
         "pause_nearby" -> AlertDialog(
@@ -735,7 +740,7 @@ private fun TimelineActivity(
                         entry.progress.edit?.comment?.takeIf(String::isNotBlank),
                         activity.location?.name,
                         activity.practicalInfo,
-                        activity.alertMeters?.let { stringResource(R.string.waypoint_alert_distance, it) },
+                        activity.waypointAlertMeters(roadMode)?.let { stringResource(R.string.waypoint_alert_distance, it) },
                     )
                     if (route && notes.isNotEmpty()) {
                         TextButton(onClick = { routeNotesExpanded = !routeNotesExpanded }) {

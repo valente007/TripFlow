@@ -47,9 +47,10 @@ import com.example.tripflow.ui.LibraryNotice
 import com.example.tripflow.ui.TripActionButton
 import com.example.tripflow.ui.TripFlowViewModel
 import com.example.tripflow.ui.theme.TripHero
+import com.example.tripflow.ui.theme.rememberTripPhoto
 import com.example.tripflow.ui.theme.TripPhoto
 import com.example.tripflow.ui.theme.TripSpacing
-import com.example.tripflow.ui.theme.TripSurfaceCard
+import com.example.tripflow.ui.theme.TripOutlinedCard
 import java.io.File
 
 @Composable
@@ -87,18 +88,21 @@ internal fun InformationScreen(
     }
 
     LazyColumn(
-        contentPadding = PaddingValues(TripSpacing.screen),
+        contentPadding = PaddingValues(
+            start = TripSpacing.screen, end = TripSpacing.screen, bottom = TripSpacing.screen,
+        ),
         verticalArrangement = Arrangement.spacedBy(TripSpacing.medium),
     ) {
         item {
             TripHero(
-                trip.id, trip.coverImage, viewModel::findTripFile,
-                stringResource(R.string.tab_information), minHeight = 144.dp,
+                stringResource(R.string.tab_information),
+                rememberTripPhoto(trip.id, trip.coverImage, viewModel::findTripFile),
+                trip.coverImage != null,
             )
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
-                Text(stringResource(R.string.trip_library), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.trip_library), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
                 Button(
                     onClick = { picker.launch(arrayOf("*/*")) },
                     enabled = enabled,
@@ -153,12 +157,12 @@ internal fun InformationScreen(
             )
         }
         item {
-            Text(stringResource(R.string.trip_information), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.trip_information), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
         }
         item { TripInformationShortcuts(trip, reminders, enabled, onTripAction) }
         if (trip.information.isEmpty()) item { Text(stringResource(R.string.no_information)) }
         items(trip.information) { entry ->
-            TripSurfaceCard(Modifier.fillMaxWidth()) {
+            TripOutlinedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(TripSpacing.card), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(entry.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                     Text(entry.text)
@@ -184,9 +188,10 @@ private fun TripCard(
     onDelete: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    TripSurfaceCard(
+    TripOutlinedCard(
         Modifier.fillMaxWidth(),
         containerColor = if (active) colors.primaryContainer else colors.surface,
+        emphasized = active,
     ) {
         Column(Modifier.padding(TripSpacing.card), verticalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
             Row(
