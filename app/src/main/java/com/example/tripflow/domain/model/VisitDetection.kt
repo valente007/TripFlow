@@ -15,6 +15,6 @@ internal class VisitDetection {
 }
 
 internal val ProgramEntry.canRecordVisit: Boolean
-    get() = type != EntryType.ROUTE && activity.location?.latitude != null &&
+    get() = type != EntryType.ROUTE && type != EntryType.TRANSFER && activity.location?.latitude != null &&
         activity.location.longitude != null &&
         progress.status in listOf(ActivityStatus.UPCOMING, ActivityStatus.IN_PROGRESS, ActivityStatus.PAUSED)

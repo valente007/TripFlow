@@ -9,6 +9,7 @@ import com.example.tripflow.domain.model.NavigationMode
 import com.example.tripflow.domain.model.Trip
 import com.example.tripflow.domain.model.TripAction
 import com.example.tripflow.domain.model.TripActivity
+import com.example.tripflow.domain.model.TransferMode
 import com.example.tripflow.domain.model.TripDay
 import com.example.tripflow.domain.model.TripInformation
 import com.example.tripflow.domain.model.TripLocation
@@ -78,6 +79,10 @@ internal object TripJson {
                 valid(entry.type != EntryType.ROUTE || entry.routeId == null)
                 valid(entry.type != EntryType.ROUTE || (entry.departure != null && entry.location != null &&
                     entry.startTime != null && entry.endTime != null && entry.startTime < entry.endTime))
+                valid((entry.type == EntryType.TRANSFER) == (entry.transferMode != null))
+                valid(entry.serviceNumber == null || entry.type == EntryType.TRANSFER)
+                valid(entry.type != EntryType.TRANSFER || (entry.departure != null && entry.location != null &&
+                    entry.startTime != null && entry.endTime != null && entry.startTime <= entry.endTime))
                 valid(entry.alertMeters == null || entry.type == EntryType.WAYPOINT)
                 valid((entry.roadMode == null && entry.distanceMeters == null) || entry.type == EntryType.ROUTE)
                 valid(entry.type != EntryType.WAYPOINT || (
@@ -102,8 +107,8 @@ internal object TripJson {
 
     private fun activity(fields: JsonObject, schemaVersion: Int?): TripActivity {
         fields.only("id", "title", "actions", "description", "startTime", "endTime", "fixed", "optional",
-            "location", "image", "type", "routeId", "practicalInfo", "departure", "alertMeters", "roadMode", "distanceMeters")
-        if (schemaVersion == 1) valid(fields.keys.none { it in setOf("type", "routeId", "practicalInfo", "departure", "alertMeters", "roadMode", "distanceMeters") })
+            "location", "image", "type", "routeId", "practicalInfo", "departure", "alertMeters", "roadMode", "distanceMeters", "transferMode", "serviceNumber")
+        if (schemaVersion == 1) valid(fields.keys.none { it in setOf("type", "routeId", "practicalInfo", "departure", "alertMeters", "roadMode", "distanceMeters", "transferMode", "serviceNumber") })
         val actions = fields.objects("actions").map(::action)
         valid(actions.count { it.primary } <= 1)
         return TripActivity(
@@ -122,6 +127,8 @@ internal object TripJson {
             practicalInfo = fields.optionalText("practicalInfo"),
             departure = fields["departure"]?.let { location(it as? JsonObject ?: invalid()) },
             roadMode = fields.option<RoadMode>("roadMode"),
+            transferMode = fields.option<TransferMode>("transferMode"),
+            serviceNumber = fields.optionalText("serviceNumber"),
             distanceMeters = fields.primitive("distanceMeters")?.let {
                 valid(!it.isString)
                 it.intOrNull?.takeIf { meters -> meters > 0 } ?: invalid()

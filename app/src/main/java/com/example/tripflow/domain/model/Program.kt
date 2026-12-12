@@ -38,6 +38,9 @@ private fun TripActivity.validEditDetails(): Boolean =
             (it.latitude != null && it.longitude != null && it.latitude in -90.0..90.0 && it.longitude in -180.0..180.0))
     } && (roadMode == null || type == EntryType.ROUTE) && (type != EntryType.WAYPOINT || (routeId != null && location?.latitude != null)) &&
         (type != EntryType.ROUTE || routeId == null) &&
+    (if (type == EntryType.TRANSFER) {
+        transferMode != null && departure != null && location != null && startTime != null && endTime != null
+    } else transferMode == null && serviceNumber == null) &&
     (distanceMeters == null || (type == EntryType.ROUTE && distanceMeters > 0)) &&
         (alertMeters == null || (type == EntryType.WAYPOINT && alertMeters in 1..5000)) &&
         (image == null || image.isAssetPath("images", setOf("jpg", "jpeg", "png", "webp"))) &&

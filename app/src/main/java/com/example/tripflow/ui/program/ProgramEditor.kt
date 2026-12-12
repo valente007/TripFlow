@@ -26,6 +26,7 @@ import com.example.tripflow.domain.model.EntryType
 import com.example.tripflow.domain.model.NavigationMode
 import com.example.tripflow.domain.model.TripAction
 import com.example.tripflow.domain.model.TripActivity
+import com.example.tripflow.domain.model.TransferMode
 import com.example.tripflow.domain.model.mapLabel
 import com.example.tripflow.ui.theme.TripSpacing
 import kotlinx.serialization.json.Json
@@ -59,12 +60,15 @@ internal fun ProgramEditor(
     val routeMeters = distanceInput.trim().replace(',', '.').toDoubleOrNull()?.times(1_000)
         ?.takeIf { it in 1.0..Int.MAX_VALUE.toDouble() }?.roundToInt()
     val updateDetails = { update: TripActivity -> detailsJson = Json.encodeToString(update) }
+    val isTransfer = details?.type == EntryType.TRANSFER
     val snapshot = details?.copy(
         title = name.trim(),
         startTime = start.clean(),
         endTime = end.clean(),
         location = destination.toLocation(),
-        departure = if (details.type == EntryType.ROUTE) departure.toLocation() else null,
+        departure = if (details.type == EntryType.ROUTE || isTransfer) departure.toLocation() else null,
+        transferMode = details.transferMode.takeIf { isTransfer },
+        serviceNumber = details.serviceNumber?.clean().takeIf { isTransfer },
         roadMode = details.roadMode.takeIf { details.type == EntryType.ROUTE },
         distanceMeters = routeMeters.takeIf { details.type == EntryType.ROUTE },
         alertMeters = if (details.type == EntryType.WAYPOINT) alert.toIntOrNull() else null,
@@ -83,7 +87,8 @@ internal fun ProgramEditor(
     val changesFixedTime = fixed && (edit.startTime != initial.startTime || edit.endTime != initial.endTime ||
         snapshot?.fixed == false)
     val valid = edit.isValid() && (snapshot == null || (
-        destination.valid && (snapshot.type != EntryType.ROUTE || (departure.valid && (distanceInput.isBlank() || routeMeters != null))) &&
+        destination.valid && (!isTransfer || departure.valid) &&
+            (snapshot.type != EntryType.ROUTE || (departure.valid && (distanceInput.isBlank() || routeMeters != null))) &&
             (snapshot.type != EntryType.WAYPOINT || alert.isBlank() || alert.toIntOrNull() != null) &&
             (snapshot.routeId == initial.details?.routeId || snapshot.routeId == null || snapshot.routeId in routes)
         ))
@@ -125,7 +130,7 @@ internal fun ProgramEditor(
                     EditorField(details.practicalInfo.orEmpty(), { updateDetails(details.copy(practicalInfo = it)) },
                         R.string.entry_practical_info, multiline = true)
                     LocationFields(
-                        if (details.type == EntryType.ROUTE) R.string.entry_destination else R.string.entry_place,
+                        if (details.type == EntryType.ROUTE || isTransfer) R.string.entry_destination else R.string.entry_place,
                         destination,
                     ) { destinationJson = Json.encodeToString(it) }
                     if (details.type == EntryType.ROUTE) {
@@ -141,6 +146,23 @@ internal fun ProgramEditor(
                             updateDetails(details.copy(roadMode = it))
                         }
                         EditorField(distanceInput, { distanceInput = it }, R.string.entry_route_distance_km)
+                        LocationFields(R.string.entry_departure, departure) { departureJson = Json.encodeToString(it) }
+                    }
+                    if (isTransfer) {
+                        val labels = mapOf(
+                            TransferMode.TRAIN to stringResource(R.string.transfer_train),
+                            TransferMode.BUS to stringResource(R.string.transfer_bus),
+                            TransferMode.BOAT to stringResource(R.string.transfer_boat),
+                            TransferMode.PLANE to stringResource(R.string.transfer_plane),
+                            TransferMode.TAXI to stringResource(R.string.transfer_taxi),
+                        )
+                        val chooseMode = stringResource(R.string.transfer_choose_mode)
+                        EditorChoice(
+                            stringResource(R.string.transfer_mode), details.transferMode,
+                            TransferMode.entries, { labels[it] ?: chooseMode },
+                        ) { updateDetails(details.copy(transferMode = it)) }
+                        EditorField(details.serviceNumber.orEmpty(), { updateDetails(details.copy(serviceNumber = it)) },
+                            R.string.transfer_service_number)
                         LocationFields(R.string.entry_departure, departure) { departureJson = Json.encodeToString(it) }
                     }
                     if (details.type == EntryType.WAYPOINT) {

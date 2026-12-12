@@ -1,0 +1,15 @@
+<resources>
+    <string name="entry_type_transfer">Transfert</string>
+    <string name="transfer_mode">Moyen de transport</string>
+    <string name="transfer_choose_mode">Choisir un moyen de transport</string>
+    <string name="transfer_train">Train</string>
+    <string name="transfer_bus">Bus</string>
+    <string name="transfer_boat">Bateau</string>
+    <string name="transfer_plane">Avion</string>
+    <string name="transfer_taxi">Taxi</string>
+    <string name="transfer_service_number">Numéro de service</string>
+    <string name="transfer_departure">Départ · %1$s</string>
+    <string name="transfer_arrival">Arrivée · %1$s</string>
+    <string name="transfer_service">Service %1$s</string>
+    <string name="transfer_endpoints">%1$s → %2$s</string>
+</resources>

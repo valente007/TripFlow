@@ -106,6 +106,7 @@ internal fun EntryType.editorLabel(): Int = when (this) {
     EntryType.WAYPOINT -> R.string.entry_type_waypoint
     EntryType.PAUSE -> R.string.entry_type_pause
     EntryType.LODGING -> R.string.entry_type_lodging
+    EntryType.TRANSFER -> R.string.entry_type_transfer
 }
 
 internal fun ActionType.actionEditorLabel(): Int = when (this) {

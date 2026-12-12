@@ -81,6 +81,7 @@ import com.example.tripflow.domain.model.ProgramAction
 import com.example.tripflow.domain.model.ProgramEntry
 import com.example.tripflow.domain.model.TripAction
 import com.example.tripflow.domain.model.TripActivity
+import com.example.tripflow.domain.model.TransferMode
 import com.example.tripflow.domain.model.TileDirection
 import com.example.tripflow.domain.model.moveTile
 import com.example.tripflow.domain.model.ReminderSettings
@@ -337,7 +338,12 @@ internal fun ProgramScreen(
                         },
                         onEdit = { edit, saved -> viewModel.editActivity(entry.activity.id, edit, saved) },
                         onDelete = { viewModel.deleteActivity(entry.activity.id) },
-                        onTripAction = { onTripAction(state.trip.id, it, entry.activity.location) },
+                        onTripAction = { action ->
+                            val location = if (entry.type == EntryType.TRANSFER && action.type == ActionType.MAP_POINT) {
+                                entry.activity.departure
+                            } else entry.activity.location
+                            onTripAction(state.trip.id, action, location)
+                        },
                         )
                     }
                     Box(Modifier.fillMaxWidth().graphicsLayer {
@@ -477,6 +483,7 @@ private fun TimelineActivity(
     val activity = entry.activity
     val mode = roadMode?.navigation
     val route = entry.type == EntryType.ROUTE
+    val transfer = entry.type == EntryType.TRANSFER
     val status = when {
         dayPaused && entry.type == EntryType.ROUTE && entry.progress.status == ActivityStatus.IN_PROGRESS -> ActivityStatus.PAUSED
         !route && entry.progress.status in listOf(ActivityStatus.IN_PROGRESS, ActivityStatus.PAUSED) ->
@@ -748,6 +755,12 @@ private fun TimelineActivity(
                         style = if (route) MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif)
                         else MaterialTheme.typography.titleMedium,
                     )
+                    if (transfer && activity.departure != null && activity.location != null) {
+                        val endpoints = stringResource(R.string.transfer_endpoints, activity.departure.name, activity.location.name)
+                        if (endpoints != activityName) {
+                            Text(endpoints, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
                     Text(
                         when {
                             distance != null && status == ActivityStatus.UPCOMING ->
@@ -783,7 +796,7 @@ private fun TimelineActivity(
                         maxSide = 960,
                     )
                 }
-                val showMap = !route && activity.location != null
+                val showMap = !route && (if (transfer) activity.departure else activity.location) != null
                 val showNearby = entry.type == EntryType.PAUSE
                 if (showMap || showNearby || canFinishStep || canReactivateStep) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
@@ -826,10 +839,15 @@ private fun TimelineActivity(
                     }
                 }
                 if (showDetails) {
+                    if (transfer) {
+                        activity.departure?.let { Text(stringResource(R.string.transfer_departure, it.mapLabel())) }
+                        activity.location?.let { Text(stringResource(R.string.transfer_arrival, it.mapLabel())) }
+                        activity.serviceNumber?.let { Text(stringResource(R.string.transfer_service, it)) }
+                    }
                     val notes = listOfNotNull(
                         activity.description,
                         entry.progress.edit?.comment?.takeIf(String::isNotBlank),
-                        activity.location?.name,
+                        activity.location?.name?.takeUnless { transfer },
                         activity.practicalInfo,
                         alertRadius?.let { stringResource(R.string.waypoint_alert_distance, it) },
                     )
@@ -927,6 +945,13 @@ private fun ProgramEntry.activityIcon(mode: NavigationMode?): Int = when (type) 
     EntryType.ACTIVITY -> R.drawable.ic_activity_flag
     EntryType.PAUSE -> R.drawable.ic_activity_pause
     EntryType.LODGING -> R.drawable.ic_activity_lodging
+    EntryType.TRANSFER -> when (activity.transferMode) {
+        TransferMode.BUS -> R.drawable.ic_transfer_bus
+        TransferMode.BOAT -> R.drawable.ic_transfer_boat
+        TransferMode.PLANE -> R.drawable.ic_transfer_plane
+        TransferMode.TAXI -> R.drawable.ic_transfer_taxi
+        TransferMode.TRAIN, null -> R.drawable.ic_activity_transit
+    }
     EntryType.ROUTE -> when (activity.roadMode?.navigation ?: activity.actions.firstOrNull { it.type == ActionType.NAVIGATION }?.mode ?: mode) {
         NavigationMode.CYCLING -> R.drawable.ic_activity_bike
         NavigationMode.MOTORCYCLE -> R.drawable.ic_activity_motorcycle

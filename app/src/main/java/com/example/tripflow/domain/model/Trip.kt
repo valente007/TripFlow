@@ -30,7 +30,9 @@ enum class RoadMode(val navigation: NavigationMode, val defaultWaypointAlertMete
     WALKING(NavigationMode.WALKING, 100),
 }
 
-enum class EntryType { ACTIVITY, ROUTE, WAYPOINT, PAUSE, LODGING }
+enum class EntryType { ACTIVITY, ROUTE, WAYPOINT, PAUSE, LODGING, TRANSFER }
+
+enum class TransferMode { TRAIN, BUS, BOAT, PLANE, TAXI }
 
 data class NearbyPoint(val category: String, val location: TripLocation)
 
@@ -62,6 +64,8 @@ data class TripActivity(
     val alertMeters: Int? = null,
     val roadMode: RoadMode? = null,
     val distanceMeters: Int? = null,
+    val transferMode: TransferMode? = null,
+    val serviceNumber: String? = null,
 )
 
 internal fun TripActivity.waypointAlertMeters(roadMode: RoadMode?): Int? =

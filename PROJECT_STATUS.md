@@ -507,3 +507,9 @@ Le 6 décembre 2026, l’APK du socle graphique a été signé avec la clé de d
 
 - Version 1.0.1 (build 2). Sur les activités, pauses, hébergements et points de passage terminés, Réactiver remplace Terminer au même emplacement. La réouverture d’une journée conserve la règle d’une seule journée ouverte.
 - assembleDebug réussi. Les 70 tests du dépôt passent. Le test local non suivi RennesPackCheck échoue toujours. Vérification sur le Vivo en attente.
+
+### Tuiles de transfert
+
+- Version 1.1.0 (build 3). Programme et le format .trip v2 prennent en charge le train, le bus, le bateau, l’avion et le taxi. Le transfert réunit les horaires de la journée, les lieux de départ et d’arrivée, le numéro de service facultatif et les liens utiles. La carte ouvre le départ. La progression manuelle de l’étape utilise Terminer et Réactiver, sans suivi GPS propre au transfert.
+- Schéma et documentation du format mis à jour. assembleDebug réussi. Le nouveau test valide l’import des cinq modes et le rejet des transferts incomplets. 71 tests passent. Seul le test local non suivi RennesPackCheck échoue toujours.
+- Prochaine étape, vérifier le rendu et l’ouverture de la carte sur téléphone. Version validée et confirmée dans les métadonnées APK.

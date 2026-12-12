@@ -24,7 +24,7 @@ L’import refuse une référence hors de ce dossier ou sans fichier corresponda
 
 Le manifeste utilise `schemaVersion: 2`. Le champ `type` du voyage vaut `planning` ou `roadtrip`. Un roadtrip précise obligatoirement `roadMode` parmi `cycling`, `motorcycle`, `driving` et `walking`. Un planning n’a pas de locomotion globale.
 
-La liste `days[].activities` accepte cinq types de tuiles.
+La liste `days[].activities` accepte six types de tuiles.
 
 | Champ `type` | Contenu |
 | --- | --- |
@@ -33,6 +33,7 @@ La liste `days[].activities` accepte cinq types de tuiles.
 | `lodging` | Hôtel ou autre hébergement, avec les mêmes champs qu’une activité. |
 | `route` | Trajet avec départ `departure`, destination `location` et heures de départ et d’arrivée. Une action `gpx_navigation` fournit éventuellement la trace. L’application peut ouvrir un itinéraire externe vers la destination. |
 | `waypoint` | Point de passage du roadtrip avec coordonnées et `routeId` obligatoire. Les heures sont facultatives. `alertMeters` accepte un seuil de 1 à 5 000 m sur la trace. |
+| `transfer` | Train, bus, bateau, avion ou taxi. `transferMode` vaut `train`, `bus`, `boat`, `plane` ou `taxi`. `departure`, `location`, `startTime` et `endTime` sont obligatoires. `serviceNumber` est facultatif. « Voir sur la carte » ouvre le lieu de départ. |
 
 `routeId` désigne un trajet de la même journée. Une activité sans rattachement explicite est affichée dans le trajet qui contient son créneau si ce trajet est unique. Une activité ou un trajet accepte les liens existants dans `actions`.
 

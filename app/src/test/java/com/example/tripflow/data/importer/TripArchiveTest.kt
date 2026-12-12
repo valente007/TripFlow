@@ -67,6 +67,30 @@ class TripArchiveTest {
     }
 
     @Test
+    fun acceptsAllTransferModesAndRequiresBothEndpoints() {
+        val v2Manifest = """{"schemaVersion":2,"tripId":"test"}"""
+        val planning = baseTrip.replaceFirst("{", """{"type":"planning",""")
+        val departure = """"departure":{"name":"Gare de départ"},"""
+        val arrival = """"location":{"name":"Gare d'arrivée"},"""
+        val transfer = planning.replace(
+            """"title":"Visite",""",
+            """"title":"Transfert","type":"transfer","transferMode":"train","endTime":"10:00","serviceNumber":"TER 42",$departure$arrival""",
+        )
+        for (mode in listOf("train", "bus", "boat", "plane", "taxi")) {
+            val archive = pack(manifestJson = v2Manifest, tripJson = transfer.replace("train", mode))
+            val entry = TripArchive().unpack(archive.inputStream(), temp.newFile(), temp.newFolder())
+                .trip.days.single().activities.single()
+            assertEquals(mode.uppercase(), entry.transferMode?.name)
+            assertEquals("Gare de départ", entry.departure?.name)
+            assertEquals("Gare d'arrivée", entry.location?.name)
+            assertEquals("TER 42", entry.serviceNumber)
+        }
+        for (field in listOf(departure, arrival, """"transferMode":"train",""")) {
+            reject(ImportProblem.CONTENT, pack(manifestJson = v2Manifest, tripJson = transfer.replace(field, "")))
+        }
+    }
+
+    @Test
     fun rejectsTraversalAndLinkEntries() {
         val staging = temp.newFolder()
         val output = staging.resolve("files").apply { mkdir() }

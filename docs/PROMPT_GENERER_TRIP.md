@@ -83,7 +83,7 @@ les horaires et les liens ou documents utiles. Ne crée pas de valeur
 roadMode « train », « plane » ou « ferry ». transportModes sert à décrire
 les transports du voyage et ne remplace ni roadMode ni mode.
 
-## Les cinq types de tuiles
+## Les six types de tuiles
 
 Toutes les tuiles exigent id, title et actions (liste vide si nécessaire).
 Les champs communs sont description, startTime, endTime, location, practicalInfo,
@@ -98,6 +98,7 @@ longitude. Fournis les deux coordonnées ensemble (WGS84, en degrés décimaux).
 | route | Déplacement d’un départ vers une destination | Exige departure, location, startTime et endTime avec startTime strictement avant endTime. departure et location sont des lieux. Le titre peut indiquer « Départ → Destination ». roadMode et distanceMeters sont facultatifs. |
 | waypoint | Repère ou point d’intérêt sur un trajet, avec un arrêt facultatif | Roadtrip uniquement. Exige routeId et location avec latitude et longitude. Aucun horaire obligatoire. alertMeters est un entier facultatif de 1 à 5 000 m et remplace la valeur par défaut du mode. |
 | pause | Repas, pause café ou repos | Peut comporter un lieu et un créneau. La tuile propose une recherche à proximité pour les restaurants, boulangeries et supermarchés. |
+| transfer | Train, bus, bateau, avion ou taxi | Renseigne transferMode (train, bus, boat, plane ou taxi), departure (embarquement ou prise en charge), location (arrivée), startTime et endTime. Ajoute serviceNumber si connu et les billets ou réservations dans actions. Voir sur la carte ouvre departure. |
 | lodging | Hôtel, camping ou autre hébergement | Indique l’adresse, les horaires utiles et les liens ou documents fournis. Pour la dernière tuile, startTime peut représenter l’heure d’arrivée au logement. |
 
 Utilise routeId pour rattacher une activité, une pause, un logement ou un
