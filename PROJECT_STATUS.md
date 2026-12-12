@@ -472,3 +472,38 @@ Le 6 décembre 2026, l’APK du socle graphique a été signé avec la clé de d
 - Version 1.0.1 (build 2). Suppression du trait en bas des tuiles de Programme. Paramètres affiche le nom de version et le numéro de build du paquet installé. Les valeurs sont définies par versionName et versionCode dans Gradle.
 - `assembleDebug` et les 70 tests de `testDebugUnitTest` ont réussi. L’émulateur API 37 a confirmé les métadonnées Android et l’affichage « TripFlow 1.0.1 · build 2 » en bas de Paramètres. Le nouveau rendu des tuiles reste à vérifier sur le Vivo.
 - TripFlow 1.0.1 (build 2) a été installé sur le Vivo V2413 et vérifié au premier plan.
+
+### Titres longs des tuiles dans Programme
+
+- Version 1.0.1 (build 2). Le chevron est sur la ligne de l’horaire pour libérer la largeur du titre. Dans les titres de trajet, les traits d’union permettent le retour à la ligne et la flèche reste liée au début de la destination.
+- assembleDebug réussi. Sur 71 tests exécutés, les 70 tests du dépôt passent. Le test local non suivi RennesPackCheck échoue toujours sur son assertion concernant le pack Rennes.
+- Prochaine validation sur le Vivo avec le trajet Arromanches-les-Bains → Port-en-Bessin-Huppain de la capture.
+
+### Bouton Terminer sur les étapes
+
+- Version 1.0.1 (build 2). Les activités, pauses, hébergements et points de passage à terminer ont une commande visible à côté de la carte lorsqu’un lieu est disponible, y compris dans les trajets. La commande réutilise la même action de progression que l’ancien raccourci du menu. Les trajets conservent leurs commandes.
+- assembleDebug réussi. Les 70 tests du dépôt passent. Le test local non suivi RennesPackCheck échoue toujours sur son assertion concernant le pack Rennes.
+- Vérification sur téléphone en attente. L’intégration des photos fera l’objet d’une validation graphique avant modification.
+
+### Bandeaux photo dans les tuiles Programme
+
+- Version 1.0.1 (build 2). Les photos occupent la largeur utile entre le statut et les actions, avec des coins arrondis. Bandeau de 120 dp pour les trajets et de 88 dp pour les autres tuiles, imbriquées ou autonomes. Le rendu réutilise le chargement local et le visuel de remplacement existants. Les tuiles sans photo ne réservent aucun espace pour le bandeau.
+- assembleDebug réussi. Les 70 tests du dépôt passent. Le test local non suivi RennesPackCheck échoue toujours sur son assertion concernant le pack Rennes.
+- Prochaine étape sur le Vivo, comparer les tuiles avec photo dans un trajet déplié et hors trajet.
+
+### Réactivation d’un hébergement terminé
+
+- Version 1.0.1 (build 2). Réactiver apparaît directement sur la tuile d’hébergement terminée et remet cette étape à venir. Une journée terminée peut rouvrir si aucune autre journée n’est en cours ou en pause. Elle repasse en cours si le logement est la destination finale, et en pause dans les autres cas. Les autres étapes gardent leur avancement.
+- assembleDebug réussi. Les 70 tests du dépôt passent. Le test local non suivi RennesPackCheck échoue toujours sur son assertion concernant le pack Rennes.
+- Vérification sur le Vivo en attente. Le rendu des bandeaux photo de la phase précédente a été validé.
+
+### Récapitulatif des trajets repliés
+
+- Version 1.0.1 (build 2). Les trajets repliés affichent sous leur statut le nombre d’étapes et le nombre de points de passage à partir des tuiles qu’ils contiennent. Le récapitulatif disparaît quand les tuiles sont dépliées et reste absent si le trajet est vide.
+- assembleDebug réussi. Les 70 tests du dépôt passent. Le test local non suivi RennesPackCheck échoue toujours sur son assertion concernant le pack Rennes.
+- Vérification visuelle sur le Vivo en attente.
+
+### Réactivation de toutes les étapes terminées
+
+- Version 1.0.1 (build 2). Sur les activités, pauses, hébergements et points de passage terminés, Réactiver remplace Terminer au même emplacement. La réouverture d’une journée conserve la règle d’une seule journée ouverte.
+- assembleDebug réussi. Les 70 tests du dépôt passent. Le test local non suivi RennesPackCheck échoue toujours. Vérification sur le Vivo en attente.

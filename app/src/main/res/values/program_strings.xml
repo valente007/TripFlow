@@ -132,4 +132,12 @@
         <item quantity="one">%d trajet sans distance</item>
         <item quantity="other">%d trajets sans distance</item>
     </plurals>
+    <plurals name="route_hidden_steps">
+        <item quantity="one">%d étape</item>
+        <item quantity="other">%d étapes</item>
+    </plurals>
+    <plurals name="route_hidden_waypoints">
+        <item quantity="one">%d point de passage</item>
+        <item quantity="other">%d points de passage</item>
+    </plurals>
 </resources>

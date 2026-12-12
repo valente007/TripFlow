@@ -17,6 +17,7 @@ import com.example.tripflow.domain.model.ActivityStatus
 import com.example.tripflow.domain.model.DayStatus
 import com.example.tripflow.domain.model.canRecordVisit
 import com.example.tripflow.domain.model.currentStatus
+import com.example.tripflow.domain.model.dayDestination
 import com.example.tripflow.domain.model.ActivityEdit
 import com.example.tripflow.domain.model.TripActivity
 import com.example.tripflow.domain.model.TileDirection
@@ -300,8 +301,19 @@ class TripFlowViewModel(
     fun act(activityId: String, action: ProgramAction) {
         val state = program.value
         val day = state.day ?: return
-        if (state.dayStatus(day) == DayStatus.FINISHED && action == ProgramAction.RESET) return
         val updated = state.entries.applyAction(activityId, action) ?: return
+        if (state.dayStatus(day) == DayStatus.FINISHED && action == ProgramAction.RESET) {
+            val completedStep = state.entries.any {
+                it.activity.id == activityId && it.type != EntryType.ROUTE &&
+                    it.progress.status == ActivityStatus.COMPLETED
+            }
+            if (!completedStep || state.openDay != null) return
+            val reopenedStatus = if (state.entries.dayDestination()?.activity?.id == activityId) {
+                DayStatus.IN_PROGRESS
+            } else DayStatus.PAUSED
+            saveDayChanges(mapOf(day.id to reopenedStatus), mapOf(day.id to updated))
+            return
+        }
         val startsRoute = action == ProgramAction.START && state.entries.any {
             it.activity.id == activityId && it.type == EntryType.ROUTE
         }

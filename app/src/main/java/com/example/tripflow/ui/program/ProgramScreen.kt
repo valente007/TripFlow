@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -57,9 +58,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -307,6 +307,7 @@ internal fun ProgramScreen(
                         nested = nested,
                         lastStop = nested && entry == stops.lastOrNull(),
                         groupExpanded = groupExpanded.takeIf { !nested && stops.isNotEmpty() },
+                        hiddenStops = if (!nested && !showStops) stops else emptyList(),
                         onToggleGroup = { groupChoice = !groupExpanded },
                         enabled = enabled,
                         saving = state.saving,
@@ -325,6 +326,7 @@ internal fun ProgramScreen(
                         allowRouteStart = allowRouteStart,
                         dayPaused = dayStatus == DayStatus.PAUSED,
                         dayClosed = dayStatus == DayStatus.FINISHED,
+                        canReopenDay = otherOpenDay == null,
                         plannedStop = tracking?.plannedStop == true,
                         distance = distance,
                         onAction = {
@@ -449,6 +451,7 @@ private fun TimelineActivity(
     nested: Boolean,
     lastStop: Boolean,
     groupExpanded: Boolean?,
+    hiddenStops: List<ProgramEntry>,
     onToggleGroup: () -> Unit,
     enabled: Boolean,
     saving: Boolean,
@@ -463,6 +466,7 @@ private fun TimelineActivity(
     allowRouteStart: Boolean,
     dayPaused: Boolean,
     dayClosed: Boolean,
+    canReopenDay: Boolean,
     plannedStop: Boolean,
     distance: Double?,
     onAction: (ProgramAction) -> Unit,
@@ -479,6 +483,10 @@ private fun TimelineActivity(
             ActivityStatus.UPCOMING
         else -> entry.progress.status
     }
+    val canFinishStep = !route && !dayClosed &&
+        status != ActivityStatus.SKIPPED && status != ActivityStatus.COMPLETED
+    val canReactivateStep = !route && status == ActivityStatus.COMPLETED &&
+        (!dayClosed || canReopenDay)
     val visited = !route && status == ActivityStatus.COMPLETED
     val muted = visited || status == ActivityStatus.SKIPPED
     var expanded by rememberSaveable(status) { mutableStateOf<Boolean?>(null) }
@@ -547,10 +555,12 @@ private fun TimelineActivity(
                 Column {
                     TextButton(onClick = { dialog = "edit" }) { Text(stringResource(R.string.entry_edit)) }
                     if (status != ActivityStatus.SKIPPED && status != ActivityStatus.COMPLETED) {
-                        TextButton(onClick = {
-                            dialog = null
-                            onAction(ProgramAction.MARK_COMPLETE)
-                        }) { Text(stringResource(R.string.program_finish_tile)) }
+                        if (route) {
+                            TextButton(onClick = {
+                                dialog = null
+                                onAction(ProgramAction.MARK_COMPLETE)
+                            }) { Text(stringResource(R.string.program_finish_tile)) }
+                        }
                         TextButton(onClick = {
                             dialog = null
                             onAction(ProgramAction.SKIP)
@@ -614,8 +624,6 @@ private fun TimelineActivity(
     val lineColor = colors.outlineVariant
     val background = colors.background
     val tickColor = colors.onPrimary
-    val inlinePhoto = nested && activity.image != null &&
-        LocalConfiguration.current.screenWidthDp >= 360 && LocalDensity.current.fontScale <= 1.25f
     val tileTextColor = if (muted) colors.onSurfaceVariant else colors.onSurface
     TripSurfaceCard(
         modifier = Modifier.fillMaxWidth().drawBehind {
@@ -705,60 +713,62 @@ private fun TimelineActivity(
                     },
                     activityName,
                 )
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
-                    if (inlinePhoto) {
-                        TripPhoto(
-                            tripId, activity.image, findFile,
-                            Modifier.size(width = 64.dp, height = 60.dp).clip(MaterialTheme.shapes.small),
-                            maxSide = 400,
-                        )
-                    }
-                    Column(
-                        Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
-                            Box(
-                                Modifier.size(32.dp).background(
-                                    if (muted) colors.surfaceVariant else colors.secondaryContainer,
-                                    CircleShape,
-                                ),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    painterResource(entry.activityIcon(mode)),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp),
-                                    tint = if (muted) colors.onSurfaceVariant else colors.onSecondaryContainer,
-                                )
-                            }
-                            Text(time, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
+                        Box(
+                            Modifier.size(32.dp).background(
+                                if (muted) colors.surfaceVariant else colors.secondaryContainer,
+                                CircleShape,
+                            ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                painterResource(entry.activityIcon(mode)),
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                                tint = if (muted) colors.onSurfaceVariant else colors.onSecondaryContainer,
+                            )
                         }
-                        Text(
-                            activityName,
-                            Modifier.semantics { heading() },
-                            color = tileTextColor,
-                            textDecoration = if (muted) TextDecoration.LineThrough else null,
-                            style = if (route) MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif)
-                            else MaterialTheme.typography.titleMedium,
-                        )
-                        Text(
-                            when {
-                                distance != null && status == ActivityStatus.UPCOMING ->
-                                    stringResource(R.string.waypoint_distance, km(distance))
-                                else -> stringResource(badge.first)
-                            },
-                            modifier = Modifier.background(badge.second, CircleShape)
-                                .padding(horizontal = TripSpacing.small, vertical = 4.dp),
-                            color = badge.third,
-                            style = MaterialTheme.typography.labelLarge,
-                        )
+                        Text(time, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                        IconButton(onClick = toggleDetails, modifier = Modifier.size(TripSpacing.touchTarget)) {
+                            Icon(
+                                painterResource(R.drawable.ic_day_next),
+                                contentDescription = detailsLabel,
+                                modifier = Modifier.rotate(if (showDetails) -90f else 90f),
+                            )
+                        }
                     }
-                    IconButton(onClick = toggleDetails, modifier = Modifier.size(TripSpacing.touchTarget)) {
-                        Icon(
-                            painterResource(R.drawable.ic_day_next),
-                            contentDescription = detailsLabel,
-                            modifier = Modifier.rotate(if (showDetails) -90f else 90f),
+                    Text(
+                        if (route) {
+                            activityName.replace("-", "-\u200B").replace("→ ", "→\u00A0")
+                        } else activityName,
+                        Modifier.semantics { heading() },
+                        color = tileTextColor,
+                        textDecoration = if (muted) TextDecoration.LineThrough else null,
+                        style = if (route) MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif)
+                        else MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        when {
+                            distance != null && status == ActivityStatus.UPCOMING ->
+                                stringResource(R.string.waypoint_distance, km(distance))
+                            else -> stringResource(badge.first)
+                        },
+                        modifier = Modifier.background(badge.second, CircleShape)
+                            .padding(horizontal = TripSpacing.small, vertical = 4.dp),
+                        color = badge.third,
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                    if (hiddenStops.isNotEmpty()) {
+                        val waypoints = hiddenStops.count { it.type == EntryType.WAYPOINT }
+                        val steps = hiddenStops.size - waypoints
+                        val summary = listOfNotNull(
+                            if (steps > 0) pluralStringResource(R.plurals.route_hidden_steps, steps, steps) else null,
+                            if (waypoints > 0) pluralStringResource(R.plurals.route_hidden_waypoints, waypoints, waypoints) else null,
+                        )
+                        Text(
+                            summary.joinToString(" · "),
+                            style = MaterialTheme.typography.labelLarge,
                         )
                     }
                 }
@@ -766,20 +776,30 @@ private fun TimelineActivity(
                 if (overlaps) {
                     Text(stringResource(R.string.entry_overlap), color = colors.error)
                 }
-                if (activity.image != null && !inlinePhoto) {
+                if (activity.image != null) {
                     TripPhoto(
                         tripId, activity.image, findFile,
-                        Modifier.size(width = 96.dp, height = 68.dp).clip(MaterialTheme.shapes.small),
-                        maxSide = 400,
+                        Modifier.fillMaxWidth().height(if (route) 120.dp else 88.dp).clip(MaterialTheme.shapes.small),
+                        maxSide = 960,
                     )
                 }
                 val showMap = !route && activity.location != null
                 val showNearby = entry.type == EntryType.PAUSE
-                if (showMap || showNearby) {
+                if (showMap || showNearby || canFinishStep || canReactivateStep) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
                         if (showMap) {
                             val map = TripAction(ActionType.MAP_POINT, stringResource(R.string.show_point_map))
                             TripActionButton(map, enabled) { onTripAction(map) }
+                        }
+                        if (canFinishStep) {
+                            TextButton(enabled = enabled, onClick = { onAction(ProgramAction.MARK_COMPLETE) }) {
+                                Text(stringResource(R.string.finish_activity))
+                            }
+                        }
+                        if (canReactivateStep) {
+                            TextButton(enabled = enabled, onClick = { onAction(ProgramAction.RESET) }) {
+                                Text(stringResource(R.string.reset_activity))
+                            }
                         }
                         if (showNearby) {
                             TextButton(enabled = enabled, onClick = { dialog = "pause_nearby" }) {
@@ -842,7 +862,9 @@ private fun TimelineActivity(
                             }
                         }
                     }
-                    if (!dayClosed && (status == ActivityStatus.COMPLETED || status == ActivityStatus.SKIPPED)) {
+                    if (!dayClosed && !canReactivateStep &&
+                        (status == ActivityStatus.COMPLETED || status == ActivityStatus.SKIPPED)
+                    ) {
                         Button(enabled = enabled, onClick = { onAction(ProgramAction.RESET) }) {
                             Text(stringResource(R.string.reset_activity))
                         }
