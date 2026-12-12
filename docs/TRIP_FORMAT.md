@@ -39,3 +39,7 @@ La liste `days[].activities` accepte cinq types de tuiles.
 Sans `alertMeters`, le rappel sur la trace utilise 100 m à pied, 200 m à vélo, 1 500 m à moto ou 2 000 m en voiture. Une valeur explicite du fichier est prioritaire.
 
 Les archives v1 restent importables et s’affichent en mode Planning. Les packs de v2 nécessitent la version de TripFlow qui comprend les nouveaux champs.
+
+Un trajet de version 2 accepte un champ facultatif `roadMode` valant `walking`, `cycling`, `motorcycle` ou `driving`. Ce mode prime sur le mode de l’action de navigation et sur le mode général du voyage.
+
+Un trajet de version 2 peut aussi définir `distanceMeters`, une distance prévue en mètres sous forme d’entier positif, par exemple `"distanceMeters": 12500` pour 12,5 km. TripFlow utilise la longueur du GPX si la trace est disponible, puis cette distance déclarée. Un trajet terminé contribue au cumul de la journée. L’avancement GPS d’un trajet en cours peut s’y ajouter si le trajet a une trace.

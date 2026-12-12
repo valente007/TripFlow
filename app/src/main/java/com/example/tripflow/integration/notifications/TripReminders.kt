@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.net.Uri
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -22,11 +23,14 @@ import com.example.tripflow.data.local.DemoTripRepository
 import com.example.tripflow.data.local.ProgressDatabase
 import com.example.tripflow.data.local.RoomProgressRepository
 import com.example.tripflow.data.local.RoomTripLibrary
+import com.example.tripflow.data.local.TripPreferences
+import com.example.tripflow.domain.model.RoadMode
 import com.example.tripflow.domain.model.ReminderKind
 import com.example.tripflow.domain.model.ReminderSettings
 import com.example.tripflow.domain.model.Trip
 import com.example.tripflow.domain.model.TripLocation
 import com.example.tripflow.domain.model.nearbyReminder
+import com.example.tripflow.domain.model.dayArrivalReminder
 import com.example.tripflow.domain.model.reminderPlan
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -40,6 +44,18 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
+internal data class DayArrivalTarget(val tripId: String, val dayId: String) {
+    fun uri(): Uri = Uri.Builder().scheme("tripflow").authority("day-arrival")
+        .appendPath(tripId).appendPath(dayId).build()
+
+    companion object {
+        fun from(intent: Intent?): DayArrivalTarget? {
+            val uri = intent?.data ?: return null
+            if (uri.scheme != "tripflow" || uri.authority != "day-arrival" || uri.pathSegments.size != 2) return null
+            return DayArrivalTarget(uri.pathSegments[0], uri.pathSegments[1])
+        }
+    }
+}
 internal interface TripReminders {
     val settings: StateFlow<ReminderSettings>
     val allowed: StateFlow<Boolean>
@@ -75,6 +91,10 @@ internal class AndroidTripReminders(private val context: Context) : TripReminder
                 .putBoolean("departures", settings.departures)
                 .putBoolean("nearby", settings.nearby)
                 .putInt("radius", settings.radiusMeters)
+                .putInt("waypoint_radius", settings.waypointRadiusMeters ?: 0)
+                .apply {
+                    RoadMode.entries.forEach { mode -> putInt("waypoint_radius_${mode.name}", settings.waypointRadii[mode] ?: 0) }
+                }
                 .apply()
             mutableSettings.value = settings
             if (!settings.enabled) notifications.cancelAll()
@@ -86,7 +106,8 @@ internal class AndroidTripReminders(private val context: Context) : TripReminder
         scheduling.withLock {
             mutableAllowed.value = canNotify()
             val settings = readSettings()
-            if (!settings.enabled || !allowed.value || (!settings.bookings && !settings.departures)) {
+            if (!settings.enabled || !allowed.value) {
+                notifications.cancel(ARRIVAL_TAG, 1)
                 alarm?.cancel(alarmIntent())
                 return@withLock
             }
@@ -94,9 +115,11 @@ internal class AndroidTripReminders(private val context: Context) : TripReminder
                 val demo = DemoTripRepository.getActiveTrip()
                 val database = ProgressDatabase.get(context)
                 val library = RoomTripLibrary(database, context.filesDir.resolve("trips"), demo.id)
-                val (trip, progress) = database.withTransaction {
-                    val active = library.activeTrip() ?: demo
-                    active to RoomProgressRepository(database.progressDao()).load(active.id)
+                val tripPreferences = TripPreferences(context)
+                val repository = RoomProgressRepository(database.progressDao())
+                val (trip, progress, dayStatuses) = database.withTransaction {
+                    val active = tripPreferences.apply(library.activeTrip() ?: demo)
+                    Triple(active, repository.load(active.id), repository.loadDayStatuses(active.id))
                 }
                 val now = System.currentTimeMillis()
                 val existing = delivered.all.filterValues { it is Long && it > now - RETENTION_MS }
@@ -109,8 +132,24 @@ internal class AndroidTripReminders(private val context: Context) : TripReminder
                     val message = context.getString(R.string.reminder_message, reminder.activity, reminder.localTime)
                     if (post(reminder.id, title, message)) updates.putLong(reminder.id, reminder.startsAt)
                 }
+                val arrival = trip.dayArrivalReminder(progress, dayStatuses, tripPreferences.followedDay(trip.id), now)
+                if (arrival?.id != preferences.getString("arrival_posted", null)) {
+                    notifications.cancel(ARRIVAL_TAG, 1)
+                }
+                val nextArrival = arrival?.takeUnless { it.id in existing }?.let {
+                    if (it.at > now) it.at
+                    else {
+                        val target = DayArrivalTarget(trip.id, it.dayId)
+                        val message = context.getString(R.string.reminder_day_arrival_message, it.dayTitle, it.localTime)
+                        if (post(ARRIVAL_TAG, R.string.reminder_day_arrival_title, message, target)) {
+                            updates.putLong(it.id, it.at)
+                            preferences.edit().putString("arrival_posted", it.id).apply()
+                        }
+                        null
+                    }
+                }
                 updates.apply()
-                val next = plan.nextAt
+                val next = listOfNotNull(plan.nextAt, nextArrival).minOrNull()
                 if (next == null || !canNotify()) alarm?.cancel(alarmIntent())
                 else alarm?.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, alarmIntent())
             } catch (cancelled: CancellationException) {
@@ -154,6 +193,11 @@ internal class AndroidTripReminders(private val context: Context) : TripReminder
         departures = preferences.getBoolean("departures", true),
         nearby = preferences.getBoolean("nearby", false),
         radiusMeters = preferences.getInt("radius", 500),
+        waypointRadiusMeters = preferences.getInt("waypoint_radius", 0).takeIf { it in 1..5_000 },
+        waypointRadii = RoadMode.entries.mapNotNull { mode ->
+            val old = preferences.getInt("waypoint_radius", 0)
+            preferences.getInt("waypoint_radius_${mode.name}", old).takeIf { it in 1..5_000 }?.let { mode to it }
+        }.toMap(),
     )
 
     private fun canNotify(): Boolean {
@@ -167,12 +211,14 @@ internal class AndroidTripReminders(private val context: Context) : TripReminder
         return notifications.areNotificationsEnabled()
     }
 
-    private fun post(tag: String, title: Int, message: String): Boolean {
+    private fun post(tag: String, title: Int, message: String, arrival: DayArrivalTarget? = null): Boolean {
         if (!canNotify()) return false
         if (Build.VERSION.SDK_INT >= 26) createReminderChannel()
         val openTrip = PendingIntent.getActivity(
             context, 0,
-            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            Intent(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .apply { arrival?.let { data = it.uri() } },
             PendingIntent.FLAG_IMMUTABLE,
         )
         return try {
@@ -183,6 +229,10 @@ internal class AndroidTripReminders(private val context: Context) : TripReminder
                 .setContentIntent(openTrip)
                 .setAutoCancel(true)
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            if (arrival != null) {
+                builder.setStyle(NotificationCompat.BigTextStyle().bigText(message))
+                    .addAction(0, context.getString(R.string.reminder_day_arrival_open), openTrip)
+            }
             if (Build.VERSION.SDK_INT < 26) {
                 builder.setPriority(NotificationCompat.PRIORITY_DEFAULT)
                     .setDefaults(Notification.DEFAULT_SOUND or Notification.DEFAULT_VIBRATE)
@@ -211,6 +261,7 @@ internal class AndroidTripReminders(private val context: Context) : TripReminder
     )
 
     private companion object {
+        const val ARRIVAL_TAG = "day-arrival"
         const val LEGACY_CHANNEL = "trip_reminders"
         const val CHANNEL = "trip_reminders_standard"
         const val RETENTION_MS = 7 * 24 * 60 * 60_000L

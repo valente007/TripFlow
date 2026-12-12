@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gps_automatic_switch">Suivi GPS automatique</string>
+    <string name="gps_automatic_off">Suivi GPS désactivé</string>
+    <string name="gps_automatic_on">Suivi GPS actif</string>
+    <string name="gps_automatic_paused">Suivi GPS en pause</string>
+    <string name="gps_waiting_route">Suivi GPS prêt · en attente d’un trajet</string>
+    <string name="gps_waiting_fix">GPS · recherche de position…</string>
+    <string name="gps_permission_required">GPS · autorisation requise</string>
+    <string name="gps_system_disabled">Localisation désactivée sur le téléphone.</string>
+    <string name="gps_calculate_progress">Calculer l’avancement</string>
+    <string name="gps_manual_needs_route">Lance un trajet pour calculer l’avancement.</string>
+    <string name="gps_manual_no_trace">Trace GPX indisponible pour le trajet en cours.</string>
+    <string name="gps_manual_updated">Avancement actualisé.</string>
+    <string name="gps_manual_off_trace">Position trop éloignée du tracé.</string>
+    <string name="gps_manual_unavailable">Position précise indisponible. Réessaie dans un endroit dégagé.</string>
+    <string name="gps_route_distance">Trajet en cours · %1$s / %2$s km</string>
+</resources>

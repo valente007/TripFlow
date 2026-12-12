@@ -45,6 +45,7 @@ internal class AndroidActionPlatform(private val context: Context) : ActionPlatf
         val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).grantRead(uri)
         if (!chooseApp) return start(view)
         if (view.resolveActivity(context.packageManager) == null) return false
+        view.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return start(Intent.createChooser(view, context.getString(R.string.trip_action_open_gpx)))
     }
 
@@ -52,6 +53,7 @@ internal class AndroidActionPlatform(private val context: Context) : ActionPlatf
         val uri = contentUri(file) ?: return false
         val share = Intent(Intent.ACTION_SEND).setType(mime)
             .putExtra(Intent.EXTRA_STREAM, uri).grantRead(uri)
+        if (file.extension.equals("gpx", ignoreCase = true)) share.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (share.resolveActivity(context.packageManager) == null) return false
         return start(Intent.createChooser(share, null))
     }

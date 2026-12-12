@@ -10,7 +10,13 @@ internal data class ReminderSettings(
     val departures: Boolean = true,
     val nearby: Boolean = false,
     val radiusMeters: Int = 500,
+    val waypointRadiusMeters: Int? = null,
+    val waypointRadii: Map<RoadMode, Int> = emptyMap(),
 )
+
+internal fun ReminderSettings.waypointRadius(point: TripActivity, mode: RoadMode?): Int? =
+    if (mode == null) waypointRadiusMeters ?: point.waypointAlertMeters(null)
+    else waypointRadii[mode] ?: point.waypointAlertMeters(mode)
 
 internal enum class ReminderKind { BOOKING, DEPARTURE }
 
@@ -64,6 +70,39 @@ internal fun Trip.reminderPlan(
     )
 }
 
+internal data class DayArrivalReminder(
+    val id: String,
+    val dayId: String,
+    val dayTitle: String,
+    val localTime: String,
+    val at: Long,
+)
+
+internal fun Trip.dayArrivalReminder(
+    progress: Map<String, List<ActivityProgress>>,
+    statuses: Map<String, DayStatus>,
+    followedDayId: String?,
+    now: Long,
+): DayArrivalReminder? {
+    val day = days.firstOrNull {
+        it.currentStatus(progress[it.id].orEmpty(), statuses[it.id], it.id == followedDayId) in
+            listOf(DayStatus.IN_PROGRESS, DayStatus.PAUSED)
+    } ?: return null
+    val saved = progress[day.id].orEmpty()
+    if (day.currentStatus(saved, statuses[day.id], day.id == followedDayId) != DayStatus.IN_PROGRESS) return null
+    val destination = day.program(saved).dayDestination() ?: return null
+    val localTime = if (destination.type == EntryType.ROUTE) destination.endTime
+        else destination.startTime ?: destination.endTime
+    if (localTime == null) return null
+    val parser = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT).apply {
+        timeZone = TimeZone.getTimeZone(timezone)
+        isLenient = false
+    }
+    val at = runCatching { parser.parse("${day.date} $localTime")?.time }.getOrNull() ?: return null
+    if (now - at >= 6 * 60 * 60_000L) return null
+    val reminderId = "day-arrival:${id.length}:$id:${day.id.length}:${day.id}:$at"
+    return DayArrivalReminder(reminderId, day.id, day.title, localTime, at)
+}
 internal fun Trip.nearbyReminder(
     position: TripLocation,
     settings: ReminderSettings,

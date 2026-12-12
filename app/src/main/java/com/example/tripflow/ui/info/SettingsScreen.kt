@@ -12,11 +12,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -64,6 +66,8 @@ internal fun SettingsScreen(
 ) {
     val library by viewModel.library.collectAsState()
     val enabled = !library.busy && !progressBusy
+    var draftName by rememberSaveable(trip.id) { mutableStateOf<String?>(null) }
+    var pickingCoverFor by rememberSaveable { mutableStateOf<String?>(null) }
     var resetting by rememberSaveable(trip.id) { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf<String?>(null) }
     var exporting by rememberSaveable { mutableStateOf<String?>(null) }
@@ -76,6 +80,38 @@ internal fun SettingsScreen(
         val id = exporting
         exporting = null
         if (uri != null && id != null) viewModel.exportTrip(id) { resolver.openOutputStream(uri, "wt") }
+    }
+
+    val coverPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val id = pickingCoverFor
+        pickingCoverFor = null
+        if (uri != null && id != null) viewModel.changeTripCover(id) { resolver.openInputStream(uri) }
+    }
+
+    draftName?.let { name ->
+        AlertDialog(
+            onDismissRequest = { if (enabled) draftName = null },
+            title = { Text(stringResource(R.string.trip_edit_name)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
+                    OutlinedTextField(
+                        name, { draftName = it }, singleLine = true,
+                        label = { Text(stringResource(R.string.trip_name)) },
+                        enabled = enabled,
+                    )
+                    if (resetError) Text(stringResource(R.string.progress_save_error), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { viewModel.renameTrip(trip.id, name) { draftName = null } },
+                    enabled = enabled && name.isNotBlank() && name.trim() != trip.name,
+                ) { Text(stringResource(R.string.entry_save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { draftName = null }, enabled = enabled) { Text(stringResource(R.string.entry_cancel)) }
+            },
+        )
     }
 
     library.imported.firstOrNull { it.id == deleting }?.let { pending ->
@@ -116,7 +152,9 @@ internal fun SettingsScreen(
         )
     }
 
+    val listState = rememberLazyListState()
     LazyColumn(
+        state = listState,
         contentPadding = PaddingValues(
             start = TripSpacing.screen, end = TripSpacing.screen, bottom = TripSpacing.screen,
         ),
@@ -127,6 +165,7 @@ internal fun SettingsScreen(
                 stringResource(R.string.tab_settings),
                 cover,
                 trip.coverImage != null,
+                listState,
             )
         }
         item {
@@ -195,10 +234,11 @@ internal fun SettingsScreen(
             )
         }
         item {
+            val demo = viewModel.demoSummary(stringResource(R.string.demo_trip))
             TripCard(
-                tripId = null,
-                name = stringResource(R.string.demo_trip),
-                coverImage = null,
+                tripId = demo.id,
+                name = demo.name,
+                coverImage = demo.coverImage,
                 findFile = viewModel::findTripFile,
                 active = library.activeId == null,
                 enabled = enabled,
@@ -212,7 +252,26 @@ internal fun SettingsScreen(
         }
         item {
             TripOutlinedCard(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(TripSpacing.small)) { ReminderSettingsButton(reminders) }
+                Column(Modifier.padding(TripSpacing.small)) {
+                    ReminderSettingsButton(reminders)
+                    HorizontalDivider()
+                    TripDatesButton(trip, !enabled, resetError, viewModel::changeDayDate)
+                    HorizontalDivider()
+                    InformationLink(R.drawable.ic_info_document, stringResource(R.string.trip_edit_name)) {
+                        if (enabled) draftName = trip.name
+                    }
+                    HorizontalDivider()
+                    InformationLink(R.drawable.ic_info_import, stringResource(R.string.trip_edit_cover)) {
+                        if (enabled) {
+                            pickingCoverFor = trip.id
+                            coverPicker.launch(arrayOf("image/jpeg", "image/png", "image/webp"))
+                        }
+                    }
+                    if (resetError && draftName == null && !resetting) {
+                        Text(stringResource(R.string.progress_save_error), Modifier.padding(TripSpacing.small),
+                            color = MaterialTheme.colorScheme.error)
+                    }
+                }
             }
         }
         item {

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_day_arrival_title">Ta journée est-elle terminée ?</string>
+    <string name="reminder_day_arrival_message">%1$s · arrivée prévue à %2$s</string>
+    <string name="reminder_day_arrival_open">Vérifier la journée</string>
+    <string name="reminder_day_arrival_confirm">L’heure d’arrivée prévue pour « %1$s » est atteinte. Veux-tu terminer cette journée ?</string>
+    <string name="reminder_day_arrival_continue">Continuer la journée</string>
+</resources>

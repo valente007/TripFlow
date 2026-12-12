@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nearby_street_map">Carte OpenStreetMap. Fais glisser pour déplacer la carte.</string>
+    <string name="nearby_map_recenter">Recentrer sur ma position</string>
+    <string name="nearby_map_zoom_in">Agrandir la carte</string>
+    <string name="nearby_map_zoom_out">Réduire le zoom de la carte</string>
+</resources>

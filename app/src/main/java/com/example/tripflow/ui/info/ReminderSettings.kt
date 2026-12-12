@@ -34,6 +34,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.example.tripflow.R
+import com.example.tripflow.domain.model.RoadMode
+import com.example.tripflow.ui.program.EditorChoice
 import com.example.tripflow.integration.notifications.TripReminders
 import kotlinx.coroutines.launch
 
@@ -43,6 +45,7 @@ internal fun ReminderSettingsButton(reminders: TripReminders) {
     val settings by reminders.settings.collectAsState()
     val allowed by reminders.allowed.collectAsState()
     val scope = rememberCoroutineScope()
+    var roadMode by rememberSaveable { mutableStateOf(RoadMode.DRIVING) }
     var open by rememberSaveable { mutableStateOf(false) }
     var testResult by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -98,6 +101,32 @@ internal fun ReminderSettingsButton(reminders: TripReminders) {
                                     label = { Text(stringResource(R.string.reminder_distance, meters)) },
                                 )
                             }
+                        }
+                    }
+                    val modeLabels = mapOf(
+                        RoadMode.WALKING to stringResource(R.string.route_mode_walk),
+                        RoadMode.CYCLING to stringResource(R.string.route_mode_cycle),
+                        RoadMode.MOTORCYCLE to stringResource(R.string.route_mode_motorcycle),
+                        RoadMode.DRIVING to stringResource(R.string.route_mode_drive),
+                    )
+                    EditorChoice(stringResource(R.string.waypoint_radius_setting), roadMode,
+                        RoadMode.entries, modeLabels::getValue) { roadMode = it }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val mode = roadMode
+                        listOf(null, 100, 200, 500, 1000, 1500, 2000, 5000).forEach { meters ->
+                            FilterChip(
+                                selected = settings.waypointRadii[mode] == meters,
+                                onClick = {
+                                    scope.launch {
+                                        reminders.update {
+                                            copy(waypointRadii = if (meters == null) waypointRadii - mode
+                                                else waypointRadii + (mode to meters))
+                                        }
+                                    }
+                                },
+                                label = { Text(if (meters == null) stringResource(R.string.waypoint_radius_auto)
+                                    else stringResource(R.string.reminder_distance, meters)) },
+                            )
                         }
                     }
                     Text(stringResource(R.string.reminder_inexact))

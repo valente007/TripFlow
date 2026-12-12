@@ -1,6 +1,13 @@
 package com.example.tripflow
 
 import android.os.Bundle
+import android.content.Intent
+import android.os.SystemClock
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -17,6 +24,12 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,10 +47,13 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.tripflow.data.local.DemoTripRepository
 import com.example.tripflow.data.local.ProgressDatabase
+import com.example.tripflow.data.local.TripPreferences
 import com.example.tripflow.data.local.RoomProgressRepository
 import com.example.tripflow.data.local.RoomTripLibrary
 import com.example.tripflow.integration.location.AndroidTripLocationProvider
+import com.example.tripflow.domain.model.program
 import com.example.tripflow.integration.notifications.AndroidTripReminders
+import com.example.tripflow.integration.notifications.DayArrivalTarget
 import com.example.tripflow.integration.notifications.TripReminders
 import com.example.tripflow.ui.TripFlowViewModel
 import com.example.tripflow.ui.TripTab
@@ -47,6 +63,8 @@ import com.example.tripflow.ui.info.SettingsScreen
 import com.example.tripflow.ui.nearby.NearbyScreen
 import com.example.tripflow.ui.nearby.NearbyViewModel
 import com.example.tripflow.ui.program.ProgramScreen
+import com.example.tripflow.ui.program.hasPreciseLocation
+import com.example.tripflow.ui.program.rememberRoadTracking
 import com.example.tripflow.ui.rememberTripActionHandler
 import com.example.tripflow.ui.theme.TripFlowTheme
 import com.example.tripflow.ui.theme.TripThemeMode
@@ -55,6 +73,7 @@ import com.example.tripflow.ui.theme.rememberTripPhoto
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private var arrivalTarget by mutableStateOf<DayArrivalTarget?>(null)
     private val reminders by lazy { AndroidTripReminders(applicationContext) }
     private val nearbyViewModel: NearbyViewModel by viewModels {
         viewModelFactory {
@@ -75,6 +94,7 @@ class MainActivity : ComponentActivity() {
                         applicationContext.filesDir.resolve("trips"),
                         DemoTripRepository.getActiveTrip().id,
                     ),
+                    TripPreferences(applicationContext),
                     reminders::refresh,
                 )
             }
@@ -83,6 +103,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        arrivalTarget = DayArrivalTarget.from(intent)
         enableEdgeToEdge()
         setContent {
             val appearance = remember { getSharedPreferences("appearance", MODE_PRIVATE) }
@@ -106,7 +127,14 @@ class MainActivity : ComponentActivity() {
                 }
             }
             TripFlowTheme(darkTheme = darkTheme) {
-                TripFlowApp(tripViewModel, nearbyViewModel, reminders, themeMode) { option ->
+                TripFlowApp(
+                    tripViewModel, nearbyViewModel, reminders, themeMode, onExit = ::finish,
+                    arrivalTarget = arrivalTarget,
+                    onArrivalDismiss = {
+                        arrivalTarget = null
+                        if (DayArrivalTarget.from(intent) != null) intent.data = null
+                    },
+                ) { option ->
                     themeMode = option
                     appearance.edit().putString("theme_mode", option.name).apply()
                 }
@@ -114,6 +142,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        arrivalTarget = DayArrivalTarget.from(intent)
+    }
     override fun onResume() {
         super.onResume()
         tripViewModel.openTodayAfterDateChange()
@@ -132,6 +165,9 @@ private fun TripFlowApp(
     nearbyViewModel: NearbyViewModel,
     reminders: TripReminders,
     themeMode: TripThemeMode,
+    onExit: () -> Unit,
+    arrivalTarget: DayArrivalTarget?,
+    onArrivalDismiss: () -> Unit,
     onThemeChange: (TripThemeMode) -> Unit,
 ) {
     val tabName by viewModel.selectedTab.collectAsState()
@@ -140,7 +176,100 @@ private fun TripFlowApp(
     val program by viewModel.program.collectAsState()
     val cover = rememberTripPhoto(program.trip.id, program.trip.coverImage, viewModel::findTripFile)
     val onTripAction = rememberTripActionHandler(viewModel)
+    val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var locationAllowed by remember(context) { mutableStateOf(context.hasPreciseLocation()) }
+    DisposableEffect(lifecycle, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) locationAllowed = context.hasPreciseLocation()
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    val library by viewModel.library.collectAsState()
+    val reminderSettings by reminders.settings.collectAsState()
+    val trackingDay = program.openDay ?: program.day
+    val trackingEntries = remember(trackingDay, program.progress) {
+        trackingDay?.program(program.progress[trackingDay.id].orEmpty()).orEmpty()
+    }
+    val trackingPreferences = remember(context) { context.getSharedPreferences("road_tracking", android.content.Context.MODE_PRIVATE) }
+    var automaticTracking by remember(trackingPreferences) {
+        mutableStateOf(trackingPreferences.getBoolean("automatic", true))
+    }
+    var manualTrackingRequest by remember { mutableStateOf(0) }
+    val tracking = rememberRoadTracking(
+        program.trip.id, trackingEntries, automaticTracking && locationAllowed && program.activeDay != null && !program.loading && !library.busy,
+        program.trip.roadMode, reminderSettings, viewModel::findTripFile, reminders::waypoint,
+        recordVisits = { ids -> program.activeDay?.let { viewModel.recordVisits(program.trip.id, it.id, ids) } },
+        finishRoute = { id ->
+            program.activeDay?.let {
+                viewModel.finishTrackedRoute(program.trip.id, it.id, id)
+            }
+        },
+        manualRequest = manualTrackingRequest,
+        followDay = program.activeDay != null,
+    )
 
+    var firstBackAt by remember(selectedTab) { mutableStateOf<Long?>(null) }
+    var confirmExit by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = !confirmExit) {
+        if (selectedTab != TripTab.PROGRAM) {
+            viewModel.selectTab(TripTab.PROGRAM)
+        } else {
+            val now = SystemClock.elapsedRealtime()
+            if (firstBackAt?.let { now - it <= 2_000L } == true) {
+                confirmExit = true
+                firstBackAt = null
+            } else {
+                firstBackAt = now
+                Toast.makeText(context, R.string.back_press_again, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+    if (confirmExit) {
+        AlertDialog(
+            onDismissRequest = { confirmExit = false },
+            title = { Text(stringResource(R.string.exit_tripflow_title)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmExit = false
+                    onExit()
+                }) { Text(stringResource(R.string.exit_tripflow_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmExit = false }) { Text(stringResource(R.string.entry_cancel)) }
+            },
+        )
+    }
+
+    val arrivalDay = program.activeDay?.takeIf {
+        arrivalTarget?.tripId == program.trip.id && arrivalTarget.dayId == it.id
+    }
+    LaunchedEffect(arrivalTarget, arrivalDay?.id, program.loading, library.busy) {
+        if (arrivalTarget != null && !program.loading && !library.busy) {
+            if (arrivalDay == null) onArrivalDismiss()
+            else {
+                viewModel.selectTab(TripTab.PROGRAM)
+                viewModel.selectDay(arrivalDay)
+            }
+        }
+    }
+    if (arrivalDay != null && arrivalTarget != null && !program.loading && !library.busy) {
+        AlertDialog(
+            onDismissRequest = onArrivalDismiss,
+            title = { Text(stringResource(R.string.reminder_day_arrival_title)) },
+            text = { Text(stringResource(R.string.reminder_day_arrival_confirm, arrivalDay.title)) },
+            confirmButton = {
+                TextButton(enabled = !program.saving && program.error != ProgressError.LOAD, onClick = {
+                    viewModel.finishDayFromReminder(arrivalTarget.tripId, arrivalTarget.dayId)
+                    onArrivalDismiss()
+                }) { Text(stringResource(R.string.program_finish_day)) }
+            },
+            dismissButton = {
+                TextButton(onClick = onArrivalDismiss) { Text(stringResource(R.string.reminder_day_arrival_continue)) }
+            },
+        )
+    }
     Scaffold(
         bottomBar = {
             val colors = MaterialTheme.colorScheme
@@ -173,11 +302,27 @@ private fun TripFlowApp(
         Box(Modifier.fillMaxSize().padding(innerPadding)) {
             tabStates.SaveableStateProvider(selectedTab.name) {
                 when (selectedTab) {
-                    TripTab.PROGRAM -> ProgramScreen(viewModel, cover, onTripAction, reminders::waypoint)
-                    TripTab.NEARBY -> NearbyScreen(
-                        program.trip, nearbyViewModel, cover, onTripAction,
+                    TripTab.PROGRAM -> ProgramScreen(
+                        viewModel, cover, onTripAction, locationAllowed,
+                        { locationAllowed = context.hasPreciseLocation() },
+                        tracking.takeIf { trackingDay?.id == program.day?.id }, reminderSettings,
+                        automaticTracking = automaticTracking,
+                        onAutomaticTrackingChange = { enabled ->
+                            automaticTracking = enabled
+                            trackingPreferences.edit().putBoolean("automatic", enabled).apply()
+                        },
+                        onManualTracking = { manualTrackingRequest++ },
                     )
-                    TripTab.INFORMATION -> InformationScreen(program, cover, onTripAction)
+                    TripTab.NEARBY -> NearbyScreen(
+                        trip = program.trip,
+                        viewModel = nearbyViewModel,
+                        cover = cover,
+                        dayPlaces = (program.activeDay ?: program.day)?.let { day ->
+                            day.program(program.progress[day.id].orEmpty()).mapNotNull { it.activity.location }
+                        }.orEmpty(),
+                        onTripAction = onTripAction,
+                    )
+                    TripTab.INFORMATION -> InformationScreen(program, cover, viewModel::findTripFile, onTripAction)
                     TripTab.SETTINGS -> SettingsScreen(
                         viewModel = viewModel,
                         trip = program.trip,

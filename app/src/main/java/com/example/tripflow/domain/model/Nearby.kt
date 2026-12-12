@@ -7,10 +7,17 @@ import kotlin.math.sqrt
 
 internal data class NearbyResult(val point: NearbyPoint, val distanceMeters: Double?)
 
-internal fun Trip.nearbyResults(category: String?, origin: TripLocation?): List<NearbyResult> =
+internal const val DEFAULT_NEARBY_RADIUS_METERS = 5_000
+
+internal fun Trip.nearbyResults(
+    category: String?,
+    origin: TripLocation?,
+    radiusMeters: Int? = null,
+): List<NearbyResult> =
     nearbyPoints.asSequence()
         .filter { category == null || it.category.equals(category, ignoreCase = true) }
         .map { NearbyResult(it, origin?.distanceTo(it.location)) }
+        .filter { radiusMeters == null || it.distanceMeters == null || it.distanceMeters <= radiusMeters }
         .sortedBy { it.distanceMeters ?: Double.POSITIVE_INFINITY }
         .toList()
 

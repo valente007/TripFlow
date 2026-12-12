@@ -12,6 +12,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -29,6 +33,7 @@ internal fun TripHero(
     title: String,
     cover: ImageBitmap?,
     hasCover: Boolean,
+    scrollState: LazyListState,
     details: @Composable ColumnScope.() -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
@@ -42,7 +47,15 @@ internal fun TripHero(
         },
     ) {
         Box(Modifier.fillMaxWidth().height(photoHeight)) {
-            TripPhoto(cover, Modifier.matchParentSize())
+            TripPhoto(
+                cover,
+                Modifier.matchParentSize()
+                    .graphicsLayer { translationY = scrollState.heroScrollOffset().coerceAtMost(size.height) }
+                    .drawWithContent {
+                        val visibleHeight = (size.height - scrollState.heroScrollOffset()).coerceAtLeast(0f)
+                        if (visibleHeight > 0) clipRect(bottom = visibleHeight) { this@drawWithContent.drawContent() }
+                    },
+            )
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(
                 0f to Color(0x8C102E2B), 0.28f to Color.Transparent,
                 0.51f to colors.background.copy(alpha = 0.18f),
@@ -71,3 +84,6 @@ internal fun TripHero(
         }
     }
 }
+
+private fun LazyListState.heroScrollOffset(): Float =
+    if (firstVisibleItemIndex == 0) firstVisibleItemScrollOffset.toFloat() else Float.POSITIVE_INFINITY

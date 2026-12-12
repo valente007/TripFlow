@@ -36,6 +36,10 @@ class ProgramTest {
     fun skippedAndCompletedAreDistinctAndCanBeReactivated() {
         val original = day.program(emptyList())
         assertNull(original.applyAction("first", ProgramAction.FINISH))
+        assertEquals(ActivityStatus.COMPLETED,
+            original.applyAction("first", ProgramAction.MARK_COMPLETE)?.first()?.status)
+        val ignored = day.program(requireNotNull(original.applyAction("first", ProgramAction.SKIP)))
+        assertNull(ignored.applyAction("first", ProgramAction.MARK_COMPLETE))
         val started = original.applyAction("first", ProgramAction.START)!!
         val completed = day.program(started).applyAction("first", ProgramAction.FINISH)!!
         val skipped = day.program(completed).applyAction("second", ProgramAction.SKIP)!!

@@ -7,9 +7,11 @@ import java.util.TimeZone
 import java.net.URI
 import kotlinx.serialization.Serializable
 
+enum class DayStatus { UPCOMING, IN_PROGRESS, PAUSED, FINISHED }
+
 enum class ActivityStatus { UPCOMING, IN_PROGRESS, PAUSED, COMPLETED, SKIPPED }
 
-enum class ProgramAction { START, PAUSE, FINISH, SKIP, RESET, EARLIER, LATER, UP, DOWN }
+enum class ProgramAction { START, PAUSE, FINISH, MARK_COMPLETE, SKIP, RESET, EARLIER, LATER, UP, DOWN }
 
 @Serializable
 data class ActivityEdit(
@@ -34,8 +36,9 @@ private fun TripActivity.validEditDetails(): Boolean =
     listOfNotNull(location, departure).all {
         it.name.isNotBlank() && ((it.latitude == null && it.longitude == null) ||
             (it.latitude != null && it.longitude != null && it.latitude in -90.0..90.0 && it.longitude in -180.0..180.0))
-    } && (type != EntryType.WAYPOINT || (routeId != null && location?.latitude != null)) &&
+    } && (roadMode == null || type == EntryType.ROUTE) && (type != EntryType.WAYPOINT || (routeId != null && location?.latitude != null)) &&
         (type != EntryType.ROUTE || routeId == null) &&
+    (distanceMeters == null || (type == EntryType.ROUTE && distanceMeters > 0)) &&
         (alertMeters == null || (type == EntryType.WAYPOINT && alertMeters in 1..5000)) &&
         (image == null || image.isAssetPath("images", setOf("jpg", "jpeg", "png", "webp"))) &&
         actions.count { it.primary } <= 1 && actions.all { it.validEditAction() }
@@ -106,6 +109,28 @@ fun List<ProgramEntry>.routeParents(): Map<String, String> {
     }.toMap()
 }
 
+internal fun List<ProgramEntry>.dayDestination(): ProgramEntry? {
+    val nested = routeParents()
+    return lastOrNull { it.progress.status != ActivityStatus.SKIPPED && it.activity.id !in nested }
+}
+internal fun TripDay.currentStatus(
+    progress: List<ActivityProgress>,
+    explicit: DayStatus?,
+    followed: Boolean,
+): DayStatus {
+    if (explicit == DayStatus.PAUSED || explicit == DayStatus.FINISHED) return explicit
+    val entries = program(progress)
+    if (entries.any { it.type == EntryType.ROUTE && it.progress.status == ActivityStatus.IN_PROGRESS }) {
+        return DayStatus.IN_PROGRESS
+    }
+    val destination = entries.dayDestination()
+    if (destination?.progress?.status == ActivityStatus.COMPLETED) return DayStatus.FINISHED
+    if (explicit != null) return explicit
+    if (followed && destination != null &&
+        entries.any { it.type == EntryType.ROUTE && it.progress.status == ActivityStatus.COMPLETED }
+    ) return DayStatus.IN_PROGRESS
+    return DayStatus.UPCOMING
+}
 internal fun Trip.localDate(now: Date = Date()): String =
     SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply {
         timeZone = TimeZone.getTimeZone(timezone)
@@ -187,6 +212,10 @@ fun List<ProgramEntry>.applyAction(activityId: String, action: ProgramAction): L
         }
         ProgramAction.FINISH -> {
             if (current.status != ActivityStatus.IN_PROGRESS) return null
+            current.copy(status = ActivityStatus.COMPLETED)
+        }
+        ProgramAction.MARK_COMPLETE -> {
+            if (current.status == ActivityStatus.COMPLETED || current.status == ActivityStatus.SKIPPED) return null
             current.copy(status = ActivityStatus.COMPLETED)
         }
         ProgramAction.SKIP -> {

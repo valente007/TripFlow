@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="info_preview_map_loading">Chargement du fond de carte…</string>
+    <string name="info_preview_map_unavailable">Fond de carte indisponible ou incomplet.</string>
+    <string name="info_preview_map_retry">Réessayer</string>
+</resources>

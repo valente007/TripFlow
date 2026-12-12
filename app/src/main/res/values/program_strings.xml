@@ -80,15 +80,11 @@
     <string name="waypoint_distance">Dans %1$s km</string>
     <string name="waypoint_visited">Passé</string>
     <string name="activity_done">Fait</string>
-    <string name="waypoint_estimate">Arrivée estimée à %1$s</string>
     <string name="day_distance">%1$s / %2$s km</string>
     <string name="enable_route_location">Activer le suivi GPS</string>
     <string name="reset_day">Réinitialiser la journée</string>
     <string name="reset_day_confirm">Remettre tous les trajets et toutes les étapes de cette journée à venir ? Les modifications du programme sont conservées.</string>
     <string name="day_in_progress">Journée en cours</string>
-    <string name="cycling_speed">Vitesse moyenne à vélo</string>
-    <string name="cycling_speed_value">%1$d km/h</string>
-    <string name="speed_unit">km/h</string>
     <string name="distance_unavailable">Distance indisponible</string>
     <string name="entry_overlap">Chevauche un autre créneau</string>
     <string name="entry_options">Options de l’étape</string>
@@ -129,4 +125,11 @@
     <string name="add_day_tile">Ajouter une tuile</string>
     <string name="move_tile_up">Monter la tuile</string>
     <string name="move_tile_down">Descendre la tuile</string>
+    <string name="day_finished">Journée terminée</string>
+    <string name="entry_route_distance_km">Distance prévue (km)</string>
+    <string name="day_distance_counted">%1$s km comptabilisés</string>
+    <plurals name="day_routes_without_distance">
+        <item quantity="one">%d trajet sans distance</item>
+        <item quantity="other">%d trajets sans distance</item>
+    </plurals>
 </resources>

@@ -1,7 +1,6 @@
 package com.example.tripflow.ui.program
 
 import android.Manifest
-import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Animatable
@@ -20,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -31,7 +31,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
@@ -75,6 +75,8 @@ import com.example.tripflow.domain.model.ActivityEdit
 import com.example.tripflow.domain.model.EntryType
 import com.example.tripflow.domain.model.RoadMode
 import com.example.tripflow.domain.model.routeParents
+import com.example.tripflow.domain.model.DayStatus
+import com.example.tripflow.domain.model.dayDistance
 import com.example.tripflow.domain.model.NavigationMode
 import com.example.tripflow.domain.model.ProgramAction
 import com.example.tripflow.domain.model.ProgramEntry
@@ -82,7 +84,9 @@ import com.example.tripflow.domain.model.TripAction
 import com.example.tripflow.domain.model.TripActivity
 import com.example.tripflow.domain.model.TileDirection
 import com.example.tripflow.domain.model.moveTile
-import com.example.tripflow.domain.model.waypointAlertMeters
+import com.example.tripflow.domain.model.ReminderSettings
+import com.example.tripflow.domain.model.routeRoadMode
+import com.example.tripflow.domain.model.waypointRadius
 import com.example.tripflow.domain.model.TripLocation
 import com.example.tripflow.domain.model.mapLabel
 import com.example.tripflow.domain.model.overlaps
@@ -93,19 +97,22 @@ import com.example.tripflow.ui.TripFlowViewModel
 import com.example.tripflow.ui.theme.TripPhoto
 import com.example.tripflow.ui.theme.TripSpacing
 import com.example.tripflow.ui.theme.TripSurfaceCard
+import com.example.tripflow.ui.info.RoutePreview
 import java.io.File
 import java.text.NumberFormat
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
 
 @Composable
-fun ProgramScreen(
+internal fun ProgramScreen(
     viewModel: TripFlowViewModel,
     cover: ImageBitmap?,
     onTripAction: (String, TripAction, TripLocation?) -> Unit,
-    onWaypoint: suspend (String, String, String) -> Unit,
+    locationAllowed: Boolean,
+    refreshLocationPermission: () -> Unit,
+    tracking: RoadTracking?,
+    reminderSettings: ReminderSettings,
+    automaticTracking: Boolean,
+    onAutomaticTrackingChange: (Boolean) -> Unit,
+    onManualTracking: () -> Unit,
 ) {
     val state by viewModel.program.collectAsState()
     val library by viewModel.library.collectAsState()
@@ -116,29 +123,32 @@ fun ProgramScreen(
     val roots = entries.filter { it.activity.id !in parents }
     val children = entries.filter { it.activity.id in parents }.groupBy { parents[it.activity.id] }
     val routeTitles = roots.filter { it.type == EntryType.ROUTE }.associate { it.activity.id to it.activity.title }
-    val firstRoute = roots.firstOrNull { it.type == EntryType.ROUTE }
-    val dayStarted = roots.any { it.type == EntryType.ROUTE && it.progress.status != ActivityStatus.UPCOMING }
+    val routes = roots.filter { it.type == EntryType.ROUTE }
+    val firstRoute = routes.firstOrNull()
+    val activeRoute = routes.firstOrNull { it.progress.status == ActivityStatus.IN_PROGRESS }
+    val dayDistance = tracking?.dayDistance ?: run {
+        val traces = rememberRouteTraces(state.trip.id, routes, viewModel::findTripFile)
+        routes.dayDistance(traces.mapValues { it.value.length })
+    }
+    val dayStatus = day?.let(state::dayStatus) ?: DayStatus.UPCOMING
+    val otherOpenDay = state.openDay?.takeIf { it.id != day?.id }
+    val allowRouteStart = otherOpenDay == null && dayStatus !in listOf(DayStatus.PAUSED, DayStatus.FINISHED)
     val enabled = !library.busy && !state.saving && !state.loading && state.error != ProgressError.LOAD
 
-    val activeDay = state.activeDay
     val context = LocalContext.current
-    var locationAllowed by remember { mutableStateOf(context.hasPreciseLocation()) }
+
+    var manualAfterPermission by remember(state.trip.id, day?.id) { mutableStateOf(false) }
     val locationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        locationAllowed = context.hasPreciseLocation()
+        refreshLocationPermission()
+        if (manualAfterPermission && !automaticTracking && context.hasPreciseLocation()) onManualTracking()
+        manualAfterPermission = false
     }
     val requestLocation = {
-        locationAllowed = context.hasPreciseLocation()
-        if (!locationAllowed) locationPermission.launch(arrayOf(
+        refreshLocationPermission()
+        if (!context.hasPreciseLocation()) locationPermission.launch(arrayOf(
             Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION,
         ))
     }
-    val trackingEntries = activeDay?.program(state.progress[activeDay.id].orEmpty()) ?: entries
-    val tracking = rememberRoadTracking(
-        state.trip.id, trackingEntries, activeDay != null && locationAllowed && !state.loading && !library.busy,
-        state.trip.roadMode, viewModel::findTripFile, onWaypoint,
-        recordVisits = { ids -> activeDay?.let { viewModel.recordVisits(state.trip.id, it.id, ids) } },
-    ).takeIf { activeDay == null || activeDay.id == day?.id }
-
     val dayIndex = days.indexOf(day)
     var previousDayIndex by remember(state.trip.id) { mutableIntStateOf(dayIndex) }
     val direction = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
@@ -153,18 +163,10 @@ fun ProgramScreen(
         }
     }
     key(state.trip.id, day?.id) {
-        val preferences = remember(context) { context.getSharedPreferences("cycling", Context.MODE_PRIVATE) }
-        var speed by remember { mutableStateOf(preferences.getInt("average_kmh", 18)) }
-        var speedInput by rememberSaveable { mutableStateOf<String?>(null) }
         var confirmReset by rememberSaveable { mutableStateOf(false) }
-        val cycle = state.trip.roadMode == RoadMode.CYCLING
-        var launchedRoute by rememberSaveable { mutableStateOf<String?>(null) }
-        var launchedAt by rememberSaveable { mutableStateOf(0L) }
-        val startTracking = { id: String, promptPermission: Boolean ->
-            launchedRoute = id
-            launchedAt = System.currentTimeMillis()
-            locationAllowed = context.hasPreciseLocation()
-            if (promptPermission && !locationAllowed) requestLocation()
+        val startTracking = { promptPermission: Boolean ->
+            refreshLocationPermission()
+            if (promptPermission && automaticTracking && !locationAllowed) requestLocation()
         }
         var editingDay by rememberSaveable { mutableStateOf(false) }
         var selectedTile by rememberSaveable { mutableStateOf<String?>(null) }
@@ -176,16 +178,31 @@ fun ProgramScreen(
         val canMoveUp = editingDay && selectedTile?.let { entries.moveTile(it, TileDirection.UP) != null } == true
         val canMoveDown = editingDay && selectedTile?.let { entries.moveTile(it, TileDirection.DOWN) != null } == true
         var showDayNavigation by rememberSaveable { mutableStateOf(false) }
-        val firstTileRoute = firstRoute?.takeIf { it == roots.firstOrNull() }
-        val dayRouteActions = firstTileRoute?.let { routeNavigationActions(it.activity, state.trip.roadMode?.navigation) }.orEmpty()
-        val launchDay: (() -> Unit)? = if (state.roadTrip && firstRoute != null && !dayStarted) {
-            {
-                viewModel.act(firstRoute.activity.id, ProgramAction.START)
-                startTracking(firstRoute.activity.id, firstTileRoute == null)
-                showDayNavigation = dayRouteActions.isNotEmpty()
+        var dayMenu by rememberSaveable { mutableStateOf<DayMenu?>(null) }
+        val firstTileRoute = roots.firstOrNull { it.progress.status != ActivityStatus.SKIPPED }
+            ?.takeIf { it.type == EntryType.ROUTE }
+        val dayRouteActions = firstTileRoute?.let {
+            routeNavigationActions(it.activity, it.activity.routeRoadMode(state.trip.roadMode)?.navigation)
+        }.orEmpty()
+        val launchDay: (Pair<String, DayStatus>?) -> Unit = { previous ->
+            viewModel.startDay(previous) {
+                if (firstTileRoute != null) {
+                    startTracking(dayRouteActions.isEmpty())
+                    showDayNavigation = dayRouteActions.isNotEmpty()
+                }
             }
-        } else null
+        }
+        val showDayAction: () -> Unit = {
+            when (dayStatus) {
+                DayStatus.UPCOMING -> if (otherOpenDay == null) launchDay(null) else dayMenu = DayMenu.SWITCH
+                DayStatus.IN_PROGRESS -> dayMenu = DayMenu.RUNNING
+                DayStatus.PAUSED -> dayMenu = DayMenu.PAUSED
+                DayStatus.FINISHED -> Unit
+            }
+        }
+        val listState = rememberLazyListState()
         LazyColumn(
+            state = listState,
             contentPadding = PaddingValues(
                 start = TripSpacing.screen, end = TripSpacing.screen, bottom = TripSpacing.screen,
             ),
@@ -193,40 +210,25 @@ fun ProgramScreen(
         ) {
             item {
                 ProgramBanner(
-                    state.trip, days, day, viewModel::selectDay, cover,
+                    state.trip, days, day, viewModel::selectDay, cover, listState,
                 )
             }
             val recapDetails: @Composable () -> Unit = {
                 if (day != null) {
-                    val showDistance = state.roadTrip && firstRoute != null
-                    val thisDayActive = activeDay?.id == day.id
-                    if (thisDayActive || showDistance) {
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(TripSpacing.medium),
-                            itemVerticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            if (thisDayActive) {
-                                Text(stringResource(R.string.day_in_progress), style = MaterialTheme.typography.labelLarge)
-                            }
-                            if (showDistance) {
-                                val done = tracking?.done
-                                val total = tracking?.total
-                                val distanceLabel = if (done != null && total != null) {
-                                    stringResource(R.string.day_distance, km(done), km(total))
-                                } else stringResource(R.string.distance_unavailable)
-                                Text(distanceLabel, style = MaterialTheme.typography.bodyMedium)
-                                if (cycle) {
-                                    TextButton(onClick = { speedInput = speed.toString() }) {
-                                        Text(stringResource(R.string.cycling_speed_value, speed))
-                                    }
+                    if (routes.isNotEmpty()) ProgramDayDistance(dayDistance)
+                    if (firstRoute != null) {
+                        ProgramGpsControls(
+                            automaticTracking, locationAllowed, tracking, enabled,
+                            onAutomaticTrackingChange,
+                            requestLocation,
+                            dayPaused = dayStatus == DayStatus.PAUSED,
+                            onCalculate = {
+                                if (locationAllowed) onManualTracking() else {
+                                    manualAfterPermission = true
+                                    requestLocation()
                                 }
-                            }
-                        }
-                    }
-                    if (thisDayActive && !locationAllowed) {
-                        TextButton(onClick = requestLocation, enabled = enabled) {
-                            Text(stringResource(R.string.enable_route_location))
-                        }
+                            },
+                        )
                     }
                 }
             }
@@ -246,18 +248,38 @@ fun ProgramScreen(
                         state.saving -> Text(stringResource(R.string.progress_saving))
                     }
                     if (showProgress) {
-                        val routes = entries.filter { it.type == EntryType.ROUTE }
+
                         val completedRoutes = routes.count { it.progress.status == ActivityStatus.COMPLETED }
                         val completedSteps = entries.count {
                             it.type != EntryType.ROUTE && it.progress.status == ActivityStatus.COMPLETED
                         }
                         val skipped = entries.count { it.progress.status == ActivityStatus.SKIPPED }
-                        ProgramProgress(day?.title, completedSteps, entries.size - routes.size,
-                            completedRoutes, routes.size, skipped, recapDetails)
+                        ProgramProgress(
+                            day?.title, completedSteps, entries.size - routes.size,
+                            completedRoutes, routes.size, skipped,
+                            status = {
+                                if (dayStatus == DayStatus.UPCOMING) {
+                                    ProgramLaunchDay(enabled && !editingDay, showDayAction)
+                                } else {
+                                    val statusLabel = when (dayStatus) {
+                                        DayStatus.PAUSED -> R.string.program_day_paused
+                                        DayStatus.FINISHED -> R.string.day_finished
+                                        else -> R.string.day_in_progress
+                                    }
+                                    ProgramDayStatus(
+                                        statusLabel,
+                                        activeRoute?.activity?.title,
+                                        activeRoute?.let { it.activityIcon(it.activity.routeRoadMode(state.trip.roadMode)?.navigation) },
+                                        enabled && !editingDay && dayStatus != DayStatus.FINISHED,
+                                        showDayAction,
+                                    )
+                                }
+                            },
+                            details = recapDetails,
+                        )
                     }
                 }
             }
-            if (launchDay != null && !editingDay) item { ProgramLaunchDay(enabled, launchDay) }
             if (!state.loading && state.error != ProgressError.LOAD) {
                 if (entries.isEmpty()) item { Text(stringResource(R.string.no_activities)) }
                 itemsIndexed(roots, key = { _, entry -> entry.activity.id }) { position, root ->
@@ -271,11 +293,12 @@ fun ProgramScreen(
                     var groupChoice by rememberSaveable(root.progress.status) { mutableStateOf<Boolean?>(null) }
                     val groupExpanded = groupChoice ?: (root.progress.status == ActivityStatus.IN_PROGRESS)
                     val showStops = stops.isNotEmpty() && groupExpanded
+                    val marker = tracking?.markerFor(root.activity.id, if (showStops) stops.map { it.activity.id } else emptyList())
+                    val routeMode = root.activity.routeRoadMode(state.trip.roadMode)
+                    val markerIcon = if (marker != null) root.activityIcon(routeMode?.navigation) else null
                     val tile: @Composable (ProgramEntry, Boolean) -> Unit = { entry, nested ->
                         val id = entry.activity.id
                         val distance = tracking?.distances?.get(id)
-                        val startEstimate = entry.activity.routeId != null && entry.activity.routeId == launchedRoute
-                        val estimateDistance = distance ?: if (startEstimate) tracking?.routeOffsets?.get(id) else null
                         TimelineActivity(
                         entry = entry,
                         tripId = state.trip.id,
@@ -296,19 +319,19 @@ fun ProgramScreen(
                         },
                         editRoutes = routeTitles - id,
                         overlaps = !state.roadTrip && !nested && roots.overlaps(entry),
-                        roadMode = state.trip.roadMode,
+                        roadMode = routeMode,
+                        alertRadius = reminderSettings.waypointRadius(entry.activity, routeMode).takeIf { entry.type == EntryType.WAYPOINT },
+                        progressMarker = if (marker?.first == id && markerIcon != null) markerIcon to marker.second else null,
+                        temporaryStop = tracking?.activeRouteId == id && tracking.paused,
+                        allowRouteStart = allowRouteStart,
+                        dayPaused = dayStatus == DayStatus.PAUSED,
+                        dayClosed = dayStatus == DayStatus.FINISHED,
+                        plannedStop = tracking?.plannedStop == true,
                         distance = distance,
-                        estimatedTime = estimateDistance?.takeIf { cycle }?.let {
-                            val clock = SimpleDateFormat("HH:mm", Locale.getDefault()).apply {
-                                timeZone = TimeZone.getTimeZone(state.trip.timezone)
-                            }
-                            val estimateFrom = if (distance == null) launchedAt else System.currentTimeMillis()
-                            clock.format(Date(estimateFrom + (it * 3600 / speed).toLong()))
-                        },
                         onAction = {
                             viewModel.act(entry.activity.id, it)
                             if (entry.type == EntryType.ROUTE && it == ProgramAction.START) {
-                                startTracking(entry.activity.id, false)
+                                startTracking(false)
                             }
                         },
                         onEdit = { edit, saved -> viewModel.editActivity(entry.activity.id, edit, saved) },
@@ -364,6 +387,19 @@ fun ProgramScreen(
                 }
             }
         }
+        DayLifecycleDialog(
+            menu = dayMenu,
+            previousTitle = otherOpenDay?.title,
+            onDismiss = { dayMenu = null },
+            onChange = { status ->
+                dayMenu = null
+                viewModel.changeDayStatus(status)
+            },
+            onSwitch = { resolution ->
+                dayMenu = null
+                otherOpenDay?.let { launchDay(it.id to resolution) }
+            },
+        )
         if (showDayNavigation && firstTileRoute != null) {
             RouteNavigationDialog(dayRouteActions, { showDayNavigation = false }) {
                 onTripAction(state.trip.id, it, firstTileRoute.activity.location)
@@ -377,32 +413,12 @@ fun ProgramScreen(
                 TextButton(onClick = {
                     confirmReset = false
                     viewModel.resetDay()
-                    launchedRoute = null
                 }) { Text(stringResource(R.string.reset_day)) }
             },
             dismissButton = {
                 TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.entry_cancel)) }
             },
         )
-        speedInput?.let { input ->
-            val value = input.toIntOrNull()?.takeIf { it in 1..80 }
-            AlertDialog(
-                onDismissRequest = { speedInput = null },
-                title = { Text(stringResource(R.string.cycling_speed)) },
-                text = { OutlinedTextField(input, { speedInput = it }, singleLine = true,
-                    label = { Text(stringResource(R.string.speed_unit)) }) },
-                confirmButton = {
-                    TextButton(enabled = value != null, onClick = {
-                        if (value != null) {
-                            speed = value
-                            preferences.edit().putInt("average_kmh", value).apply()
-                            speedInput = null
-                        }
-                    }) { Text(stringResource(R.string.entry_save)) }
-                },
-                dismissButton = { TextButton(onClick = { speedInput = null }) { Text(stringResource(R.string.entry_cancel)) } },
-            )
-        }
         if (addingTile) {
             AddDayTileDialog(
                 roadTrip = state.roadTrip,
@@ -420,7 +436,7 @@ fun ProgramScreen(
     }
 }
 
-private fun km(meters: Double): String = NumberFormat.getNumberInstance().apply {
+internal fun km(meters: Double): String = NumberFormat.getNumberInstance().apply {
     maximumFractionDigits = 1
 }.format(meters / 1000)
 
@@ -442,8 +458,14 @@ private fun TimelineActivity(
     editRoutes: Map<String, String>,
     overlaps: Boolean,
     roadMode: RoadMode?,
+    alertRadius: Int?,
+    progressMarker: Pair<Int, Float>?,
+    temporaryStop: Boolean,
+    allowRouteStart: Boolean,
+    dayPaused: Boolean,
+    dayClosed: Boolean,
+    plannedStop: Boolean,
     distance: Double?,
-    estimatedTime: String?,
     onAction: (ProgramAction) -> Unit,
     onEdit: (ActivityEdit, () -> Unit) -> Unit,
     onDelete: () -> Unit,
@@ -453,6 +475,7 @@ private fun TimelineActivity(
     val mode = roadMode?.navigation
     val route = entry.type == EntryType.ROUTE
     val status = when {
+        dayPaused && entry.type == EntryType.ROUTE && entry.progress.status == ActivityStatus.IN_PROGRESS -> ActivityStatus.PAUSED
         !route && entry.progress.status in listOf(ActivityStatus.IN_PROGRESS, ActivityStatus.PAUSED) ->
             ActivityStatus.UPCOMING
         else -> entry.progress.status
@@ -469,7 +492,7 @@ private fun TimelineActivity(
     } else activity.title
     val optionsLabel = stringResource(R.string.entry_options)
     val routeActions = if (route) routeNavigationActions(activity, mode) else emptyList()
-    val canLaunch = route && (status == ActivityStatus.UPCOMING || status == ActivityStatus.PAUSED)
+    val canLaunch = allowRouteStart && route && (status == ActivityStatus.UPCOMING || status == ActivityStatus.PAUSED)
     val links = activity.actions.filter { action ->
         action.type == ActionType.DOCUMENT || action.type == ActionType.WEBSITE ||
             (action.type == ActionType.MESSAGE && action.url != null)
@@ -527,6 +550,10 @@ private fun TimelineActivity(
                     if (status != ActivityStatus.SKIPPED && status != ActivityStatus.COMPLETED) {
                         TextButton(onClick = {
                             dialog = null
+                            onAction(ProgramAction.MARK_COMPLETE)
+                        }) { Text(stringResource(R.string.program_finish_tile)) }
+                        TextButton(onClick = {
+                            dialog = null
                             onAction(ProgramAction.SKIP)
                         }) { Text(stringResource(R.string.skip_activity)) }
                     }
@@ -566,7 +593,11 @@ private fun TimelineActivity(
         )
     }
     val colors = MaterialTheme.colorScheme
-    val badge = when (status) {
+    val progressIcon = progressMarker?.let { painterResource(it.first) }
+    val badge = if (temporaryStop) {
+        Triple(if (plannedStop) R.string.route_planned_paused else R.string.route_auto_paused,
+            colors.tertiaryContainer, colors.onTertiaryContainer)
+    } else when (status) {
         ActivityStatus.UPCOMING -> Triple(R.string.status_upcoming, colors.surfaceVariant, colors.onSurfaceVariant)
         ActivityStatus.IN_PROGRESS -> Triple(R.string.status_started, colors.primary, colors.onPrimary)
         ActivityStatus.PAUSED -> Triple(R.string.status_paused, colors.tertiaryContainer, colors.onTertiaryContainer)
@@ -616,6 +647,16 @@ private fun TimelineActivity(
                 val joint = marker + Offset(-1.dp.toPx(), 2.dp.toPx())
                 drawLine(tickColor, marker + Offset(-3.dp.toPx(), 0f), joint, 1.4.dp.toPx())
                 drawLine(tickColor, joint, marker + Offset(3.dp.toPx(), -2.dp.toPx()), 1.4.dp.toPx())
+            }
+            if (progressIcon != null && progressMarker != null) {
+                val y = marker.y + (size.height - marker.y).coerceAtLeast(0f) * progressMarker.second
+                val radius = 10.dp.toPx()
+                drawCircle(if (temporaryStop) colors.tertiary else colors.primary, radius, Offset(marker.x, y))
+                val iconSide = 14.dp.toPx()
+                translate(marker.x - iconSide / 2, y - iconSide / 2) {
+                    with(progressIcon) { draw(androidx.compose.ui.geometry.Size(iconSide, iconSide),
+                        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(if (temporaryStop) colors.onTertiary else colors.onPrimary)) }
+                }
             }
         }.padding(
             start = TripSpacing.screen + if (nested) 20.dp else 0.dp,
@@ -713,9 +754,6 @@ private fun TimelineActivity(
                             color = badge.third,
                             style = MaterialTheme.typography.labelLarge,
                         )
-                        if (estimatedTime != null && status == ActivityStatus.UPCOMING) {
-                            Text(stringResource(R.string.waypoint_estimate, estimatedTime))
-                        }
                     }
                     IconButton(onClick = toggleDetails, modifier = Modifier.size(TripSpacing.touchTarget)) {
                         Icon(
@@ -774,14 +812,17 @@ private fun TimelineActivity(
                         entry.progress.edit?.comment?.takeIf(String::isNotBlank),
                         activity.location?.name,
                         activity.practicalInfo,
-                        activity.waypointAlertMeters(roadMode)?.let { stringResource(R.string.waypoint_alert_distance, it) },
+                        alertRadius?.let { stringResource(R.string.waypoint_alert_distance, it) },
                     )
-                    if (route && notes.isNotEmpty()) {
+                    if (route) {
                         TextButton(onClick = { routeNotesExpanded = !routeNotesExpanded }) {
                             Text(stringResource(if (routeNotesExpanded) R.string.hide_route_notes else R.string.show_route_notes))
                         }
                     }
                     if (!route || routeNotesExpanded) notes.forEach { Text(it) }
+                    if (route && routeNotesExpanded) {
+                        RoutePreview(tripId, listOf(entry), findFile)
+                    }
                     if (links.isNotEmpty() || shortcuts.isNotEmpty()) {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
                             if (links.isNotEmpty()) {
@@ -802,7 +843,7 @@ private fun TimelineActivity(
                             }
                         }
                     }
-                    if (status == ActivityStatus.COMPLETED || status == ActivityStatus.SKIPPED) {
+                    if (!dayClosed && (status == ActivityStatus.COMPLETED || status == ActivityStatus.SKIPPED)) {
                         Button(enabled = enabled, onClick = { onAction(ProgramAction.RESET) }) {
                             Text(stringResource(R.string.reset_activity))
                         }
@@ -818,7 +859,7 @@ private fun TimelineActivity(
 @Composable
 private fun routeNavigationActions(activity: TripActivity, mode: NavigationMode?): List<TripAction> {
     val label = stringResource(R.string.entry_map)
-    val navigation = activity.actions.firstOrNull { it.type == ActionType.NAVIGATION }?.copy(label = label)
+    val navigation = activity.actions.firstOrNull { it.type == ActionType.NAVIGATION }?.let { it.copy(label = label, mode = activity.roadMode?.navigation ?: it.mode ?: mode) }
         ?: activity.location?.let { TripAction(ActionType.NAVIGATION, label, mode = mode) }
     val gpx = activity.actions.firstOrNull { it.type == ActionType.GPX_NAVIGATION }
     return listOfNotNull(gpx, navigation)
@@ -866,7 +907,7 @@ private fun ProgramEntry.activityIcon(mode: NavigationMode?): Int = when (type) 
     EntryType.ACTIVITY -> R.drawable.ic_activity_flag
     EntryType.PAUSE -> R.drawable.ic_activity_pause
     EntryType.LODGING -> R.drawable.ic_activity_lodging
-    EntryType.ROUTE -> when (activity.actions.firstOrNull { it.type == ActionType.NAVIGATION }?.mode ?: mode) {
+    EntryType.ROUTE -> when (activity.roadMode?.navigation ?: activity.actions.firstOrNull { it.type == ActionType.NAVIGATION }?.mode ?: mode) {
         NavigationMode.CYCLING -> R.drawable.ic_activity_bike
         NavigationMode.MOTORCYCLE -> R.drawable.ic_activity_motorcycle
         NavigationMode.WALKING -> R.drawable.ic_activity_walk

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="program_day_paused">Journée en pause</string>
+    <string name="program_pause_day">Mettre la journée en pause</string>
+    <string name="program_finish_day">Terminer la journée</string>
+    <string name="program_resume_day">Reprendre la journée</string>
+    <string name="program_resume_day_message">Le suivi GPS reprendra si le suivi automatique est activé.</string>
+    <string name="program_switch_day">Lancer une autre journée</string>
+    <string name="program_switch_day_message">Choisis quoi faire de « %1$s » avant de lancer cette journée.</string>
+    <string name="program_finish_previous_day">Terminer cette journée</string>
+    <string name="program_reset_previous_day">Réinitialiser cette journée</string>
+    <string name="gps_day_paused">Suivi GPS suspendu avec la journée</string>
+    <string name="program_finish_tile">Terminer la tuile</string>
+</resources>

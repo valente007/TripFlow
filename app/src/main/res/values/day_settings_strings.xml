@@ -1,0 +1,19 @@
+<resources>
+    <string name="trip_edit_dates">Modification des dates</string>
+    <string name="trip_validate_date">Valider</string>
+    <string name="trip_shift_following">Décaler les journées suivantes ?</string>
+    <string name="trip_shift_following_help">Le même décalage sera appliqué à toutes les journées suivantes du voyage.</string>
+    <string name="trip_shift_yes">Décaler la suite</string>
+    <string name="trip_shift_no">Cette journée seule</string>
+    <string name="info_day_route_overview">Parcours de la journée</string>
+    <string name="info_route_no_geometry">Ajoute un GPX ou renseigne les coordonnées de départ et de destination pour afficher le parcours.</string>
+    <string name="info_route_dotted">Le pointillé relie le départ à la destination à vol d’oiseau.</string>
+    <string name="trip_edit_name">Modifier le nom du voyage</string>
+    <string name="trip_name">Nom du voyage</string>
+    <string name="trip_edit_cover">Modifier l’image du voyage</string>
+    <string name="info_gpx_preview_unavailable">Aperçu de la trace indisponible.</string>
+    <string name="info_back_to_list">Retour aux informations</string>
+    <string name="back_press_again">Appuie de nouveau sur Retour pour quitter.</string>
+    <string name="exit_tripflow_title">Quitter TripFlow ?</string>
+    <string name="exit_tripflow_confirm">Quitter</string>
+</resources>

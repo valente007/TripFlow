@@ -8,7 +8,7 @@
     <string name="nearby_no_fix">Position indisponible. Réessaie ou choisis un lieu.</string>
     <string name="nearby_choose_place">Choisir un lieu du programme</string>
     <string name="nearby_enter_place">Saisir une ville ou une adresse</string>
-    <string name="nearby_external_search">Rechercher dans une autre application</string>
+    <string name="nearby_external_search">Recherche dans une autre application</string>
     <string name="nearby_location_shared">La recherche externe transmettra ta position à l’application ouverte.</string>
     <string name="nearby_trip_places">Lieux inclus dans le voyage</string>
     <string name="nearby_no_trip_places">Aucun lieu enregistré pour cette sélection.</string>
@@ -16,4 +16,25 @@
     <string name="nearby_kilometers">À environ %1$.1f km à vol d’oiseau</string>
     <string name="nearby_open_map">Voir sur la carte</string>
     <string name="nearby_open_place_map">Voir %1$s sur la carte</string>
+    <string name="nearby_origin_position">Ma position</string>
+    <string name="nearby_origin_day">Un lieu de la journée</string>
+    <string name="nearby_origin_address">Une adresse</string>
+    <string name="nearby_address_label">Saisir une adresse</string>
+    <string name="nearby_no_day_places">Aucun lieu dans cette journée.</string>
+    <string name="nearby_use_address">Utiliser cette adresse</string>
+    <string name="nearby_resolving_address">Localisation de l’adresse…</string>
+    <string name="nearby_address_no_coordinates">Adresse non localisée. La recherche externe reste possible.</string>
+    <string name="nearby_coordinates">%1$.5f, %2$.5f</string>
+    <string name="nearby_saved">Préenregistrés</string>
+    <string name="nearby_search_mode">Recherche</string>
+    <string name="nearby_generic_query">Lieux à proximité</string>
+    <item type="id" name="nearby_google_details" />
+    <string name="nearby_google_search">Rechercher sur Google Maps</string>
+    <string name="nearby_google_searching">Recherche en cours…</string>
+    <string name="nearby_google_search_failed">Recherche Google indisponible. Tu peux réessayer ou ouvrir une autre application.</string>
+    <string name="nearby_google_no_results">Aucun résultat Google autour de ce lieu.</string>
+    <string name="nearby_google_details_failed">La fiche Google de ce lieu est indisponible.</string>
+    <string name="nearby_map_loading">Chargement de la carte…</string>
+    <string name="nearby_map_delayed">La carte ne répond pas. Vérifie la connexion.</string>
+    <string name="nearby_map_choose_origin">Choisis un point de départ localisé pour centrer la carte.</string>
 </resources>

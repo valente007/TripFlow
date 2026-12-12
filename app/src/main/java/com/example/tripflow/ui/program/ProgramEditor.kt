@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.example.tripflow.R
 import com.example.tripflow.domain.model.ActivityEdit
+import com.example.tripflow.domain.model.RoadMode
 import com.example.tripflow.domain.model.ActionType
 import com.example.tripflow.domain.model.EntryType
 import com.example.tripflow.domain.model.NavigationMode
@@ -28,6 +29,7 @@ import com.example.tripflow.domain.model.TripActivity
 import com.example.tripflow.domain.model.mapLabel
 import com.example.tripflow.ui.theme.TripSpacing
 import kotlinx.serialization.json.Json
+import kotlin.math.roundToInt
 
 @Composable
 internal fun ProgramEditor(
@@ -53,6 +55,9 @@ internal fun ProgramEditor(
     val destination = remember(destinationJson) { Json.decodeFromString<LocationDraft>(destinationJson) }
     val departure = remember(departureJson) { Json.decodeFromString<LocationDraft>(departureJson) }
     var alert by rememberSaveable { mutableStateOf(initial.details?.alertMeters?.toString().orEmpty()) }
+    var distanceInput by rememberSaveable { mutableStateOf(initial.details?.distanceMeters?.let { (it / 1_000.0).toString() }.orEmpty()) }
+    val routeMeters = distanceInput.trim().replace(',', '.').toDoubleOrNull()?.times(1_000)
+        ?.takeIf { it in 1.0..Int.MAX_VALUE.toDouble() }?.roundToInt()
     val updateDetails = { update: TripActivity -> detailsJson = Json.encodeToString(update) }
     val snapshot = details?.copy(
         title = name.trim(),
@@ -60,6 +65,8 @@ internal fun ProgramEditor(
         endTime = end.clean(),
         location = destination.toLocation(),
         departure = if (details.type == EntryType.ROUTE) departure.toLocation() else null,
+        roadMode = details.roadMode.takeIf { details.type == EntryType.ROUTE },
+        distanceMeters = routeMeters.takeIf { details.type == EntryType.ROUTE },
         alertMeters = if (details.type == EntryType.WAYPOINT) alert.toIntOrNull() else null,
         description = details.description?.clean(),
         practicalInfo = details.practicalInfo?.clean(),
@@ -76,7 +83,7 @@ internal fun ProgramEditor(
     val changesFixedTime = fixed && (edit.startTime != initial.startTime || edit.endTime != initial.endTime ||
         snapshot?.fixed == false)
     val valid = edit.isValid() && (snapshot == null || (
-        destination.valid && (snapshot.type != EntryType.ROUTE || departure.valid) &&
+        destination.valid && (snapshot.type != EntryType.ROUTE || (departure.valid && (distanceInput.isBlank() || routeMeters != null))) &&
             (snapshot.type != EntryType.WAYPOINT || alert.isBlank() || alert.toIntOrNull() != null) &&
             (snapshot.routeId == initial.details?.routeId || snapshot.routeId == null || snapshot.routeId in routes)
         ))
@@ -122,6 +129,18 @@ internal fun ProgramEditor(
                         destination,
                     ) { destinationJson = Json.encodeToString(it) }
                     if (details.type == EntryType.ROUTE) {
+                        val modes = listOf<RoadMode?>(null) + RoadMode.entries
+                        val labels = mapOf(
+                            null to stringResource(R.string.waypoint_radius_auto),
+                            RoadMode.WALKING to stringResource(R.string.route_mode_walk),
+                            RoadMode.CYCLING to stringResource(R.string.route_mode_cycle),
+                            RoadMode.MOTORCYCLE to stringResource(R.string.route_mode_motorcycle),
+                            RoadMode.DRIVING to stringResource(R.string.route_mode_drive),
+                        )
+                        EditorChoice(stringResource(R.string.route_mode_title), details.roadMode, modes, labels::getValue) {
+                            updateDetails(details.copy(roadMode = it))
+                        }
+                        EditorField(distanceInput, { distanceInput = it }, R.string.entry_route_distance_km)
                         LocationFields(R.string.entry_departure, departure) { departureJson = Json.encodeToString(it) }
                     }
                     if (details.type == EntryType.WAYPOINT) {

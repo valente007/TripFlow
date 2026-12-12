@@ -59,10 +59,17 @@ data class TripActivity(
     val practicalInfo: String? = null,
     val departure: TripLocation? = null,
     val alertMeters: Int? = null,
+    val roadMode: RoadMode? = null,
+    val distanceMeters: Int? = null,
 )
 
 internal fun TripActivity.waypointAlertMeters(roadMode: RoadMode?): Int? =
     if (type == EntryType.WAYPOINT) alertMeters ?: roadMode?.defaultWaypointAlertMeters else null
+
+internal fun TripActivity.routeRoadMode(default: RoadMode?): RoadMode? =
+    roadMode ?: RoadMode.entries.firstOrNull {
+        it.navigation == actions.firstOrNull { action -> action.type == ActionType.NAVIGATION }?.mode
+    } ?: default
 
 @Serializable
 data class TripLocation(

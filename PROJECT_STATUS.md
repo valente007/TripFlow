@@ -340,3 +340,105 @@ Le 6 décembre 2026, l’APK du socle graphique a été signé avec la clé de d
 
 - Version 1.0 (build 1). Les tuiles Pause utilisent la tasse A et les tuiles Activité le fanion C. Les deux pictogrammes reprennent le trait et la couleur des autres icônes de Programme.
 - `assembleDebug` et `testDebugUnitTest` réussis, avec 52 tests. Les deux pictogrammes ont été contrôlés dans les tuiles de Programme sur l’émulateur API 37. La version a été installée sur le Vivo V2413 et TripFlow a été vérifié au premier plan.
+
+### Refonte Autour de moi, choix du point de départ
+
+- Version 1.0 (build 1). Sélecteur Ma position, Un lieu de la journée ou Une adresse. L’adresse de la position est résolue via le géocodeur Android et affichée dans un champ désactivé, avec les coordonnées comme repli. La liste de lieux utilise la journée en cours ou, si aucune n’est lancée, la journée affichée dans Programme. La saisie manuelle permet une résolution et conserve le texte pour la recherche externe si le géocodeur ne répond pas.
+- Les modes Préenregistrés et Recherche partagent les catégories du pack. Préenregistrés conserve sa liste hors ligne. Recherche utilise pour cette version le sélecteur d’application cartographique existant. La carte et la recherche Google intégrées attendent la validation du budget et un projet Google Cloud configuré.
+- `assembleDebug` et `testDebugUnitTest` réussis, avec 52 tests. Sur l’émulateur API 37, le champ GPS désactivé, la liste des lieux de la journée Normandie, les sélecteurs et le champ manuel ont été contrôlés. L’obtention d’une adresse GPS réelle et la navigation externe à partir d’une adresse saisie restent à vérifier sur un téléphone.
+
+### Google Maps et Places dans Autour de moi
+
+- Version 1.0 (build 1). Google Maps est intégré dans Autour de moi et se centre sur l’origine géolocalisée. Les repères préenregistrés ouvrent une fiche locale. En mode Recherche, un appui déclenche la recherche Google pour l’origine et la catégorie choisies, puis les repères ouvrent une fiche Places UI Kit. Pour les résultats Places, seules les coordonnées et les identifiants sont utilisés sur la carte.
+- La clé est lue depuis `TRIPFLOW_GOOGLE_MAPS_KEY` dans `local.properties`, ignoré par Git. Sans clé, les lieux préenregistrés et la recherche externe restent accessibles. Places 5.3.0 a été retenu après échec de Places 6.1.0 avec le compilateur Kotlin existant. Les versions Kotlin, minSdk et targetSdk ont été conservées.
+- `assembleDebug` et `testDebugUnitTest` réussis, avec 52 tests. Le repli sans clé a été vérifié sur l’émulateur API 37. D8 signale un avertissement dans le composant de consultation de photos du SDK Places. Le chargement de la carte, les résultats Google et les fiches restent à valider avec la clé réelle après configuration locale.
+- La version sans clé a été installée sur le Vivo V2413 et TripFlow a été vérifié au premier plan.
+
+### Corrections terrain du suivi de trajet
+
+- Les intents GPX de lecture et de partage demandent une tâche externe distincte. Un trajet peut définir son propre mode de locomotion dans l’éditeur ou avec `roadMode` dans le pack. Le mode explicite du trajet prime sur celui de l’action de navigation, puis sur celui du voyage.
+- Les distances automatiques restent de 100 m à pied, 200 m à vélo, 1 500 m à moto et 2 000 m en voiture, avec priorité à la distance explicitement définie sur un point de passage. Un nouveau réglage global permet d’imposer une distance pour les alertes sur trajet et réévalue le dernier point GPS exploitable immédiatement. Le rayon des lieux à proximité conserve son propre réglage.
+- Le suivi partagé alimente le marqueur de timeline et le kilométrage à partir de la distance projetée sur le GPX. Le marqueur suit l’icône du trajet et s’adapte aux groupes repliés ou dépliés. Environ 60 secondes de positions stables déclenchent un arrêt temporaire. Deux mesures éloignées du point d’arrêt permettent la reprise. Un arrêt proche d’une étape est identifié séparément. Les positions GPS imprécises ou dupliquées sont écartées pour la détection.
+- La destination est confirmée avec deux positions fiables dans les 60 m et, si une trace existe, à la fin de son parcours. Le service Android de localisation démarre depuis l’application visible et maintient environ 12 secondes entre demandes, y compris derrière une autre application. Il s’arrête à la fin du trajet ou à la fermeture de TripFlow. Un refus de démarrer le service laisse le suivi fonctionner à l’écran.
+- Compilation finale et 56 tests unitaires réussis. L’émulateur API 37 a confirmé le service actif derrière Paramètres Android et la fin d’un trajet à Fécamp avec des positions simulées sur une compilation intermédiaire. Restent à valider sur le Vivo, le retour depuis les récents après ouverture dans 68 Degrés, les alertes et les arrêts réels, la lisibilité du marqueur et l’autonomie.
+
+### Paramètres par voyage et aperçus hors ligne
+
+- Version 1.0 (build 1). Les réglages de rappel sont maintenant distincts par mode de locomotion et s’appliquent au suivi en cours. Les dates peuvent être modifiées pour une journée seule ou décalées pour les journées suivantes. Deux journées peuvent partager une date et conservent chacune leur avancement.
+- Le nom et la couverture sont personnalisables dans Paramètres du voyage actif. Le nom, la couverture et les dates modifiés sont stockés sur l’appareil. L’export reprend le contenu du pack d’origine.
+- Informations montre le tracé de la journée en cours et un aperçu de chaque GPX. Le résumé hors ligne s’ouvre sur une page dédiée, avec un aperçu des trajets de la journée consultée. Les GPX sont dessinés localement. Un trait pointillé relie le départ et l’arrivée lorsque les deux sont connus et qu’aucune trace n’est disponible.
+- Retour ferme le résumé et retrouve la liste dans Informations. Depuis les autres onglets, Retour ouvre Programme. Un double appui rapproché dans Programme déclenche une confirmation de sortie.
+- Le pack TripFlow-demonstration-complete.trip couvre quatre journées et huit trajets, avec les quatre modes de locomotion et des liaisons avec ou sans GPX.
+- La compilation assembleDebug et les 59 tests de testDebugUnitTest ont réussi. L’émulateur a confirmé l’import, le doublon de date, le renommage, la copie locale de la couverture, les aperçus dans Informations et le résumé, et la navigation Retour. La version finale reste à essayer sur le Vivo, ainsi que les rappels et le suivi en conditions réelles.
+- La version finale a été installée avec mise à jour sur le Vivo V2413 et TripFlow a été vérifié au premier plan. Les essais terrain restent à faire.
+
+### Fonds de carte des aperçus de trajet
+
+- Version 1.0 (build 1). OpenStreetMap est disponible à la demande dans le parcours de la journée, le résumé hors ligne, les miniatures GPX et les détails des tuiles trajet dans Programme. La projection Web Mercator aligne la trace ou la liaison pointillée sur la carte, y compris au passage de l’antiméridien.
+- Les requêtes servent uniquement l’aperçu ouvert et respectent le cache HTTP. Le fond de carte comporte son attribution. Sans fond disponible, le dessin du parcours reste consultable. Le téléchargement de cartes hors ligne n’est pas proposé.
+- `assembleDebug` et `testDebugUnitTest` réussis, avec 61 tests. Sur l’émulateur API 37, le fond OpenStreetMap s’est chargé dans Informations et dans les détails d’une tuile de Programme. Le résumé a affiché le repli et le bouton Réessayer lorsque le réseau était coupé. La présentation sur le Vivo reste à valider.
+
+### Carte interactive en tête d’Autour de moi
+
+- Version 1.0 (build 1). Carte OpenStreetMap sous le bandeau, déplaçable au doigt avec boutons de zoom, repère GPS bleu et recentrage. La localisation est demandée à l’entrée si l’autorisation était déjà accordée, ou via le bouton de la carte. Le chargement des nouvelles tuiles attend la fin du geste et utilise le cache HTTP.
+- L’organisation du choix d’origine, du mode de recherche et des catégories reste en attente de validation de la proposition.
+- `assembleDebug` et `testDebugUnitTest` réussis, avec 61 tests. Le chargement, le repère à partir d’une position simulée, le déplacement de la carte et le recentrage ont été contrôlés sur l’émulateur API 37. Le GPS et la manipulation sur le Vivo restent à vérifier.
+
+### Suivi GPS et calcul ponctuel dans Programme
+
+- Version 1.0 (build 1). Le récapitulatif des journées avec trajet affiche le statut GPS et un interrupteur dont le choix est conservé sur l’appareil. Désactiver le suivi arrête le service de localisation et les alertes GPS sur trajet, avec conservation du dernier avancement affiché.
+- Quand le suivi automatique est coupé, le calcul ponctuel demande une position précise et la projette sur le GPX du trajet en cours. Il actualise le kilométrage et le marqueur, sans terminer le trajet ni valider une étape. Si le kilométrage global est indisponible, la distance du trajet est affichée. Les cas sans GPX, hors trace et sans position ont un message dédié.
+- Le README GitHub présente les fonctionnalités, les packs d’exemple, les limites hors ligne et la compilation locale.
+- `assembleDebug` et les 61 tests de `testDebugUnitTest` ont réussi. L’émulateur API 37 a confirmé le passage de 0 à 13,9 km sur une journée de 48 km sans service GPS, puis le démarrage et l’arrêt du service par l’interrupteur. L’APK a été installé et ouvert au premier plan sur le Vivo V2413. Le calcul à partir du GPS réel reste à vérifier.
+
+### Chargement et cache des fonds de carte
+
+- Version 1.0 (build 1). Les fonds OpenStreetMap se chargent automatiquement quand l’aperçu est visible. Le cache HTTP local partagé de 24 Mio réutilise les tuiles valides, y compris sans réseau si elles sont encore présentes. Seules les tuiles des aperçus visibles sont demandées. Le tracé reste affiché en cas de tuiles manquantes.
+- `assembleDebug` et les 61 tests de `testDebugUnitTest` ont réussi. L’émulateur API 37 a confirmé le chargement automatique dans Informations puis la réutilisation de la carte après redémarrage de TripFlow en mode avion. Le contrôle sur le Vivo reste à faire.
+- La version avec chargement automatique des fonds de carte a été installée sur le Vivo V2413 et TripFlow a été vérifié au premier plan.
+
+### Filtres compacts dans Autour de moi
+
+- Version 1.0 (build 1). Sous la carte, le menu Autour de choisit la position GPS, un lieu de la journée ou une adresse. L’adresse GPS est affichée comme texte, le lieu se choisit dans la liste de la journée et le champ apparaît en mode Adresse. Le bouton de recentrage sur la carte reste disponible.
+- Le sélecteur Lieux du voyage / Rechercher précède le filtre Catégorie. Le panneau affiche Toutes en premier, puis les catégories du pack par ordre alphabétique, avec pictogrammes et coche sur la sélection. La recherche reste sous les filtres.
+- `assembleDebug` et les 61 tests de `testDebugUnitTest` ont réussi. L’émulateur API 37 a confirmé le choix Boulangeries, le panneau trié, la sélection d’un lieu de la journée, l’apparition du champ d’adresse et le repli de recherche vers une application externe. La recherche Google avec clé et le rendu sur le Vivo restent à vérifier.
+- La version avec les filtres compacts a été installée sur le Vivo V2413 et TripFlow a été vérifié au premier plan.
+
+### Rayon de proximité et recherche externe
+
+- Version 1.0 (build 1). Le mode Lieux du voyage devient Préenregistrés. Sans Google configuré, le mode Rechercher affiche un bouton tonal pleine largeur « Recherche dans une autre application » directement sous les filtres.
+- Le rayon de recherche est réglable sur place à 1, 2, 5, 10 ou 20 km, avec 5 km par défaut. Le réglage est conservé sur l’appareil. Il filtre les lieux géolocalisés préenregistrés et la recherche Google intégrée. Une application externe garde ses propres réglages de distance.
+- `assembleDebug` et les 61 tests de `testDebugUnitTest` ont réussi. L’émulateur API 37 a confirmé le rayon initial de 5 km, le passage de deux lieux à 20 km à zéro lieu à 1 km et l’affichage du seul bouton de recherche externe. Le rendu sur le Vivo et la recherche Google avec clé restent à vérifier.
+
+### Fin de journée au GPS et couverture fixe au défilement
+
+- Version 1.0 (build 1). La dernière tuile principale non ignorée fixe la fin de journée. Un trajet final réutilise la détection d’arrivée existante. Si une activité, une pause ou un logement géolocalisé suit les trajets, le GPS attend son arrivée après le dernier trajet terminé. Deux positions fiables dans les 60 m valident l’arrivée. Les autres étapes gardent leur avancement. Le suivi automatique et les coordonnées sont nécessaires pour une fin GPS.
+- Le réglage de vitesse moyenne et les heures estimées associées ont été retirés. Les horaires du voyage et les distances existantes restent affichés. La nouvelle présentation du récapitulatif et la méthode de distance sans GPX restent à valider.
+- La photo reste ancrée pendant que le contenu remonte et la recouvre progressivement dans les quatre onglets qui partagent le bandeau.
+- `assembleDebug` et les 62 tests de `testDebugUnitTest` ont réussi. L’émulateur API 37 a confirmé qu’un trajet sans GPX se termine et que le GPS attend le logement qui suit, puis que le statut devient Journée terminée et que le service s’arrête à l’arrivée au logement. Sur Programme, les captures avant et après un défilement de 89 px ont confirmé que les détails de la photo restent à la même position. Le rendu sur le Vivo et l’arrivée en conditions réelles restent à vérifier.
+
+### Bandeau de journée et cumul des distances
+
+- Version 1.0 (build 1). Programme affiche un bandeau vert pâle pour la journée en cours ou terminée. En cours de trajet, le bandeau indique le nom et le pictogramme du trajet actif. Les compteurs Étapes et Trajets restent côte à côte, et les commandes GPS se trouvent en bas du récapitulatif.
+- Le cumul utilise les distances des trajets terminés et l’avancement GPS sur la trace active. La longueur GPX est prioritaire. Sans GPX, une distance prévue peut être renseignée dans l’éditeur en kilomètres ou dans le pack avec `distanceMeters`. Les trajets ignorés sont exclus du cumul et les distances manquantes sont comptées séparément. Les anciens packs restent importables.
+- `assembleDebug` et les 64 tests de `testDebugUnitTest` ont réussi. L’émulateur API 37 a confirmé l’import du pack de test, le nom du trajet actif dans le bandeau et le passage de 0 à 2,5 km comptabilisés après avoir terminé le trajet sans GPX avec suivi coupé. Le second trajet est resté signalé sans distance. Le rendu sur le Vivo et le cumul en déplacement réel restent à vérifier.
+- La version avec le bandeau de journée et le cumul des distances a été installée sur le Vivo V2413 et TripFlow a été vérifié au premier plan.
+
+### Commandes de journée et fin manuelle d’une tuile
+
+- Version 1.0 (build 1). Le bouton Lancer la journée occupe la place du statut dans le récapitulatif. Le statut Journée en cours ouvre les actions Mettre en pause et Terminer. Le statut Journée en pause ouvre une confirmation de reprise. La pause suspend le suivi GPS et conserve l’avancement. La fin manuelle clôt la journée et conserve les étapes déjà réalisées.
+- Pour démarrer une autre journée du même voyage, TripFlow demande de terminer ou de réinitialiser celle qui est ouverte. La résolution et le lancement sont enregistrés dans la même transaction Room. Le menu d’appui long permet aussi de terminer manuellement une tuile à venir, en cours ou en pause.
+- `assembleDebug` et les 66 tests de `testDebugUnitTest` ont réussi. L’émulateur API 37 a confirmé la pause et la reprise avec maintien du cumul, les deux choix de changement de journée et la validation manuelle d’une tuile à venir. Le rendu et le suivi pendant une pause réelle restent à vérifier sur le Vivo.
+- La version avec les commandes de journée et la fin manuelle de tuile a été installée sur le Vivo V2413 et TripFlow a été vérifié au premier plan.
+
+### Clôture de toutes les tuiles et bandeau de pause
+
+- Version 1.0 (build 1). La clôture manuelle ou automatique passe toutes les tuiles visibles, y compris les tuiles ignorées, à Terminé. Les anciennes journées clôturées sont mises à niveau à leur chargement. Le statut de journée et les tuiles sont enregistrés ensemble dans Room. Le bandeau Journée en pause utilise la palette jaune orangé du thème.
+- `assembleDebug` et les 67 tests de `testDebugUnitTest` ont réussi. L’émulateur API 37 a confirmé la mise à niveau d’une journée clôturée, la couleur de pause et le passage à 9 étapes sur 9 et 2 trajets sur 2 après une clôture manuelle. Le rendu sur le Vivo reste à vérifier.
+- La version avec la clôture de toutes les tuiles et le bandeau de pause jaune orangé a été installée sur le Vivo V2413 et TripFlow a été vérifié au premier plan.
+
+### Rappel à l’heure d’arrivée et guide de création des packs
+
+- Version 1.0 (build 1). Pour la journée en cours, TripFlow propose de terminer la journée à l’heure locale de la dernière tuile non ignorée. L’heure de fin est utilisée pour un trajet et l’heure de début pour un lieu, avec un repli sur sa fin. Le rappel utilise le planificateur Android et s’affiche si les notifications sont activées et autorisées. Toucher la notification ouvre une confirmation. Les rappels pour une journée en pause ou terminée sont écartés.
+- Le README décrit la gestion des journées et les rappels. Le prompt de génération explique le format v2, donne un exemple autonome et liste les vérifications à faire avant de livrer un pack.
+- `assembleDebug` et les 69 tests de `testDebugUnitTest` ont réussi. L’émulateur API 37 a confirmé l’affichage du rappel pour une heure d’arrivée déjà atteinte, l’ouverture du dialogue depuis le volet Android et la clôture après confirmation. Le déclenchement avec l’écran éteint sur le Vivo reste à vérifier.

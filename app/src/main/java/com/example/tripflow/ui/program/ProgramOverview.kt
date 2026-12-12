@@ -2,6 +2,9 @@ package com.example.tripflow.ui.program
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.material3.Surface
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,6 +24,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -37,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.example.tripflow.R
 import com.example.tripflow.domain.model.Trip
 import com.example.tripflow.domain.model.TripDay
+import com.example.tripflow.domain.model.DayDistance
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.example.tripflow.ui.theme.TripHero
 import com.example.tripflow.ui.theme.TripSpacing
@@ -49,8 +54,9 @@ internal fun ProgramBanner(
     day: TripDay?,
     onSelect: (TripDay) -> Unit,
     cover: ImageBitmap?,
+    scrollState: LazyListState,
 ) {
-    TripHero(trip.name, cover, trip.coverImage != null) {
+    TripHero(trip.name, cover, trip.coverImage != null, scrollState) {
         val colors = MaterialTheme.colorScheme
         if (trip.demo) Text(stringResource(R.string.demo_program), style = MaterialTheme.typography.bodySmall)
         if (day != null) ProgramDaySelector(days, day, onSelect)
@@ -132,6 +138,7 @@ internal fun ProgramProgress(
     completedRoutes: Int,
     totalRoutes: Int,
     skipped: Int,
+    status: @Composable () -> Unit,
     details: @Composable () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -143,6 +150,7 @@ internal fun ProgramProgress(
         elevation = 0.dp,
     ) {
         Column(Modifier.padding(TripSpacing.medium), verticalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
+            status()
             if (title != null) {
                 Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
             }
@@ -160,6 +168,61 @@ internal fun ProgramProgress(
                 style = MaterialTheme.typography.bodySmall)
             details()
         }
+    }
+}
+
+@Composable
+internal fun ProgramDayStatus(
+    label: Int, routeTitle: String?, @DrawableRes routeIcon: Int?, enabled: Boolean, onClick: () -> Unit,
+) {
+    val paused = label == R.string.program_day_paused
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth(),
+        color = if (paused) colors.tertiaryContainer else colors.secondaryContainer,
+        contentColor = if (paused) colors.onTertiaryContainer else colors.onSecondaryContainer,
+        shape = RoundedCornerShape(8.dp),
+    ) {
+        Column(
+            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (label == R.string.day_finished) {
+                    Icon(painterResource(R.drawable.ic_info_check), null, Modifier.size(16.dp))
+                } else {
+                    Box(Modifier.size(8.dp).background(if (paused) colors.tertiary else colors.primary, RoundedCornerShape(50)))
+                }
+                Text(stringResource(label), style = MaterialTheme.typography.labelLarge)
+            }
+            if (routeTitle != null && routeIcon != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(painterResource(routeIcon), null, Modifier.size(16.dp))
+                    Text(routeTitle, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun ProgramDayDistance(distance: DayDistance) {
+    val total = distance.knownTotalMeters
+    if (total != null) {
+        Text(
+            if (distance.unknownRoutes == 0) stringResource(R.string.day_distance, km(distance.creditedMeters), km(total))
+            else stringResource(R.string.day_distance_counted, km(distance.creditedMeters)),
+            style = MaterialTheme.typography.titleMedium,
+        )
+    }
+    if (distance.unknownRoutes > 0) {
+        Text(
+            pluralStringResource(R.plurals.day_routes_without_distance, distance.unknownRoutes, distance.unknownRoutes),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

@@ -6,6 +6,7 @@ import androidx.room.Database
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -16,6 +17,7 @@ import com.example.tripflow.data.repository.ProgressRepository
 import com.example.tripflow.data.importer.TripJson
 import com.example.tripflow.domain.model.ActivityProgress
 import com.example.tripflow.domain.model.ActivityStatus
+import com.example.tripflow.domain.model.DayStatus
 import com.example.tripflow.domain.model.ActivityEdit
 import com.example.tripflow.domain.model.EntryType
 import kotlinx.serialization.json.Json
@@ -48,6 +50,7 @@ interface ProgressDao {
     @Transaction
     suspend fun resetTrip(tripId: String): List<ProgressRow> {
         resetStatuses(tripId)
+        deleteTripModes(tripId)
         return load(tripId)
     }
 
@@ -75,6 +78,18 @@ interface ProgressDao {
         insert(rows)
     }
 
+    @Query("SELECT * FROM day_modes WHERE tripId = :tripId")
+    suspend fun loadDayModes(tripId: String): List<DayModeRow>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun writeDayModes(rows: List<DayModeRow>)
+
+    @Transaction
+    suspend fun saveProgram(tripId: String, days: List<String>, rows: List<ProgressRow>, modes: List<DayModeRow>) {
+        days.forEach { deleteDay(tripId, it) }
+        insert(rows)
+        writeDayModes(modes)
+    }
     @Query("SELECT * FROM activity_progress WHERE status = 'IN_PROGRESS' AND (tripId != :tripId OR dayId != :dayId)")
     suspend fun runningOnOtherDays(tripId: String, dayId: String): List<ProgressRow>
 
@@ -154,6 +169,23 @@ class RoomProgressRepository(private val dao: ProgressDao) : ProgressRepository 
             )
         }
 
+    override suspend fun loadDayStatuses(tripId: String): Map<String, DayStatus> =
+        dao.loadDayModes(tripId).mapNotNull { row ->
+            DayStatus.entries.firstOrNull { it.name == row.mode }?.let { row.dayId to it }
+        }.toMap()
+
+    override suspend fun saveProgram(
+        tripId: String,
+        progress: Map<String, List<ActivityProgress>>,
+        statuses: Map<String, DayStatus>,
+    ) {
+        dao.saveProgram(
+            tripId,
+            progress.keys.toList(),
+            progress.flatMap { (day, rows) -> rows.toRows(tripId, day) },
+            statuses.map { (day, status) -> DayModeRow(tripId, day, status.name) },
+        )
+    }
     override suspend fun resetTrip(tripId: String) = dao.resetTrip(tripId).toProgress()
 
     override suspend fun saveDay(tripId: String, dayId: String, progress: List<ActivityProgress>) {

@@ -9,6 +9,23 @@ import org.xmlpull.v1.XmlPullParser
 
 internal class RoadTrace private constructor(private val segments: List<Segment>) {
     val length = segments.last().offset + segments.last().length
+    val destination get() = segments.last().to.let { TripLocation("", latitude = it.lat, longitude = it.lon) }
+
+    fun previewSegments(): List<List<Pair<Double, Double>>> {
+        val stride = (segments.size / 1000).coerceAtLeast(1)
+        val lines = mutableListOf<MutableList<Pair<Double, Double>>>()
+        var last: Point? = null
+        segments.forEachIndexed { index, segment ->
+            if (last != segment.from) {
+                last?.let { lines.last().add(it.lon to it.lat) }
+                lines += mutableListOf(segment.from.lon to segment.from.lat)
+            }
+            if (index % stride == 0) lines.last().add(segment.to.lon to segment.to.lat)
+            last = segment.to
+        }
+        last?.let { lines.last().add(it.lon to it.lat) }
+        return lines
+    }
 
     fun offsetOf(location: TripLocation): Double? {
         val lat = location.latitude ?: return null

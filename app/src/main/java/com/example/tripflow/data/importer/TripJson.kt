@@ -78,6 +78,7 @@ internal object TripJson {
                 valid(entry.type != EntryType.ROUTE || (entry.departure != null && entry.location != null &&
                     entry.startTime != null && entry.endTime != null && entry.startTime < entry.endTime))
                 valid(entry.alertMeters == null || entry.type == EntryType.WAYPOINT)
+                valid((entry.roadMode == null && entry.distanceMeters == null) || entry.type == EntryType.ROUTE)
                 valid(entry.type != EntryType.WAYPOINT || (
                     trip.type == TripType.ROADTRIP && entry.routeId != null &&
                         entry.location?.latitude != null && entry.location.longitude != null
@@ -100,8 +101,8 @@ internal object TripJson {
 
     private fun activity(fields: JsonObject, schemaVersion: Int?): TripActivity {
         fields.only("id", "title", "actions", "description", "startTime", "endTime", "fixed", "optional",
-            "location", "image", "type", "routeId", "practicalInfo", "departure", "alertMeters")
-        if (schemaVersion == 1) valid(fields.keys.none { it in setOf("type", "routeId", "practicalInfo", "departure", "alertMeters") })
+            "location", "image", "type", "routeId", "practicalInfo", "departure", "alertMeters", "roadMode", "distanceMeters")
+        if (schemaVersion == 1) valid(fields.keys.none { it in setOf("type", "routeId", "practicalInfo", "departure", "alertMeters", "roadMode", "distanceMeters") })
         val actions = fields.objects("actions").map(::action)
         valid(actions.count { it.primary } <= 1)
         return TripActivity(
@@ -119,6 +120,11 @@ internal object TripJson {
             routeId = fields.optionalText("routeId"),
             practicalInfo = fields.optionalText("practicalInfo"),
             departure = fields["departure"]?.let { location(it as? JsonObject ?: invalid()) },
+            roadMode = fields.option<RoadMode>("roadMode"),
+            distanceMeters = fields.primitive("distanceMeters")?.let {
+                valid(!it.isString)
+                it.intOrNull?.takeIf { meters -> meters > 0 } ?: invalid()
+            },
             alertMeters = fields.primitive("alertMeters")?.let {
                 valid(!it.isString)
                 it.intOrNull?.takeIf { meters -> meters in 1..5000 } ?: invalid()

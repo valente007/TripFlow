@@ -1,0 +1,12 @@
+<resources>
+    <string name="waypoint_radius_setting">Distance des alertes sur le trajet</string>
+    <string name="waypoint_radius_auto">Automatique</string>
+    <string name="route_mode_title">Mode de locomotion du trajet</string>
+    <string name="route_mode_walk">Marche</string>
+    <string name="route_mode_cycle">Vélo</string>
+    <string name="route_mode_motorcycle">Moto</string>
+    <string name="route_mode_drive">Voiture</string>
+    <string name="route_auto_paused">Arrêt temporaire</string>
+    <string name="route_planned_paused">Arrêt à une étape prévue</string>
+    <string name="route_gps_service">TripFlow suit le trajet en cours</string>
+</resources>

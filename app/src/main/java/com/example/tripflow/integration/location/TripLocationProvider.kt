@@ -17,7 +17,11 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 
 internal sealed interface PositionResult {
-    data class Found(val location: TripLocation) : PositionResult
+    data class Found(
+        val location: TripLocation,
+        val accuracyMeters: Float? = null,
+        val fixTimeNanos: Long? = null,
+    ) : PositionResult
     data object PermissionDenied : PositionResult
     data object Disabled : PositionResult
     data object Unavailable : PositionResult
@@ -52,13 +56,13 @@ internal class AndroidTripLocationProvider(
         return try {
             withTimeoutOrNull(12_000) {
                 coroutineScope {
-                    val results = Channel<TripLocation?>(providers.size)
+                    val results = Channel<PositionResult.Found?>(providers.size)
                     val requests = providers.map { provider ->
                         launch { results.send(request(service, provider)) }
                     }
                     try {
                         repeat(providers.size) {
-                            results.receive()?.let { return@coroutineScope PositionResult.Found(it) }
+                            results.receive()?.let { return@coroutineScope it }
                         }
                         PositionResult.Unavailable
                     } finally {
@@ -76,7 +80,7 @@ internal class AndroidTripLocationProvider(
 
     @SuppressLint("MissingPermission")
     @Suppress("DEPRECATION")
-    private suspend fun request(service: LocationManager, provider: String): TripLocation? =
+    private suspend fun request(service: LocationManager, provider: String): PositionResult.Found? =
         suspendCancellableCoroutine { continuation ->
             val cancellation = CancellationSignal()
             continuation.invokeOnCancellation { cancellation.cancel() }
@@ -87,7 +91,11 @@ internal class AndroidTripLocationProvider(
                     continuation.resume(location?.takeIf {
                         !requireAccurateFix || (it.hasAccuracy() && it.accuracy <= 75f)
                     }?.let {
-                        TripLocation(name = "", latitude = it.latitude, longitude = it.longitude)
+                        PositionResult.Found(
+                            TripLocation(name = "", latitude = it.latitude, longitude = it.longitude),
+                            it.accuracy.takeIf { _ -> it.hasAccuracy() },
+                            it.elapsedRealtimeNanos,
+                        )
                     })
                 }
             } catch (_: IllegalArgumentException) {

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nearby_origin_selector">Autour de</string>
+    <string name="nearby_category_selector">Catégorie</string>
+    <string name="nearby_search_tab">Rechercher</string>
+    <string name="nearby_day_place_selector">Lieu de la journée</string>
+    <string name="nearby_choose_day_place">Choisir un lieu</string>
+    <string name="nearby_option_selected">Sélectionné</string>
+    <string name="nearby_radius_selector">Rayon</string>
+    <string name="nearby_radius_km">%1$d km</string>
+</resources>

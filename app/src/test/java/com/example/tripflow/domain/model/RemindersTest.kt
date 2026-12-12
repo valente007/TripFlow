@@ -66,5 +66,37 @@ class RemindersTest {
         assertNull(localTrip.nearbyReminder(location, nearby, now, now - 30 * 60_000L))
     }
 
+    @Test
+    fun schedulesAtArrivalInTravelTimeZoneAndSkipsIgnoredTrailingTiles() {
+        val route = TripActivity("route", "Arrivée", emptyList(), type = EntryType.ROUTE,
+            startTime = "15:00", endTime = "17:45")
+        val editedDay = day.copy(activities = listOf(route, optional))
+        val travel = trip.copy(days = listOf(editedDay))
+        val progress = mapOf(day.id to listOf(
+            ActivityProgress(route.id, 0, ActivityStatus.IN_PROGRESS, shiftMinutes = 15),
+            ActivityProgress(optional.id, 1, ActivityStatus.SKIPPED),
+        ))
+        val at = ms("2027-06-01T11:00:00Z")
+
+        val reminder = travel.dayArrivalReminder(progress, emptyMap(), null, at - 1)!!
+        assertEquals("18:00", reminder.localTime)
+        assertEquals(at, reminder.at)
+        assertEquals(reminder, travel.dayArrivalReminder(progress, emptyMap(), null, at))
+        assertNull(travel.dayArrivalReminder(progress, mapOf(day.id to DayStatus.PAUSED), null, at))
+        assertNull(travel.dayArrivalReminder(progress, mapOf(day.id to DayStatus.FINISHED), null, at))
+    }
+
+    @Test
+    fun usesHotelCheckInStartAndDoesNotRemindForAnUnstartedDay() {
+        val hotel = TripActivity("hotel", "Hôtel", emptyList(), type = EntryType.LODGING,
+            startTime = "19:00", endTime = "20:00")
+        val travel = trip.copy(days = listOf(day.copy(activities = listOf(hotel))))
+        val at = ms("2027-06-01T12:00:00Z")
+        val started = mapOf(day.id to DayStatus.IN_PROGRESS)
+
+        assertNull(travel.dayArrivalReminder(emptyMap(), emptyMap(), null, at))
+        assertEquals(at, travel.dayArrivalReminder(emptyMap(), started, null, at)?.at)
+        assertNull(travel.dayArrivalReminder(emptyMap(), started, null, at + 6 * 60 * 60_000L))
+    }
     private fun ms(value: String) = Instant.parse(value).toEpochMilli()
 }
