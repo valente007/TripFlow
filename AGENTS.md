@@ -3,3 +3,7 @@ TripFlow est un compagnon de voyage Android générique, simple pour des retrait
 
 ## Suivi du projet
 Lire [PROJECT_STATUS.md](PROJECT_STATUS.md) avant de commencer une phase. À la fin de chaque phase, après les vérifications et avant de présenter le bilan pour validation, mettre à jour ce fichier avec la version, les fonctionnalités livrées et restantes, les décisions techniques, les problèmes connus, les résultats des compilations et tests, et la prochaine étape. Distinguer les contrôles exécutés des validations encore en attente.
+
+## Version de l’application
+
+À chaque livraison, évaluer si les changements justifient d’incrémenter la version. Si oui, proposer le nouveau numéro et expliquer brièvement pourquoi. Attendre la confirmation de l’utilisateur avant de modifier `versionName` ou `versionCode` dans Gradle.

@@ -21,4 +21,5 @@
     <string name="export_trip">Exporter un fichier .trip</string>
     <string name="export_trip_success">Voyage exporté.</string>
     <string name="export_trip_failure">Impossible d’enregistrer le fichier .trip.</string>
+    <string name="app_version_footer">TripFlow %1$s · build %2$d</string>
 </resources>

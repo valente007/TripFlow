@@ -22,8 +22,8 @@ android {
         applicationId = "com.example.tripflow"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0.1"
         manifestPlaceholders["tripFlowGoogleMapsKey"] = localSettings.getProperty("TRIPFLOW_GOOGLE_MAPS_KEY", "").trim()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

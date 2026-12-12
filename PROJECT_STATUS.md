@@ -466,3 +466,9 @@ Le 6 décembre 2026, l’APK du socle graphique a été signé avec la clé de d
 - Version 1.0 (build 1). Le bandeau reprend le pictogramme de la carte pliée et du repère jaune, avec Trip droit et Flow en italique. Les grands titres partagés utilisent Fraunces dans le style I. Les libellés, horaires et textes courants conservent la police sans empattement. La police et sa licence sont embarquées pour le fonctionnement hors ligne.
 - `assembleDebug` et les 70 tests de `testDebugUnitTest` ont réussi. L’APK a été installé et Programme a été ouvert sur l’émulateur API 37 avec le nouveau bandeau. Le rendu avec la couverture des cyclistes et sur le Vivo reste à contrôler.
 - La version avec le logo de bandeau et les titres Fraunces a été installée sur le Vivo V2413 et TripFlow a été vérifié au premier plan.
+
+### Version dans Paramètres et tuiles simplifiées
+
+- Version 1.0.1 (build 2). Suppression du trait en bas des tuiles de Programme. Paramètres affiche le nom de version et le numéro de build du paquet installé. Les valeurs sont définies par versionName et versionCode dans Gradle.
+- `assembleDebug` et les 70 tests de `testDebugUnitTest` ont réussi. L’émulateur API 37 a confirmé les métadonnées Android et l’affichage « TripFlow 1.0.1 · build 2 » en bas de Paramètres. Le nouveau rendu des tuiles reste à vérifier sur le Vivo.
+- TripFlow 1.0.1 (build 2) a été installé sur le Vivo V2413 et vérifié au premier plan.

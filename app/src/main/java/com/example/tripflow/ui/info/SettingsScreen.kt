@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,6 +43,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
+import androidx.core.content.pm.PackageInfoCompat
 import com.example.tripflow.R
 import com.example.tripflow.data.importer.ImportProblem
 import com.example.tripflow.domain.model.Trip
@@ -269,7 +272,23 @@ internal fun SettingsScreen(
                 style = MaterialTheme.typography.headlineSmall)
         }
         item { appearanceSettings() }
+        item { AppVersionFooter() }
     }
+}
+
+@Composable
+private fun AppVersionFooter() {
+    val context = LocalContext.current
+    @Suppress("DEPRECATION")
+    val packageInfo = remember(context) { context.packageManager.getPackageInfo(context.packageName, 0) }
+    val versionCode = PackageInfoCompat.getLongVersionCode(packageInfo)
+    Text(
+        stringResource(R.string.app_version_footer, packageInfo.versionName ?: versionCode.toString(), versionCode),
+        modifier = Modifier.fillMaxWidth().padding(vertical = TripSpacing.small),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
 }
 
 @Composable
