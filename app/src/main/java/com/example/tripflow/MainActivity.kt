@@ -45,7 +45,6 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.tripflow.data.local.DemoTripRepository
 import com.example.tripflow.data.local.ProgressDatabase
 import com.example.tripflow.data.local.TripPreferences
 import com.example.tripflow.data.local.RoomProgressRepository
@@ -60,6 +59,7 @@ import com.example.tripflow.ui.TripTab
 import com.example.tripflow.ui.ProgressError
 import com.example.tripflow.ui.info.InformationScreen
 import com.example.tripflow.ui.info.SettingsScreen
+import com.example.tripflow.ui.info.TripWelcomeDialog
 import com.example.tripflow.ui.nearby.NearbyScreen
 import com.example.tripflow.ui.nearby.NearbyViewModel
 import com.example.tripflow.ui.program.ProgramScreen
@@ -86,13 +86,11 @@ class MainActivity : ComponentActivity() {
             initializer {
                 val database = ProgressDatabase.get(applicationContext)
                 TripFlowViewModel(
-                    DemoTripRepository,
                     createSavedStateHandle(),
                     RoomProgressRepository(database.progressDao()),
                     RoomTripLibrary(
                         database,
                         applicationContext.filesDir.resolve("trips"),
-                        DemoTripRepository.getActiveTrip().id,
                     ),
                     TripPreferences(applicationContext),
                     reminders::refresh,
@@ -171,9 +169,13 @@ private fun TripFlowApp(
     onThemeChange: (TripThemeMode) -> Unit,
 ) {
     val tabName by viewModel.selectedTab.collectAsState()
-    val selectedTab = TripTab.entries.firstOrNull { it.name == tabName } ?: TripTab.PROGRAM
+    val library by viewModel.library.collectAsState()
+    val welcomeTripId by viewModel.welcomeTripId.collectAsState()
     val tabStates = rememberSaveableStateHolder()
     val program by viewModel.program.collectAsState()
+    val hasTrip = library.activeId != null && library.activeId == program.trip.id
+    val selectedTab = if (hasTrip) TripTab.entries.firstOrNull { it.name == tabName } ?: TripTab.PROGRAM
+        else TripTab.SETTINGS
     val cover = rememberTripPhoto(program.trip.id, program.trip.coverImage, viewModel::findTripFile)
     val onTripAction = rememberTripActionHandler(viewModel)
     val context = LocalContext.current
@@ -186,7 +188,6 @@ private fun TripFlowApp(
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
-    val library by viewModel.library.collectAsState()
     val reminderSettings by reminders.settings.collectAsState()
     val trackingDay = program.openDay ?: program.day
     val trackingEntries = remember(trackingDay, program.progress) {
@@ -213,7 +214,7 @@ private fun TripFlowApp(
     var firstBackAt by remember(selectedTab) { mutableStateOf<Long?>(null) }
     var confirmExit by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = !confirmExit) {
-        if (selectedTab != TripTab.PROGRAM) {
+        if (hasTrip && selectedTab != TripTab.PROGRAM) {
             viewModel.selectTab(TripTab.PROGRAM)
         } else {
             val now = SystemClock.elapsedRealtime()
@@ -270,6 +271,12 @@ private fun TripFlowApp(
             },
         )
     }
+    if (hasTrip && !library.busy && welcomeTripId == program.trip.id) {
+        program.trip.welcomeMessage?.let { message ->
+            TripWelcomeDialog(program.trip.name, message) { viewModel.openWelcomedTrip(program.trip.id) }
+        }
+    }
+
     Scaffold(
         bottomBar = {
             val colors = MaterialTheme.colorScheme
@@ -280,6 +287,10 @@ private fun TripFlowApp(
                 unselectedIconColor = iconColor,
                 indicatorColor = iconColor,
             )
+            val lockedColors = NavigationBarItemDefaults.colors(
+                unselectedIconColor = colors.onSurface.copy(alpha = 0.38f),
+                unselectedTextColor = colors.onSurface.copy(alpha = 0.38f),
+            )
             NavigationBar(containerColor = barColor) {
                 TripTab.entries.forEach { tab ->
                     val (label, icon) = when (tab) {
@@ -288,10 +299,15 @@ private fun TripFlowApp(
                         TripTab.INFORMATION -> R.string.tab_information to R.drawable.ic_tab_information
                         TripTab.SETTINGS -> R.string.tab_settings to R.drawable.ic_tab_settings
                     }
+                    val locked = !hasTrip && tab != TripTab.SETTINGS
                     NavigationBarItem(
                         selected = selectedTab == tab,
-                        colors = itemColors,
-                        onClick = { viewModel.selectTab(tab) },
+                        colors = if (locked) lockedColors else itemColors,
+                        onClick = {
+                            if (locked) {
+                                if (!library.busy) Toast.makeText(context, R.string.import_trip_first, Toast.LENGTH_SHORT).show()
+                            } else viewModel.selectTab(tab)
+                        },
                         icon = { Icon(painterResource(icon), contentDescription = null) },
                         label = { Text(stringResource(label)) },
                     )

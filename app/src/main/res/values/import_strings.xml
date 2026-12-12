@@ -3,7 +3,6 @@
     <string name="trip_information">Informations du voyage actif</string>
     <string name="import_trip">Importer un fichier .trip</string>
     <string name="trip_library_busy">Mise à jour des voyages…</string>
-    <string name="demo_trip">Voyage de démonstration</string>
     <string name="active_trip">Voyage actif</string>
     <string name="select_trip">Choisir ce voyage</string>
     <string name="delete_trip">Supprimer</string>
@@ -11,7 +10,7 @@
     <string name="delete_trip_confirmation">« %1$s », ses fichiers et sa progression seront effacés de cet appareil.</string>
     <string name="cancel_trip_dialog">Annuler</string>
     <string name="delete_trip_success">Voyage supprimé.</string>
-    <string name="import_success">Voyage importé et activé.</string>
+    <string name="import_success">Import réussi.</string>
     <string name="import_error_archive">Archive .trip invalide ou contenant un fichier interdit.</string>
     <string name="import_error_limit">Archive trop volumineuse ou contenant trop de fichiers.</string>
     <string name="import_error_version">Cette version de fichier .trip est incompatible.</string>

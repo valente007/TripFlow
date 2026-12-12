@@ -45,11 +45,11 @@ internal object TripJson {
     fun trip(input: String, schemaVersion: Int? = null): Trip {
         val fields = parseObject(input)
         fields.only("id", "name", "country", "timezone", "days", "nearbyServices", "transportModes",
-            "currency", "language", "demo", "information", "nearbyPoints", "coverImage", "type", "roadMode")
+            "currency", "language", "demo", "information", "nearbyPoints", "coverImage", "type", "roadMode", "welcomeMessage")
         val zone = fields.text("timezone")
         valid(zone in zones)
         if (schemaVersion == 2) valid("type" in fields)
-        if (schemaVersion == 1) valid("type" !in fields && "roadMode" !in fields)
+        if (schemaVersion == 1) valid("type" !in fields && "roadMode" !in fields && "welcomeMessage" !in fields)
         val trip = Trip(
             id = fields.text("id"),
             name = fields.text("name"),
@@ -66,6 +66,7 @@ internal object TripJson {
             coverImage = fields.optionalText("coverImage"),
             type = fields.option<TripType>("type") ?: TripType.PLANNING,
             roadMode = fields.option<RoadMode>("roadMode"),
+            welcomeMessage = fields.optionalText("welcomeMessage")?.also { valid(it.length <= 2_000) },
         )
         val ids = listOf(trip.id) + trip.days.map { it.id } + trip.days.flatMap { day -> day.activities.map { it.id } }
         valid(ids.size == ids.toSet().size)

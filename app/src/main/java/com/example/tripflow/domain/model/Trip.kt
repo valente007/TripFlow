@@ -18,6 +18,7 @@ data class Trip(
     val coverImage: String? = null,
     val type: TripType = TripType.PLANNING,
     val roadMode: RoadMode? = null,
+    val welcomeMessage: String? = null,
 )
 
 enum class TripType { PLANNING, ROADTRIP }

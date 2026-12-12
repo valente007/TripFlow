@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_trip_first">Merci d’importer d’abord un voyage.</string>
+    <string name="trip_library_empty">Aucun voyage importé.</string>
+    <string name="trip_welcome_open">Accéder au voyage</string>
+</resources>

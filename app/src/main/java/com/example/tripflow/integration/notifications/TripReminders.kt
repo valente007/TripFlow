@@ -19,7 +19,6 @@ import androidx.core.content.ContextCompat
 import androidx.room.withTransaction
 import com.example.tripflow.MainActivity
 import com.example.tripflow.R
-import com.example.tripflow.data.local.DemoTripRepository
 import com.example.tripflow.data.local.ProgressDatabase
 import com.example.tripflow.data.local.RoomProgressRepository
 import com.example.tripflow.data.local.RoomTripLibrary
@@ -112,14 +111,17 @@ internal class AndroidTripReminders(private val context: Context) : TripReminder
                 return@withLock
             }
             try {
-                val demo = DemoTripRepository.getActiveTrip()
                 val database = ProgressDatabase.get(context)
-                val library = RoomTripLibrary(database, context.filesDir.resolve("trips"), demo.id)
+                val library = RoomTripLibrary(database, context.filesDir.resolve("trips"))
                 val tripPreferences = TripPreferences(context)
                 val repository = RoomProgressRepository(database.progressDao())
                 val (trip, progress, dayStatuses) = database.withTransaction {
-                    val active = tripPreferences.apply(library.activeTrip() ?: demo)
+                    val active = library.activeTrip()?.let(tripPreferences::apply) ?: return@withTransaction null
                     Triple(active, repository.load(active.id), repository.loadDayStatuses(active.id))
+                } ?: run {
+                    notifications.cancel(ARRIVAL_TAG, 1)
+                    alarm?.cancel(alarmIntent())
+                    return@withLock
                 }
                 val now = System.currentTimeMillis()
                 val existing = delivered.all.filterValues { it is Long && it > now - RETENTION_MS }

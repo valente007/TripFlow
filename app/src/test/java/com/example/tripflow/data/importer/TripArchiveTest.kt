@@ -128,6 +128,20 @@ class TripArchiveTest {
         assertEquals(expected, error.problem)
     }
 
+    @Test
+    fun acceptsAMultilineWelcomeMessageInVersionTwoAndRejectsOversizeMessages() {
+        val v2Manifest = manifest.replace("\"schemaVersion\":1", "\"schemaVersion\":2")
+        val prefix = "\"id\":\"test\""
+        val json = baseTrip.replace(prefix, "$prefix,\"type\":\"planning\",\"welcomeMessage\":\"Joyeux Noël !\\nDe toute la famille\"")
+        val trip = TripArchive().unpack(
+            pack(manifestJson = v2Manifest, tripJson = json).inputStream(), temp.newFile(), temp.newFolder(),
+        ).trip
+        assertEquals("Joyeux Noël !\nDe toute la famille", trip.welcomeMessage)
+        reject(ImportProblem.CONTENT, pack(tripJson = json))
+        val oversized = json.replace("Joyeux Noël !", "x".repeat(2_001))
+        reject(ImportProblem.CONTENT, pack(manifestJson = v2Manifest, tripJson = oversized))
+    }
+
     private fun pack(vararg extras: Extra, manifestJson: String = manifest, tripJson: String = baseTrip): ByteArray {
         val output = ByteArrayOutputStream()
         ZipOutputStream(output).use { zip ->

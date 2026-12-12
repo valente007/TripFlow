@@ -43,3 +43,11 @@ Les archives v1 restent importables et s’affichent en mode Planning. Les packs
 Un trajet de version 2 accepte un champ facultatif `roadMode` valant `walking`, `cycling`, `motorcycle` ou `driving`. Ce mode prime sur le mode de l’action de navigation et sur le mode général du voyage.
 
 Un trajet de version 2 peut aussi définir `distanceMeters`, une distance prévue en mètres sous forme d’entier positif, par exemple `"distanceMeters": 12500` pour 12,5 km. TripFlow utilise la longueur du GPX si la trace est disponible, puis cette distance déclarée. Un trajet terminé contribue au cumul de la journée. L’avancement GPS d’un trajet en cours peut s’y ajouter si le trajet a une trace.
+
+## Message personnalisé à l’import
+
+Le champ facultatif `welcomeMessage` se place à la racine de `trip.json` dans un pack v2. Il contient du texte brut, avec un maximum de 2 000 caractères. Utilise `\n` dans le JSON pour un saut de ligne. Lors de l’import, TripFlow affiche le message avec des confettis et le bouton **Accéder au voyage**. Le message reste dans le pack lors de l’export.
+
+```json
+{"welcomeMessage":"Joyeux Noël Papa et Maman !\nDe la part de Guillaume, Romain et Valentin."}
+```

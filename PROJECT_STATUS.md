@@ -442,3 +442,16 @@ Le 6 décembre 2026, l’APK du socle graphique a été signé avec la clé de d
 - Version 1.0 (build 1). Pour la journée en cours, TripFlow propose de terminer la journée à l’heure locale de la dernière tuile non ignorée. L’heure de fin est utilisée pour un trajet et l’heure de début pour un lieu, avec un repli sur sa fin. Le rappel utilise le planificateur Android et s’affiche si les notifications sont activées et autorisées. Toucher la notification ouvre une confirmation. Les rappels pour une journée en pause ou terminée sont écartés.
 - Le README décrit la gestion des journées et les rappels. Le prompt de génération explique le format v2, donne un exemple autonome et liste les vérifications à faire avant de livrer un pack.
 - `assembleDebug` et les 69 tests de `testDebugUnitTest` ont réussi. L’émulateur API 37 a confirmé l’affichage du rappel pour une heure d’arrivée déjà atteinte, l’ouverture du dialogue depuis le volet Android et la clôture après confirmation. Le déclenchement avec l’écran éteint sur le Vivo reste à vérifier.
+
+### Prompt de génération détaillé
+
+- Le guide de création des packs v2 détaille les champs du voyage, les modes de locomotion et de navigation, les cinq types de tuiles, les dix actions, les pièces jointes, le GPX, les rappels et les lieux préenregistrés. Il contient deux exemples autonomes, Roadtrip et Planning.
+- L’importeur compilé a accepté les deux archives reconstruites directement depuis le prompt. `assembleDebug` et `testDebugUnitTest` sont passés avec les tâches à jour. La modification concerne la documentation.
+
+### Premier lancement et accueil personnalisé
+
+- Version 1.0 (build 1). Le voyage de démonstration intégré a été retiré. Sans voyage importé, TripFlow ouvre Paramètres, grise les autres onglets et demande d’importer un voyage si l’on touche un onglet bloqué. S’il reste un voyage après une suppression, la bibliothèque en active un.
+- Le champ `welcomeMessage` d’un pack v2 accepte jusqu’à 2 000 caractères. À l’import, il affiche une fenêtre de bienvenue avec confettis et un bouton Accéder au voyage qui ouvre Programme. Un pack ordinaire affiche simplement Import réussi dans Paramètres. Le schéma, le README et le prompt de génération expliquent ce champ.
+- `assembleDebug` et les 70 tests de `testDebugUnitTest` ont réussi. L’émulateur API 37 a confirmé l’écran sans voyage, le message lors d’un appui sur Programme, l’affichage du texte de Noël à deux lignes, l’accès à Programme et l’import ordinaire sans fenêtre. Le rendu de l’animation sur le Vivo reste à vérifier.
+- La version avec accueil personnalisé à l’import a été installée sur le Vivo V2413 et TripFlow a été vérifié au premier plan.
+- Le prompt de génération montre un Roadtrip avec le message de Noël et un Planning sans accueil personnalisé. Les deux exemples reconstruits ont été acceptés par l’importeur, et les tâches Gradle sont à jour.

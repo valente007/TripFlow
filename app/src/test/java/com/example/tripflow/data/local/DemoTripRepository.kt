@@ -1,6 +1,5 @@
 package com.example.tripflow.data.local
 
-import com.example.tripflow.data.repository.TripRepository
 import com.example.tripflow.domain.model.ActionType
 import com.example.tripflow.domain.model.NearbyPoint
 import com.example.tripflow.domain.model.NavigationMode
@@ -11,7 +10,7 @@ import com.example.tripflow.domain.model.TripDay
 import com.example.tripflow.domain.model.TripInformation
 import com.example.tripflow.domain.model.TripLocation
 
-object DemoTripRepository : TripRepository {
+object DemoTripRepository {
     private val trip = Trip(
         id = "demo-weekend",
         name = "Un week-end en balade",
@@ -99,5 +98,5 @@ object DemoTripRepository : TripRepository {
         ),
     )
 
-    override fun getActiveTrip(): Trip = trip
+    fun getActiveTrip(): Trip = trip
 }

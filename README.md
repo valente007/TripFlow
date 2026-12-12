@@ -13,9 +13,10 @@ TripFlow est un compagnon de voyage Android en français. Prépare un itinérair
 
 ## Essayer un voyage
 
-1. Lance TripFlow sur un téléphone Android.
+1. Lance TripFlow sur un téléphone Android. Au premier lancement, **Paramètres** s’ouvre directement. Les autres onglets deviennent accessibles après l’import d’un voyage.
 2. Va dans **Paramètres → Importer** et sélectionne un fichier `.trip`.
-3. Ouvre **Programme**, sélectionne une journée et déplie une tuile pour voir ses détails.
+3. Si le pack contient un message personnalisé, appuie sur **Accéder au voyage**. Sinon, le message **Import réussi** confirme l’import et tu peux ouvrir **Programme** depuis la barre du bas.
+4. Sélectionne une journée et déplie une tuile pour voir ses détails.
 
 | Pack | Pour essayer |
 | --- | --- |
@@ -25,10 +26,11 @@ TripFlow est un compagnon de voyage Android en français. Prépare un itinérair
 
 Un `.trip` est une archive ZIP avec deux fichiers JSON et, selon le voyage, des photos, des documents et des traces. Les exemples sont des données de démonstration. La structure est décrite dans le [format .trip](docs/TRIP_FORMAT.md).
 
-
 ## Créer son propre voyage
 
-Le [prompt prêt à copier](docs/PROMPT_GENERER_TRIP.md) permet de demander à un assistant IA de préparer un pack. Il contient un exemple complet et des étapes de validation. Joins le [schéma JSON](schemas/trip.schema.json) et tes fichiers si ton assistant accepte les pièces jointes.
+Le [prompt prêt à copier](docs/PROMPT_GENERER_TRIP.md) détaille les modes Planning et Roadtrip, les locomotions, les cinq types de tuiles, les actions et les fichiers à embarquer. Il comprend deux packs d’exemple et une liste de vérifications. Si ton assistant accepte les pièces jointes, joins aussi le [schéma JSON](schemas/trip.schema.json) et tes fichiers.
+
+Pour offrir le voyage, ajoute `welcomeMessage` à la racine de `trip.json`. TripFlow affiche ton texte et des confettis à l’import. Le bouton **Accéder au voyage** ouvre **Programme**. Sans ce champ, seul le message **Import réussi** apparaît. [Référence du format .trip](docs/TRIP_FORMAT.md#message-personnalisé-à-limport)
 
 ## Hors ligne et localisation
 

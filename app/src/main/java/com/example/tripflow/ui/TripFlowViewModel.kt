@@ -12,7 +12,6 @@ import com.example.tripflow.domain.model.changeDayDate
 import java.time.LocalDate
 import com.example.tripflow.data.repository.TripLibrary
 import com.example.tripflow.data.repository.TripLibrarySnapshot
-import com.example.tripflow.data.repository.TripRepository
 import com.example.tripflow.domain.model.ActivityProgress
 import com.example.tripflow.domain.model.ActivityStatus
 import com.example.tripflow.domain.model.DayStatus
@@ -79,22 +78,22 @@ data class ProgramState(
     }
 }
 class TripFlowViewModel(
-    repository: TripRepository,
     private val savedStateHandle: SavedStateHandle,
     private val progressRepository: ProgressRepository,
     private val tripLibrary: TripLibrary,
     private val tripPreferences: TripPreferences,
     private val onScheduleChanged: suspend () -> Unit = {},
 ) : ViewModel() {
-    private val demoTrip = repository.getActiveTrip()
+    private val emptyTrip = Trip("", "", "", "UTC", emptyList(), emptyList(), emptyList())
+    val welcomeTripId = savedStateHandle.getStateFlow<String?>("welcome_trip_id", null)
     private val mutableLibrary = MutableStateFlow(LibraryState())
     val library = mutableLibrary.asStateFlow()
     val selectedTab = savedStateHandle.getStateFlow("selected_tab", TripTab.PROGRAM.name)
     private val mutableProgram = MutableStateFlow(
-        ProgramState(demoTrip, demoTrip.initialDay()),
+        ProgramState(emptyTrip, null),
     )
     val program = mutableProgram.asStateFlow()
-    private var lastLocalDate = demoTrip.localDate()
+    private var lastLocalDate: String? = null
 
     init {
         viewModelScope.launch {
@@ -104,7 +103,7 @@ class TripFlowViewModel(
                 throw cancelled
             } catch (_: Exception) {
                 mutableLibrary.update { it.copy(problem = ImportProblem.READ) }
-                loadProgress(demoTrip)
+                mutableProgram.value = ProgramState(emptyTrip, null, loading = false)
             } finally {
                 mutableLibrary.update { it.copy(busy = false) }
             }
@@ -145,7 +144,14 @@ class TripFlowViewModel(
         mutableLibrary.update { it.copy(busy = true, problem = null, notice = null) }
         viewModelScope.launch {
             try {
-                applyLibrary(operation())
+                val snapshot = operation()
+                applyLibrary(snapshot)
+                if (notice == LibraryNotice.IMPORTED && snapshot.active?.welcomeMessage != null) {
+                    savedStateHandle["welcome_trip_id"] = snapshot.active.id
+                    selectTab(TripTab.SETTINGS)
+                } else if (snapshot.active?.id != welcomeTripId.value) {
+                    savedStateHandle["welcome_trip_id"] = null
+                }
                 mutableLibrary.update { it.copy(notice = notice) }
                 onScheduleChanged()
             } catch (cancelled: CancellationException) {
@@ -161,9 +167,12 @@ class TripFlowViewModel(
     }
 
     private suspend fun applyLibrary(snapshot: TripLibrarySnapshot) {
-        val trip = tripPreferences.apply(snapshot.active ?: demoTrip)
+        val trip = snapshot.active?.let(tripPreferences::apply)
         val current = program.value
-        if (current.trip.id != trip.id || current.loading) {
+        if (trip == null) {
+            mutableProgram.value = ProgramState(emptyTrip, null, loading = false)
+            selectTab(TripTab.SETTINGS)
+        } else if (current.trip.id != trip.id || current.loading) {
             val rememberedDay = savedStateHandle.get<String>("selected_day")
                 ?.takeIf { savedStateHandle.get<String>("selected_trip") == trip.id }
             lastLocalDate = trip.localDate()
@@ -176,9 +185,11 @@ class TripFlowViewModel(
     }
 
 
-    internal fun demoSummary(defaultName: String): ImportedTripSummary =
-        tripPreferences.apply(ImportedTripSummary(demoTrip.id, defaultName, demoTrip.coverImage))
-
+    internal fun openWelcomedTrip(tripId: String) {
+        if (library.value.activeId != tripId || welcomeTripId.value != tripId) return
+        savedStateHandle["welcome_trip_id"] = null
+        selectTab(TripTab.PROGRAM)
+    }
     internal fun renameTrip(tripId: String, name: String, onSaved: () -> Unit) {
         val title = name.trim().takeIf { it.isNotEmpty() } ?: return
         if (program.value.trip.id != tripId) return
@@ -222,6 +233,7 @@ class TripFlowViewModel(
     }
 
     fun openTodayAfterDateChange() {
+        if (library.value.activeId == null) return
         val trip = program.value.trip
         val today = trip.localDate()
         if (today == lastLocalDate) return

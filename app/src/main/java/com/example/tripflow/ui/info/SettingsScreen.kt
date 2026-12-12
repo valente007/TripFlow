@@ -211,7 +211,7 @@ internal fun SettingsScreen(
                         ImportProblem.DUPLICATE -> R.string.import_error_duplicate
                         ImportProblem.READ -> R.string.import_error_read
                     }
-                    library.notice == LibraryNotice.IMPORTED -> R.string.import_success
+                    library.notice == LibraryNotice.IMPORTED && trip.welcomeMessage == null -> R.string.import_success
                     library.notice == LibraryNotice.DELETED -> R.string.delete_trip_success
                     library.notice == LibraryNotice.EXPORTED -> R.string.export_trip_success
                     library.notice == LibraryNotice.EXPORT_FAILED -> R.string.export_trip_failure
@@ -233,24 +233,14 @@ internal fun SettingsScreen(
                 onReset = if (library.activeId == imported.id) ({ resetting = true }) else null,
             )
         }
-        item {
-            val demo = viewModel.demoSummary(stringResource(R.string.demo_trip))
-            TripCard(
-                tripId = demo.id,
-                name = demo.name,
-                coverImage = demo.coverImage,
-                findFile = viewModel::findTripFile,
-                active = library.activeId == null,
-                enabled = enabled,
-                onSelect = { viewModel.selectTrip(null) },
-                onReset = if (library.activeId == null) ({ resetting = true }) else null,
-            )
+        if (!library.busy && library.imported.isEmpty()) item {
+            Text(stringResource(R.string.trip_library_empty), style = MaterialTheme.typography.bodyMedium)
         }
-        item {
+        if (library.activeId != null) item {
             Text(stringResource(R.string.active_trip_settings), Modifier.semantics { heading() },
                 style = MaterialTheme.typography.headlineSmall)
         }
-        item {
+        if (library.activeId != null) item {
             TripOutlinedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(TripSpacing.small)) {
                     ReminderSettingsButton(reminders)

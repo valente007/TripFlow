@@ -16,7 +16,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.tripflow.R
-import com.example.tripflow.data.local.DemoTripRepository
+import com.example.tripflow.domain.model.NearbyPoint
 import com.example.tripflow.domain.model.ReminderSettings
 import com.example.tripflow.domain.model.Trip
 import com.example.tripflow.domain.model.TripLocation
@@ -63,11 +63,14 @@ class TripFlowValidationTest {
         val viewModel = NearbyViewModel(object : TripLocationProvider {
             override suspend fun currentPosition() = PositionResult.PermissionDenied
         })
-        val demo = DemoTripRepository.getActiveTrip()
+        val demo = Trip(
+            "nearby-test", "Test", "FR", "Europe/Paris", emptyList(), listOf("Boulangeries"), emptyList(),
+            nearbyPoints = listOf(NearbyPoint("Boulangeries", TripLocation("Boulangerie test", latitude = 49.7, longitude = 0.2))),
+        )
         compose.setContent { MaterialTheme { NearbyScreen(demo, viewModel) { _, _, _ -> } } }
         compose.runOnIdle { viewModel.permissionDenied() }
         compose.onNodeWithText(label(R.string.nearby_denied)).assertIsDisplayed()
-        compose.onNodeWithText(label(R.string.nearby_enter_place)).assertIsDisplayed()
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText(label(R.string.nearby_origin_selector)))
         val poi = demo.nearbyPoints.first().location.name
         compose.onNode(hasScrollAction()).performScrollToNode(hasText(poi))
         compose.onNodeWithText(poi).assertIsDisplayed()

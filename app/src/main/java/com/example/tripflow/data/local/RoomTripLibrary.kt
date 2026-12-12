@@ -65,14 +65,14 @@ interface ImportedTripDao {
 class RoomTripLibrary(
     private val database: ProgressDatabase,
     private val root: File,
-    private val reservedTripId: String,
+    private val reservedTripId: String = "demo-weekend",
 ) : TripLibrary {
     private val dao = database.importedTripDao()
 
     override suspend fun load(): TripLibrarySnapshot = withContext(Dispatchers.IO) {
         val folders = dao.folders().toSet()
         root.listFiles()?.filter { it.name !in folders }?.forEach { it.deleteRecursively() }
-        database.withTransaction { snapshot() }
+        database.withTransaction { snapshot(selectFallback = true) }
     }
 
     override suspend fun importTrip(open: () -> InputStream?): TripLibrarySnapshot = withContext(Dispatchers.IO) {
@@ -143,7 +143,7 @@ class RoomTripLibrary(
             val existing = dao.folder(tripId) ?: throw TripImportException(ImportProblem.READ)
             database.progressDao().deleteTrip(tripId)
             dao.delete(tripId)
-            existing to snapshot()
+            existing to snapshot(selectFallback = true)
         }
         File(root, folder).deleteRecursively()
         remaining
@@ -162,8 +162,17 @@ class RoomTripLibrary(
         }
     }
 
-    private suspend fun snapshot(): TripLibrarySnapshot =
-        TripLibrarySnapshot(summaries(), activeTrip())
+    private suspend fun snapshot(selectFallback: Boolean = false): TripLibrarySnapshot {
+        val imported = summaries()
+        var active = activeTrip()
+        if (active == null && selectFallback) {
+            imported.firstOrNull()?.let { candidate ->
+                dao.setActive(candidate.id)
+                active = activeTrip()
+            }
+        }
+        return TripLibrarySnapshot(imported, active)
+    }
 
     private suspend fun summaries(): List<ImportedTripSummary> = dao.previews().map { preview ->
         ImportedTripSummary(preview.id, preview.name, TripJson.coverImage(preview.tripJson))
