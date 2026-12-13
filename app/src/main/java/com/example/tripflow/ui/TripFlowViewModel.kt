@@ -23,6 +23,7 @@ import com.example.tripflow.domain.model.TripActivity
 import com.example.tripflow.domain.model.TileDirection
 import com.example.tripflow.domain.model.moveTile
 import com.example.tripflow.domain.model.TripType
+import com.example.tripflow.domain.model.usesGpsTracking
 import com.example.tripflow.domain.model.ProgramAction
 import com.example.tripflow.domain.model.Trip
 import com.example.tripflow.domain.model.TripDay
@@ -340,7 +341,10 @@ class TripFlowViewModel(
         if (state.trip.id != tripId) return
         val day = state.activeDay?.takeIf { it.id == dayId } ?: return
         val entries = day.program(state.progress[dayId].orEmpty())
-        if (entries.none { it.activity.id == id && it.progress.status == ActivityStatus.IN_PROGRESS }) return
+        if (entries.none {
+            it.activity.id == id && it.progress.status == ActivityStatus.IN_PROGRESS &&
+                it.activity.usesGpsTracking(state.trip.type)
+        }) return
         val updated = entries.applyAction(id, ProgramAction.FINISH) ?: return
         save(day, updated)
     }

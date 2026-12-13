@@ -66,7 +66,11 @@ data class TripActivity(
     val distanceMeters: Int? = null,
     val transferMode: TransferMode? = null,
     val serviceNumber: String? = null,
+    val gpsTracking: Boolean? = null,
 )
+
+internal fun TripActivity.usesGpsTracking(tripType: TripType): Boolean =
+    type == EntryType.ROUTE && (gpsTracking ?: (tripType == TripType.ROADTRIP))
 
 internal fun TripActivity.waypointAlertMeters(roadMode: RoadMode?): Int? =
     if (type == EntryType.WAYPOINT) alertMeters ?: roadMode?.defaultWaypointAlertMeters else null

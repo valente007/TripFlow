@@ -37,9 +37,10 @@ mise à jour du même voyage, conserve les identifiants des éléments existants
 - Obligatoires : id, name, country, timezone, type, days, nearbyServices et
   transportModes. Les deux derniers sont des listes de chaînes, éventuellement
   vides. Chaque journée contient id, date, title et activities.
-- type accepte planning et roadtrip. Planning convient aux voyages avec visites,
-  réservations et créneaux précis. Roadtrip convient aux journées organisées
-  autour de trajets avec étapes et points de passage.
+- type accepte planning et roadtrip. Les deux utilisent le même écran
+  Programme. Par défaut, les trajets d’un roadtrip utilisent le suivi GPS.
+  Les trajets d’un planning le laissent désactivé. Les tuiles waypoint
+  sont propres aux packs roadtrip.
 - timezone est un identifiant IANA comme Europe/Paris ou Asia/Bangkok. Les dates
   sont des YYYY-MM-DD et les heures locales des HH:mm au format 24 h. Utilise
   l’ordre voulu dans les tableaux days et activities. Scinde à minuit un
@@ -78,10 +79,12 @@ navigation, puis sur celui du voyage.
 | Transports en commun | à omettre | transit | aucun mode de rappel dédié |
 | Train, avion ou bateau | à omettre | transit si pertinent pour la navigation locale | aucun mode de rappel dédié |
 
-Pour le train, l’avion ou le bateau, crée une tuile route avec les terminaux,
-les horaires et les liens ou documents utiles. Ne crée pas de valeur
-roadMode « train », « plane » ou « ferry ». transportModes sert à décrire
-les transports du voyage et ne remplace ni roadMode ni mode.
+Pour le train, le bus, le bateau, l’avion ou le taxi, utilise une tuile
+transfer avec transferMode, les deux lieux, les horaires et les liens ou
+documents utiles. La carte ouvre departure. Pour un transfert de nuit,
+indique la date et l’heure d’arrivée dans practicalInfo et ajoute un repère
+d’arrivée sur la journée suivante. Chaque tuile a des heures de début et
+de fin dans la même journée. transportModes décrit les transports du voyage.
 
 ## Les six types de tuiles
 
@@ -95,7 +98,7 @@ longitude. Fournis les deux coordonnées ensemble (WGS84, en degrés décimaux).
 | Type | Quand l’utiliser | Données et comportement |
 | --- | --- | --- |
 | activity | Visite, rendez-vous, course ou arrêt où l’on prend du temps | Titre, lieu et créneau selon les données. Un lien de réservation ou un document peut figurer dans actions. |
-| route | Déplacement d’un départ vers une destination | Exige departure, location, startTime et endTime avec startTime strictement avant endTime. departure et location sont des lieux. Le titre peut indiquer « Départ → Destination ». roadMode et distanceMeters sont facultatifs. |
+| route | Déplacement d’un départ vers une destination | Exige departure, location, startTime et endTime avec startTime strictement avant endTime. departure et location sont des lieux. Le titre peut indiquer « Départ → Destination ». roadMode, distanceMeters et gpsTracking sont facultatifs. Le booléen gpsTracking permet d’activer ou de désactiver le suivi par trajet. Par défaut, le suivi est actif en roadtrip et désactivé en planning. |
 | waypoint | Repère ou point d’intérêt sur un trajet, avec un arrêt facultatif | Roadtrip uniquement. Exige routeId et location avec latitude et longitude. Aucun horaire obligatoire. alertMeters est un entier facultatif de 1 à 5 000 m et remplace la valeur par défaut du mode. |
 | pause | Repas, pause café ou repos | Peut comporter un lieu et un créneau. La tuile propose une recherche à proximité pour les restaurants, boulangeries et supermarchés. |
 | transfer | Train, bus, bateau, avion ou taxi | Renseigne transferMode (train, bus, boat, plane ou taxi), departure (embarquement ou prise en charge), location (arrivée), startTime et endTime. Ajoute serviceNumber si connu et les billets ou réservations dans actions. Voir sur la carte ouvre departure. |
@@ -110,6 +113,10 @@ si elle n’a pas de créneau.
 
 ## GPX, distances, rappels et lieux autour de moi
 
+- gpsTracking est un booléen facultatif réservé aux tuiles route.
+  Utilise true pour activer le suivi d’un trajet qui en a besoin, false
+  pour une liaison à gérer manuellement, ou omets le champ pour hériter
+  du type de voyage. La présence d’un GPX ne décide pas du réglage.
 - Pour fournir un GPX, joins un vrai fichier routes/etape.gpx et ajoute
   {"type":"gpx_navigation","label":"Ouvrir le GPX","file":"routes/etape.gpx"}
   aux actions du trajet. Si des points de passage doivent être pris en compte
@@ -119,8 +126,9 @@ si elle n’a pas de créneau.
 - Sans GPX, renseigne les coordonnées des deux extrémités si tu les connais.
   TripFlow dessine alors un pointillé à vol d’oiseau. Tu peux ajouter
   distanceMeters, un entier positif représentant la distance prévue en mètres.
-  Le cumul utilise la longueur du GPX lorsqu’il est disponible, puis la
-  distance prévue. Une distance manquante reste inconnue.
+  Le cumul tient compte des trajets configurés pour le suivi. Il utilise
+  la longueur du GPX lorsqu’il est disponible, puis la distance prévue.
+  Une distance prévue est comptée une fois le trajet terminé.
 - Le rappel d’arrivée concerne la dernière tuile principale non ignorée. Pour
   un trajet, renseigne endTime. Pour un lieu, renseigne startTime si c’est
   l’heure d’arrivée prévue ; TripFlow peut se rabattre sur endTime. Les
@@ -227,7 +235,7 @@ trip.json
     "date":"2027-07-08",
     "title":"Train et musée",
     "activities":[
-      {"id":"train-1","type":"route","title":"Gare de départ → Gare d’arrivée",
+      {"id":"train-1","type":"transfer","transferMode":"train","title":"Gare de départ → Gare d’arrivée",
        "departure":{"name":"Gare de départ fictive"},"location":{"name":"Gare d’arrivée fictive"},
        "startTime":"09:00","endTime":"10:15","actions":[]},
       {"id":"musee-1","type":"activity","title":"Visite du musée",

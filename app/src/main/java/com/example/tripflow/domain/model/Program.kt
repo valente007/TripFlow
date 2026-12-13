@@ -41,6 +41,7 @@ private fun TripActivity.validEditDetails(): Boolean =
     (if (type == EntryType.TRANSFER) {
         transferMode != null && departure != null && location != null && startTime != null && endTime != null
     } else transferMode == null && serviceNumber == null) &&
+    (gpsTracking == null || type == EntryType.ROUTE) &&
     (distanceMeters == null || (type == EntryType.ROUTE && distanceMeters > 0)) &&
         (alertMeters == null || (type == EntryType.WAYPOINT && alertMeters in 1..5000)) &&
         (image == null || image.isAssetPath("images", setOf("jpg", "jpeg", "png", "webp"))) &&

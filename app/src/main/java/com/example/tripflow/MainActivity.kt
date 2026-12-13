@@ -194,13 +194,22 @@ private fun TripFlowApp(
         trackingDay?.program(program.progress[trackingDay.id].orEmpty()).orEmpty()
     }
     val trackingPreferences = remember(context) { context.getSharedPreferences("road_tracking", android.content.Context.MODE_PRIVATE) }
-    var automaticTracking by remember(trackingPreferences) {
-        mutableStateOf(trackingPreferences.getBoolean("automatic", true))
+    val tripId = program.trip.id
+    val legacyAutomaticTracking = remember(trackingPreferences) {
+        trackingPreferences.getBoolean("automatic", true)
     }
+    var trackingOverrides by remember(tripId) { mutableStateOf(emptyMap<String, Boolean>()) }
+    fun trackingKey(dayId: String) = "${tripId.length}:$tripId$dayId"
+    fun automaticForDay(dayId: String?): Boolean = dayId?.let {
+        trackingOverrides[it] ?: trackingPreferences.getBoolean(trackingKey(it), legacyAutomaticTracking)
+    } ?: false
+    val automaticTracking = automaticForDay(program.day?.id)
+    val trackingEnabled = automaticForDay(trackingDay?.id)
     var manualTrackingRequest by remember { mutableStateOf(0) }
     val tracking = rememberRoadTracking(
-        program.trip.id, trackingEntries, automaticTracking && locationAllowed && program.activeDay != null && !program.loading && !library.busy,
-        program.trip.roadMode, reminderSettings, viewModel::findTripFile, reminders::waypoint,
+        tripId, trackingEntries, trackingEnabled && locationAllowed && program.activeDay != null &&
+            hasTrip && !program.loading && !library.busy,
+        program.trip.roadMode, program.trip.type, reminderSettings, viewModel::findTripFile, reminders::waypoint,
         recordVisits = { ids -> program.activeDay?.let { viewModel.recordVisits(program.trip.id, it.id, ids) } },
         finishRoute = { id ->
             program.activeDay?.let {
@@ -324,10 +333,14 @@ private fun TripFlowApp(
                         tracking.takeIf { trackingDay?.id == program.day?.id }, reminderSettings,
                         automaticTracking = automaticTracking,
                         onAutomaticTrackingChange = { enabled ->
-                            automaticTracking = enabled
-                            trackingPreferences.edit().putBoolean("automatic", enabled).apply()
+                            program.day?.id?.let { dayId ->
+                                trackingPreferences.edit().putBoolean(trackingKey(dayId), enabled).apply()
+                                trackingOverrides = trackingOverrides + (dayId to enabled)
+                            }
                         },
-                        onManualTracking = { manualTrackingRequest++ },
+                        onManualTracking = {
+                            if (program.activeDay?.id == program.day?.id && !trackingEnabled) manualTrackingRequest++
+                        },
                     )
                     TripTab.NEARBY -> NearbyScreen(
                         trip = program.trip,

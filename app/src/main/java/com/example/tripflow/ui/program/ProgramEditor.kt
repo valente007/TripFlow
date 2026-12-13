@@ -70,6 +70,7 @@ internal fun ProgramEditor(
         transferMode = details.transferMode.takeIf { isTransfer },
         serviceNumber = details.serviceNumber?.clean().takeIf { isTransfer },
         roadMode = details.roadMode.takeIf { details.type == EntryType.ROUTE },
+        gpsTracking = details.gpsTracking.takeIf { details.type == EntryType.ROUTE },
         distanceMeters = routeMeters.takeIf { details.type == EntryType.ROUTE },
         alertMeters = if (details.type == EntryType.WAYPOINT) alert.toIntOrNull() else null,
         description = details.description?.clean(),
@@ -145,6 +146,15 @@ internal fun ProgramEditor(
                         EditorChoice(stringResource(R.string.route_mode_title), details.roadMode, modes, labels::getValue) {
                             updateDetails(details.copy(roadMode = it))
                         }
+                        val trackingLabels = mapOf(
+                            null to stringResource(R.string.route_gps_default),
+                            true to stringResource(R.string.route_gps_enabled),
+                            false to stringResource(R.string.route_gps_disabled),
+                        )
+                        EditorChoice(
+                            stringResource(R.string.route_gps), details.gpsTracking,
+                            trackingLabels.keys.toList(), trackingLabels::getValue,
+                        ) { updateDetails(details.copy(gpsTracking = it)) }
                         EditorField(distanceInput, { distanceInput = it }, R.string.entry_route_distance_km)
                         LocationFields(R.string.entry_departure, departure) { departureJson = Json.encodeToString(it) }
                     }

@@ -76,6 +76,7 @@ import com.example.tripflow.domain.model.RoadMode
 import com.example.tripflow.domain.model.routeParents
 import com.example.tripflow.domain.model.DayStatus
 import com.example.tripflow.domain.model.dayDistance
+import com.example.tripflow.domain.model.usesGpsTracking
 import com.example.tripflow.domain.model.NavigationMode
 import com.example.tripflow.domain.model.ProgramAction
 import com.example.tripflow.domain.model.ProgramEntry
@@ -124,11 +125,11 @@ internal fun ProgramScreen(
     val children = entries.filter { it.activity.id in parents }.groupBy { parents[it.activity.id] }
     val routeTitles = roots.filter { it.type == EntryType.ROUTE }.associate { it.activity.id to it.activity.title }
     val routes = roots.filter { it.type == EntryType.ROUTE }
-    val firstRoute = routes.firstOrNull()
+    val trackedRoutes = routes.filter { it.activity.usesGpsTracking(state.trip.type) }
     val activeRoute = routes.firstOrNull { it.progress.status == ActivityStatus.IN_PROGRESS }
     val dayDistance = tracking?.dayDistance ?: run {
-        val traces = rememberRouteTraces(state.trip.id, routes, viewModel::findTripFile)
-        routes.dayDistance(traces.mapValues { it.value.length })
+        val traces = rememberRouteTraces(state.trip.id, trackedRoutes, viewModel::findTripFile)
+        trackedRoutes.dayDistance(traces.mapValues { it.value.length })
     }
     val dayStatus = day?.let(state::dayStatus) ?: DayStatus.UPCOMING
     val otherOpenDay = state.openDay?.takeIf { it.id != day?.id }
@@ -187,7 +188,7 @@ internal fun ProgramScreen(
         val launchDay: (Pair<String, DayStatus>?) -> Unit = { previous ->
             viewModel.startDay(previous) {
                 if (firstTileRoute != null) {
-                    startTracking(dayRouteActions.isEmpty())
+                    if (firstTileRoute.activity.usesGpsTracking(state.trip.type)) startTracking(dayRouteActions.isEmpty())
                     showDayNavigation = dayRouteActions.isNotEmpty()
                 }
             }
@@ -215,8 +216,8 @@ internal fun ProgramScreen(
             }
             val recapDetails: @Composable () -> Unit = {
                 if (day != null) {
-                    if (routes.isNotEmpty()) ProgramDayDistance(dayDistance)
-                    if (firstRoute != null) {
+                    if (trackedRoutes.isNotEmpty()) {
+                        ProgramDayDistance(dayDistance)
                         ProgramGpsControls(
                             automaticTracking, locationAllowed, tracking, enabled,
                             onAutomaticTrackingChange,
@@ -323,6 +324,7 @@ internal fun ProgramScreen(
                         roadMode = routeMode,
                         alertRadius = reminderSettings.waypointRadius(entry.activity, routeMode).takeIf { entry.type == EntryType.WAYPOINT },
                         progressMarker = if (marker?.first == id && markerIcon != null) markerIcon to marker.second else null,
+                        configuredGps = entry.activity.usesGpsTracking(state.trip.type),
                         temporaryStop = tracking?.activeRouteId == id && tracking.paused,
                         allowRouteStart = allowRouteStart,
                         dayPaused = dayStatus == DayStatus.PAUSED,
@@ -332,7 +334,7 @@ internal fun ProgramScreen(
                         distance = distance,
                         onAction = {
                             viewModel.act(entry.activity.id, it)
-                            if (entry.type == EntryType.ROUTE && it == ProgramAction.START) {
+                            if (entry.activity.usesGpsTracking(state.trip.type) && it == ProgramAction.START) {
                                 startTracking(false)
                             }
                         },
@@ -468,6 +470,7 @@ private fun TimelineActivity(
     roadMode: RoadMode?,
     alertRadius: Int?,
     progressMarker: Pair<Int, Float>?,
+    configuredGps: Boolean,
     temporaryStop: Boolean,
     allowRouteStart: Boolean,
     dayPaused: Boolean,
@@ -736,7 +739,16 @@ private fun TimelineActivity(
                                 tint = if (muted) colors.onSurfaceVariant else colors.onSecondaryContainer,
                             )
                         }
-                        Text(time, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                        FlowRow(
+                            modifier = Modifier.weight(1f),
+                            horizontalArrangement = Arrangement.spacedBy(TripSpacing.small),
+                            itemVerticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(time, style = MaterialTheme.typography.labelLarge)
+                            if (configuredGps) {
+                                Text(stringResource(R.string.route_gps), style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
                         IconButton(onClick = toggleDetails, modifier = Modifier.size(TripSpacing.touchTarget)) {
                             Icon(
                                 painterResource(R.drawable.ic_day_next),
@@ -821,7 +833,8 @@ private fun TimelineActivity(
                         }
                     }
                 }
-                if (canLaunch || routeActions.isNotEmpty()) {
+                val routeInProgress = route && status == ActivityStatus.IN_PROGRESS
+                if (canLaunch || routeInProgress || routeActions.isNotEmpty()) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(TripSpacing.small)) {
                         if (canLaunch) {
                             Button(shape = RoundedCornerShape(6.dp), enabled = enabled, onClick = {
@@ -829,6 +842,18 @@ private fun TimelineActivity(
                                 if (routeActions.isNotEmpty()) dialog = "route_navigation"
                             }) {
                                 Text(stringResource(if (status == ActivityStatus.PAUSED) R.string.resume_activity else R.string.launch_route))
+                            }
+                        }
+                        if (routeInProgress) {
+                            Button(
+                                shape = RoundedCornerShape(6.dp),
+                                enabled = enabled,
+                                onClick = { onAction(ProgramAction.PAUSE) },
+                            ) {
+                                Text(stringResource(R.string.pause_activity))
+                            }
+                            TextButton(enabled = enabled, onClick = { onAction(ProgramAction.FINISH) }) {
+                                Text(stringResource(R.string.finish_activity))
                             }
                         }
                         if (routeActions.isNotEmpty()) {
@@ -868,16 +893,6 @@ private fun TimelineActivity(
                                 }
                             }
                             shortcuts.forEach { action -> TripActionButton(action, enabled) { onTripAction(action) } }
-                        }
-                    }
-                    if (route && status == ActivityStatus.IN_PROGRESS) {
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(enabled = enabled, onClick = { onAction(ProgramAction.PAUSE) }) {
-                                Text(stringResource(R.string.pause_activity))
-                            }
-                            TextButton(enabled = enabled, onClick = { onAction(ProgramAction.FINISH) }) {
-                                Text(stringResource(R.string.finish_activity))
-                            }
                         }
                     }
                     if (!dayClosed && !canReactivateStep &&

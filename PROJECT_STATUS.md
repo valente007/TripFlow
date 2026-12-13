@@ -513,3 +513,16 @@ Le 6 décembre 2026, l’APK du socle graphique a été signé avec la clé de d
 - Version 1.1.0 (build 3). Programme et le format .trip v2 prennent en charge le train, le bus, le bateau, l’avion et le taxi. Le transfert réunit les horaires de la journée, les lieux de départ et d’arrivée, le numéro de service facultatif et les liens utiles. La carte ouvre le départ. La progression manuelle de l’étape utilise Terminer et Réactiver, sans suivi GPS propre au transfert.
 - Schéma et documentation du format mis à jour. assembleDebug réussi. Le nouveau test valide l’import des cinq modes et le rejet des transferts incomplets. 71 tests passent. Seul le test local non suivi RennesPackCheck échoue toujours.
 - Prochaine étape, vérifier le rendu et l’ouverture de la carte sur téléphone. Version validée et confirmée dans les métadonnées APK.
+
+### Suivi GPS par trajet et voyage Thaïlande
+
+- Version de développement 1.1.0 (build 3). Les trajets acceptent le réglage GPS par défaut, activé ou désactivé. Les packs sans valeur utilisent leur type de voyage. Programme mémorise le coupe-circuit GPS par jour et masque le suivi et le kilométrage sur les journées sans trajet configuré. Le compteur kilométrique se limite aux trajets suivis. La fréquence existante de 12 secondes reste en place.
+- Schéma, documentation et prompt .trip mis à jour. Le pack suivi-gps-test.trip contient un vélo suivi, une marche sans suivi et un train, puis une journée sans suivi. Le pack thailande-fevrier-2027.trip couvre le 15 février au 1er mars, avec 52 tuiles, huit photos et leurs crédits.
+- assembleDebug réussi. Les 71 tests du dépôt passent et seul le test local non suivi RennesPackCheck échoue. Import réel des deux archives vérifié avec TripArchive et filtre GPS testé sur le scénario mixte. L’activation du service et le rendu sur téléphone restent à contrôler.
+
+### Commandes des tuiles trajet
+
+- Version 1.1.0 (build 3). Mettre en pause et Terminer occupent le même bloc sous le bandeau que Lancer et Reprendre. Ces commandes restent accessibles quand la tuile est repliée. Le libellé Suivi GPS est à côté des horaires et peut revenir à la ligne sur une largeur réduite.
+- assembleDebug réussi. Les 71 tests du dépôt passent. Le test local non suivi RennesPackCheck échoue toujours. Vérification du rendu sur Vivo en attente.
+
+- Version avec les commandes regroupées installée et ouverte sur le Vivo. README et prompt mis à jour avec les transferts, le GPS et les deux nouveaux packs. Liens locaux du README et syntaxe des deux exemples JSON vérifiés.

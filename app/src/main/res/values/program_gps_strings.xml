@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="route_gps">Suivi GPS</string>
+    <string name="route_gps_default">Par défaut</string>
+    <string name="route_gps_enabled">Activé</string>
+    <string name="route_gps_disabled">Désactivé</string>
     <string name="gps_automatic_switch">Suivi GPS automatique</string>
     <string name="gps_automatic_off">Suivi GPS désactivé</string>
     <string name="gps_automatic_on">Suivi GPS actif</string>

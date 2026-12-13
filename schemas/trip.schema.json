@@ -301,6 +301,9 @@
                 "roadMode": {
                   "enum": ["walking", "cycling", "motorcycle", "driving"]
                 },
+                "gpsTracking": {
+                  "type": "boolean"
+                },
                 "distanceMeters": {
                   "type": "integer",
                   "minimum": 1,
@@ -320,6 +323,9 @@
               "if": { "required": ["type"], "properties": { "type": { "const": "transfer" } } },
               "then": { "required": ["transferMode", "departure", "location", "startTime", "endTime"] },
               "else": { "not": { "anyOf": [{ "required": ["transferMode"] }, { "required": ["serviceNumber"] }] } },
+              "dependentSchemas": {
+                "gpsTracking": { "required": ["type"], "properties": { "type": { "const": "route" } } }
+              },
               "additionalProperties": false
             }
           }

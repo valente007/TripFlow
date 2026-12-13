@@ -43,6 +43,8 @@ Les archives v1 restent importables et s’affichent en mode Planning. Les packs
 
 Un trajet de version 2 accepte un champ facultatif `roadMode` valant `walking`, `cycling`, `motorcycle` ou `driving`. Ce mode prime sur le mode de l’action de navigation et sur le mode général du voyage.
 
+Le booléen facultatif `gpsTracking` configure le suivi par trajet. Sans ce champ, le suivi est activé pour un `roadtrip` et désactivé pour un `planning`. Il peut être coupé dans Programme pour une journée. Seules les tuiles `route` acceptent ce champ. Les trajets configurés avec suivi contribuent au kilométrage lorsqu’une longueur de trace ou une distance déclarée est disponible.
+
 Un trajet de version 2 peut aussi définir `distanceMeters`, une distance prévue en mètres sous forme d’entier positif, par exemple `"distanceMeters": 12500` pour 12,5 km. TripFlow utilise la longueur du GPX si la trace est disponible, puis cette distance déclarée. Un trajet terminé contribue au cumul de la journée. L’avancement GPS d’un trajet en cours peut s’y ajouter si le trajet a une trace.
 
 ## Message personnalisé à l’import

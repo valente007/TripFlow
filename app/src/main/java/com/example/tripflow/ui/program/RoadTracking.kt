@@ -19,6 +19,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.tripflow.domain.model.ActionType
 import com.example.tripflow.domain.model.ActivityStatus
 import com.example.tripflow.domain.model.EntryType
+import com.example.tripflow.domain.model.TripType
+import com.example.tripflow.domain.model.usesGpsTracking
 import com.example.tripflow.domain.model.ProgramEntry
 import com.example.tripflow.domain.model.RoadMode
 import com.example.tripflow.domain.model.TripLocation
@@ -91,6 +93,7 @@ internal fun rememberRoadTracking(
     entries: List<ProgramEntry>,
     allowed: Boolean,
     roadMode: RoadMode?,
+    tripType: TripType,
     settings: ReminderSettings,
     loadFile: suspend (String, String) -> File?,
     alert: suspend (String, String, String) -> Unit,
@@ -103,12 +106,16 @@ internal fun rememberRoadTracking(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val provider = remember(context) { AndroidTripLocationProvider(context.applicationContext, requireAccurateFix = true) }
     val routes = entries.filter { it.type == EntryType.ROUTE }
-    val traces = rememberRouteTraces(tripId, routes, loadFile)
-    val activeRoute = routes.firstOrNull { it.progress.status == ActivityStatus.IN_PROGRESS }
+    val trackedRoutes = routes.filter { it.activity.usesGpsTracking(tripType) }
+    val traces = rememberRouteTraces(tripId, trackedRoutes, loadFile)
+    val runningRoute = routes.firstOrNull { it.progress.status == ActivityStatus.IN_PROGRESS }
+    val activeRoute = runningRoute?.takeIf { it.activity.usesGpsTracking(tripType) }
+    val lastRoute = routes.lastOrNull { it.progress.status != ActivityStatus.SKIPPED }
     val active = activeRoute?.activity?.id
     val dayDestination = entries.dayDestination()
     val destinationTile = dayDestination?.takeIf {
-        followDay && active == null && it.canRecordVisit && routes.all { route ->
+        followDay && runningRoute == null && lastRoute?.activity?.usesGpsTracking(tripType) == true &&
+            it.canRecordVisit && routes.all { route ->
             route.progress.status in listOf(ActivityStatus.COMPLETED, ActivityStatus.SKIPPED)
         }
     }
@@ -124,7 +131,7 @@ internal fun rememberRoadTracking(
         } else null
     }.toMap())
     val reportVisits by rememberUpdatedState(recordVisits)
-    val points = entries.filter {
+    val points = if (active == null) emptyList() else entries.filter {
         it.type == EntryType.WAYPOINT && it.activity.routeId == active && it.progress.status == ActivityStatus.UPCOMING
     }
     val trace = traces[active]
@@ -187,9 +194,7 @@ internal fun rememberRoadTracking(
     val currentTarget by rememberUpdatedState(trackingTarget)
     val currentActive by rememberUpdatedState(active)
     val currentTerminalLocation by rememberUpdatedState(terminalLocation)
-    val serviceScope = trackingTarget?.let { active ?: routes.lastOrNull { route ->
-        route.progress.status != ActivityStatus.SKIPPED
-    }?.activity?.id ?: it }
+    val serviceScope = trackingTarget?.let { active ?: lastRoute?.activity?.id ?: it }
     LaunchedEffect(tripId, allowed, serviceScope) {
         if (!allowed || trackingTarget == null) return@LaunchedEffect
         var arrival = RouteArrival()
@@ -274,7 +279,7 @@ internal fun rememberRoadTracking(
         lastOffset?.let { evaluateAlerts(it) }
     }
     val traceLengths = remember(traces) { traces.mapValues { it.value.length } }
-    val dayDistance = entries.dayDistance(traceLengths, active, traveled)
+    val dayDistance = trackedRoutes.dayDistance(traceLengths, active, traveled)
     val position = traveled
     val distances = if (position == null) emptyMap() else points.mapNotNull { point ->
         val id = point.activity.id
